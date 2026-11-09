@@ -191,6 +191,20 @@ main:has(.kh) .sl-container:has(> h1#_top) {
   width: 100%;
 }
 
+/* Below 50rem the header drops its action links, so the hero carries them. */
+.kh-mobile-nav {
+  display: none;
+}
+@media (max-width: calc(50rem - 1px)) {
+  .kh-mobile-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    margin-top: 1.5rem;
+  }
+}
+
 .kh-statement {
   display: grid;
   grid-template-columns: var(--split);

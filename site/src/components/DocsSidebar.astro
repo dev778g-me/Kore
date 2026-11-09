@@ -1,4 +1,6 @@
 ---
+import ThemeToggle from "./ThemeToggle.astro";
+
 interface SidebarLink {
     type: "link";
     label: string;
@@ -15,7 +17,48 @@ interface SidebarGroup {
 type SidebarItem = SidebarLink | SidebarGroup;
 
 const { sidebar } = Astro.locals.starlightRoute;
+
+// Site links for the mobile menu. The header hides its action links below 50rem,
+// so the popover is the only place they exist on small screens.
+const pathname = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const docsRoots = [
+    "/getting-started",
+    "/components",
+    "/guides",
+    "/reference",
+];
+const isDocs = docsRoots.some(
+    (root) => pathname === root || pathname.startsWith(`${root}/`),
+);
+const isCreate = pathname === "/create";
+const isChangelog = pathname === "/changelog";
 ---
+
+<nav class="site-nav" aria-label="Site navigation">
+    <p class="docs-nav-title">Site</p>
+    <a class="docs-nav-link" href="https://github.com/dev778g-me/Kore">GitHub</a>
+    {
+        !isCreate && (
+            <a class="docs-nav-link" href="/create/">
+                Create
+            </a>
+        )
+    }
+    {
+        !isDocs && (
+            <a class="docs-nav-link" href="/getting-started/overview/">
+                Docs
+            </a>
+        )
+    }
+    {
+        !isChangelog && (
+            <a class="docs-nav-link" href="/changelog/">
+                Changelog
+            </a>
+        )
+    }
+</nav>
 
 <nav class="docs-nav" aria-label="Section navigation">
     {sidebar.map((entry) =>
@@ -78,8 +121,28 @@ const { sidebar } = Astro.locals.starlightRoute;
     )}
 </nav>
 
+<div class="mobile-preferences">
+    <ThemeToggle />
+</div>
+
 <style>
-    .docs-nav {
+    .mobile-preferences {
+        display: flex;
+        align-items: center;
+        margin-top: auto;
+        padding-top: 1rem;
+        border-top: 1px solid var(--sl-color-gray-6);
+    }
+    /* Mobile menu only: the header already carries these links (and the theme
+       switch) at 50rem and up. */
+    @media (min-width: 50rem) {
+        .site-nav,
+        .mobile-preferences {
+            display: none;
+        }
+    }
+    .docs-nav,
+    .site-nav {
         background: var(--kore-background);
         border-radius: 0.8rem;
         padding: 0.125rem 0.5rem;

@@ -6,6 +6,7 @@ template: splash
 
 import '../../styles/kore-home.css';
 import Bento from '../../components/Bento.astro';
+import ThemeToggle from '../../components/ThemeToggle.astro';
 
 <div class="kh not-content">
 
@@ -22,6 +23,12 @@ import Bento from '../../components/Bento.astro';
 <a class="kh-btn" href="/create/">Create</a>
 <a class="kh-link" href="/getting-started/quickstart/">Quickstart</a>
 </div>
+<nav class="kh-mobile-nav" aria-label="Site">
+<a class="kh-link" href="/getting-started/overview/">Docs</a>
+<a class="kh-link" href="/changelog/">Changelog</a>
+<a class="kh-link" href="https://github.com/dev778g-me/Kore">GitHub</a>
+<ThemeToggle />
+</nav>
 </div>
 </header>
 
