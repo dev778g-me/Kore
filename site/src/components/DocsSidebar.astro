@@ -18,8 +18,8 @@ type SidebarItem = SidebarLink | SidebarGroup;
 
 const { sidebar } = Astro.locals.starlightRoute;
 
-// Site links for the mobile menu. The header hides its action links below 50rem,
-// so the popover is the only place they exist on small screens.
+// Site links inside the mobile menu, so the popover is a complete nav on
+// small screens. The header keeps its action links at every width.
 const pathname = Astro.url.pathname.replace(/\/+$/, "") || "/";
 const docsRoots = [
     "/getting-started",
