@@ -254,6 +254,55 @@
     }
 }
 
+/* Docs content column: a little wider than Starlight's 45rem default. */
+:root[data-has-sidebar] {
+    --sl-content-width: 54rem;
+}
+
+/* Center the three-column docs layout (sidebar, content, "On this page") as one
+   block. The sidebar and TOC sit flush against the content column, and the whole
+   group is centered in the viewport.
+   Breakpoint: sidebar (18.75rem) + content (54rem) + TOC (18.75rem) = 91.5rem. */
+@media (min-width: 91.5rem) {
+    :root[data-has-sidebar] {
+        /* Reserve the same width on the right on every page. Pages without a TOC
+           keep an empty gutter so the content stays centered. */
+        --kh-toc-w: var(--sl-sidebar-width);
+        /* Left offset that centers sidebar + content + TOC as a group. */
+        --kh-group-left: max(
+            0px,
+            calc(
+                (100% - var(--sl-sidebar-width) - var(--sl-content-width) - var(--kh-toc-w)) / 2
+            )
+        );
+    }
+
+    [data-has-sidebar] .main-frame {
+        padding-inline-start: 0;
+    }
+
+    [data-has-sidebar] .sidebar-pane {
+        inset-inline-start: var(--kh-group-left);
+    }
+
+    [data-has-sidebar] .lg\:sl-flex {
+        width: calc(var(--sl-content-width) + var(--kh-toc-w));
+        margin-inline-start: calc(var(--kh-group-left) + var(--sl-sidebar-width));
+        margin-inline-end: 0;
+    }
+
+    [data-has-sidebar] .main-pane {
+        order: 1;
+        width: var(--sl-content-width);
+        --sl-content-margin-inline: 0;
+    }
+
+    [data-has-sidebar] .right-sidebar-container {
+        order: 2;
+        width: var(--kh-toc-w);
+    }
+}
+
 /* The home page renders its own hero, so remove the empty default title panel
    and the divider it would leave above the hero. */
 main:has(.kh-hero) > .content-panel:first-child {
