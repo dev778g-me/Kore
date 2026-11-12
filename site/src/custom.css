@@ -22,12 +22,12 @@
 --kore-background: #111111;
 --kore-on-background: #eeeeee;
 --kore-background-variant: #313131;
---kore-on-background-variant: #b4b4b4;
---kore-surface: #191919;
+--kore-on-background-variant: #7b7b7b;
+--kore-surface: #222222;
 --kore-on-surface: #b4b4b4;
---kore-surface-bright: #222222;
+--kore-surface-bright: #191919;
 --kore-on-surface-bright: #eeeeee;
---kore-disabled: #222222;
+--kore-disabled: #2a2a2a;
 --kore-on-disabled: #606060;
 --kore-primary: #2563eb;
 --kore-on-primary: #eff6ff;
@@ -66,11 +66,11 @@
 }
 
 [data-theme='light'] {
---kore-background: #e8e8e8;
+--kore-background: #f0f0f0;
 --kore-on-background: #202020;
 --kore-background-variant: #cecece;
 --kore-on-background-variant: #838383;
---kore-surface: #f0f0f0;
+--kore-surface: #f9f9f9;
 --kore-on-surface: #646464;
 --kore-surface-bright: #fcfcfc;
 --kore-on-surface-bright: #202020;
