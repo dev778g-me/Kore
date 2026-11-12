@@ -1,227 +1,322 @@
 ---
 // Gradle dependency line with copy-on-click. Rendered in the homepage hero and
 // in step 1 of the install steps — edit the coordinate here only.
+interface Props {
+    tabs?: boolean;
+}
+
+const { tabs = false } = Astro.props;
+
 const coordinate = "io.github.dev778g-me:kore:1.0.0-alpha03";
 const gradleLine = `implementation("${coordinate}")`;
+
+const platformTabs = [
+    { label: "Multiplatform", line: gradleLine },
+    {
+        label: "Android",
+        line: 'implementation("io.github.dev778g-me:kore-android:1.0.0-alpha03")',
+    },
+    {
+        label: "iOS",
+        line: 'implementation("io.github.dev778g-me:kore-iosarm64:1.0.0-alpha03")',
+    },
+    {
+        label: "Web",
+        line: 'implementation("io.github.dev778g-me:kore-js:1.0.0-alpha03")',
+    },
+];
 ---
 
-<span class="snippet" data-copy={gradleLine} title="Click to copy">
-    <code>
-        <span class="snippet-line">{gradleLine}</span>
-    </code>
-    <span class="snippet-done" aria-hidden="true">
-        Copied
+<span class={tabs ? "snippet-hero" : "snippet-inline"}>
+    {
+        tabs && (
+            <span class="snippet-tabs" role="group" aria-label="Platform">
+                {platformTabs.map((tab, index) => (
+                    <button
+                        type="button"
+                        class="snippet-tab"
+                        aria-pressed={index === 0 ? "true" : "false"}
+                        data-line={tab.line}
+                    >
+                        {tab.label}
+                    </button>
+                ))}
+            </span>
+        )
+    }
+    <span class={tabs ? "snippet snippet-box" : "snippet"} data-copy={gradleLine}>
+        <code class="snippet-code">
+            <span class="snippet-text">{gradleLine}</span>
+        </code>
+        <button type="button" class="snippet-btn" aria-label="Copy dependency">
+            <svg
+                class="icon-copy"
+                aria-hidden="true"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            >
+                <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <svg
+                class="icon-check"
+                aria-hidden="true"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            >
+                <path d="M20 6 9 17l-5-5"></path>
+            </svg>
+        </button>
     </span>
-    <button type="button">
-        <svg
-            class="icon-copy"
-            aria-hidden="true"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-        >
-            <rect x="9" y="9" width="13" height="13" rx="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-        </svg>
-        <svg
-            class="icon-check"
-            aria-hidden="true"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-        >
-            <path d="M20 6 9 17l-5-5"></path>
-        </svg>
-        <span class="snippet-sr" data-copy-label aria-live="polite">
-            Copy
-        </span>
-    </button>
 </span>
 
 <script>
-    // One delegated listener serves every snippet on the page, so the component
-    // can be rendered more than once without double-binding. Clicking anywhere
-    // on the chip copies it; the button keeps a real focus target for keyboards.
+    const timers = new WeakMap<HTMLElement, number>();
+
     document.addEventListener("click", async (event) => {
         const target = event.target as Element | null;
+
+        // Platform tab: swap the dependency line with a vertical slide + fade.
+        const tab = target?.closest<HTMLElement>(".snippet-tab");
+        if (tab) {
+            if (tab.getAttribute("aria-pressed") === "true") return;
+
+            const group = tab.closest<HTMLElement>(".snippet-hero");
+            const box = group?.querySelector<HTMLElement>(".snippet-box");
+            const text = group?.querySelector<HTMLElement>(".snippet-text");
+            if (!group || !box || !text) return;
+
+            const line = tab.dataset.line || "";
+
+            group.querySelectorAll<HTMLElement>(".snippet-tab").forEach((item) => {
+                item.setAttribute(
+                    "aria-pressed",
+                    item === tab ? "true" : "false",
+                );
+            });
+            box.dataset.copy = line;
+
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                text.textContent = line;
+                return;
+            }
+
+            text.getAnimations().forEach((animation) => animation.cancel());
+
+            const out = text.animate(
+                [
+                    { opacity: 1, transform: "translateY(0)" },
+                    { opacity: 0, transform: "translateY(-0.4rem)" },
+                ],
+                {
+                    duration: 120,
+                    easing: "cubic-bezier(0.4, 0, 1, 1)",
+                    fill: "forwards",
+                },
+            );
+
+            out.onfinish = () => {
+                text.textContent = line;
+                out.cancel();
+                text.animate(
+                    [
+                        { opacity: 0, transform: "translateY(0.4rem)" },
+                        { opacity: 1, transform: "translateY(0)" },
+                    ],
+                    {
+                        duration: 180,
+                        easing: "cubic-bezier(0, 0, 0.2, 1)",
+                    },
+                );
+            };
+            return;
+        }
+
+        // Copy chip: clicking the box or its button copies the active line.
         const chip = target?.closest<HTMLElement>("[data-copy]");
         if (!chip) return;
+        if (window.getSelection()?.toString()) return; // dragging to select, not copying
+
         try {
             await navigator.clipboard.writeText(chip.dataset.copy || "");
         } catch {
-            return; // clipboard blocked — leave the label alone
+            return;
         }
-        const label = chip.querySelector("[data-copy-label]");
-        if (!label) return;
-        label.textContent = "Copied";
+
         chip.dataset.copied = "";
-        window.setTimeout(() => {
-            label.textContent = "Copy";
-            delete chip.dataset.copied;
-        }, 1600);
+
+        window.clearTimeout(timers.get(chip));
+        timers.set(
+            chip,
+            window.setTimeout(() => {
+                delete chip.dataset.copied;
+            }, 1500),
+        );
     });
 </script>
 
 <style>
+    .snippet-inline {
+        display: contents;
+    }
+
     .snippet {
         position: relative;
         display: inline-flex;
         align-items: center;
-        flex-wrap: wrap;
-        gap: 0.75rem;
         max-width: 100%;
         margin-top: 0.75rem;
-        font-family: monospace;
-        padding: 0.2rem 0.2rem 0.2rem 1rem;
-        border: 1px solid var(--kore-background-variant);
-        border-radius: 0.85rem;
+        border: 4px solid var(--kore-background-variant);
+        border-radius: 0.65rem;
         background: var(--kore-surface-bright);
         cursor: pointer;
-        transition:
-            scale 0.2s var(--ease),
-            border-color 0.2s var(--ease),
-            background-color 0.18s var(--ease);
     }
-    .snippet:hover {
-        scale: 0.98;
-        border-color: var(--kore-background-variant);
-    }
-    .snippet:active {
-        scale: 0.96;
-    }
-    /* Reset the homepage's generic inline-code styling (border, background,
-       padding) so the coordinate reads as plain text inside the chip. */
-    .snippet.snippet code {
-        flex: 1 1 auto;
+
+    /* Reset the homepage's generic inline-code styling so the line reads
+       as plain monospace text inside the chip. */
+    .snippet.snippet .snippet-code {
         min-width: 0;
-        padding: 0;
+        padding: 0.6rem 0.9rem;
         border: 0;
         border-radius: 0;
         background: transparent;
-        font-family: var(--sl-font-mono);
+        font-weight: 500;
+        font-family: var(--sl-font-mono, ui-monospace, monospace);
         font-size: 0.85rem;
         color: var(--kore-on-background);
         white-space: nowrap;
         overflow-x: auto;
         scrollbar-width: none;
-        transition: color 0.18s var(--ease);
     }
-    .snippet.snippet code::-webkit-scrollbar {
+    .snippet-code::-webkit-scrollbar {
         display: none;
     }
-    .snippet button {
+
+    .snippet-hero {
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+        width: min(100%, 37rem);
+        margin-bottom: 1.5rem;
+    }
+
+    .snippet-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 0.1rem;
+    }
+
+    .snippet-tab {
+        padding: 0.25rem 0.5rem;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--kore-on-background-variant);
+        font: inherit;
+        font-size: 0.78rem;
+        font-weight: 500;
+        line-height: 1.5;
+        cursor: pointer;
+        transition:
+            color 0.15s var(--ease),
+            background-color 0.15s var(--ease);
+    }
+
+    .snippet-tab:hover {
+        color: var(--kore-on-background);
+    }
+
+    .snippet-tab[aria-pressed="true"] {
+        background: color-mix(
+            in srgb,
+            var(--kore-on-background) 10%,
+            transparent
+        );
+        color: var(--kore-on-background);
+    }
+
+    .snippet.snippet-box {
+        display: flex;
+        width: 100%;
+        margin-top: 0;
+        border-width: 1px;
+        border-radius: 0.75rem;
+    }
+
+    .snippet.snippet-box .snippet-code {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        min-width: 0;
+        font-size: 0.8rem;
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+
+    .snippet-box .snippet-btn {
+        border-radius: 0 0.75rem 0.75rem 0;
+    }
+
+    .snippet-text {
+        flex: none;
+        white-space: nowrap;
+    }
+
+    .snippet-btn {
         position: relative;
-        width: 2.1rem;
-        height: 2.1rem;
+        align-self: stretch;
+        width: 2.5rem;
         flex-shrink: 0;
-        margin-inline-start: auto;
         padding: 0;
         border: 0;
-        border-radius: 0.5rem;
+        border-radius: 0 0.65rem 0.65rem 0;
         background: transparent;
         color: var(--kore-on-background-variant);
         cursor: pointer;
-        transition: transform 0.15s;
     }
-    /* Both icons share the same box and cross-fade, so nothing reflows when
-       the button flips to its copied state. */
-    .snippet button svg {
+    .snippet-btn:focus-visible {
+        outline: 2px solid var(--kore-primary);
+        outline-offset: -2px;
+    }
+    .snippet-btn svg {
         position: absolute;
         inset: 0;
         margin: auto;
         transition:
-            opacity 0.18s var(--ease),
-            transform 0.18s var(--ease),
-            color 0.18s var(--ease);
-    }
-    .icon-copy {
-        opacity: 1;
-        transform: scale(1);
+            opacity 0.15s var(--ease),
+            transform 0.15s var(--ease);
     }
     .icon-check {
         opacity: 0;
-        transform: scale(0.5);
+        transform: scale(0.6);
     }
+
     .snippet[data-copied] .icon-copy {
         opacity: 0;
-        transform: scale(0.5);
+        transform: scale(0.6);
     }
     .snippet[data-copied] .icon-check {
         opacity: 1;
         transform: scale(1);
     }
-    /* The whole implementation line swaps out for "Copied" in the same slot. */
-    .snippet-line {
-        display: inline-block;
-        transition:
-            opacity 0.18s var(--ease),
-            transform 0.18s var(--ease);
-    }
-    .snippet-done {
-        position: absolute;
-        left: 0;
-        right: 0;
-        top: 50%;
-        text-align: center;
-        font-family: var(--sl-font-mono);
-        font-size: 0.85rem;
-        font-weight: 600;
-        color: var(--kore-on-success);
-        opacity: 0;
-        transform: translateY(-50%) translateY(8px);
-        pointer-events: none;
-        transition:
-            opacity 0.18s var(--ease),
-            transform 0.18s var(--ease);
-    }
-    .snippet[data-copied] {
-        /* Copied: solid success fill, on-success text. */
-        background: var(--kore-success);
-        border-color: var(--kore-success);
-    }
-    .snippet[data-copied] code,
-    .snippet[data-copied] button {
-        color: var(--kore-on-success);
-    }
-    .snippet[data-copied] .snippet-line {
-        opacity: 0;
-        transform: translateY(-8px);
-    }
-    .snippet[data-copied] .snippet-done {
-        opacity: 1;
-        transform: translateY(-50%) translateY(0);
-    }
-    .snippet button:active {
-        transform: scale(0.94);
-    }
-    .snippet button:focus-visible {
-        outline: 2px solid var(--kore-primary);
-        outline-offset: 2px;
-    }
-    .snippet-sr {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-    }
+
     @media (prefers-reduced-motion: reduce) {
         .snippet,
-        .snippet button,
-        .snippet button svg,
-        .snippet-line,
-        .snippet-done {
+        .snippet-btn,
+        .snippet-btn svg {
             transition: none;
         }
     }

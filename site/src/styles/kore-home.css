@@ -62,7 +62,7 @@ main:has(.kh) .sl-container:has(> h1#_top) {
 }
 
 .kh-hero h1 {
-  font-size: clamp(2.7rem, 8.2vw, 7rem);
+  font-size: clamp(2.3rem, 6.8vw, 5.6rem);
   line-height: 0.96;
   font-weight: 800;
   max-width: 14ch;
@@ -91,16 +91,21 @@ main:has(.kh) .sl-container:has(> h1#_top) {
 }
 .kh-hero h1 .kh-line > span {
   font-weight: 700;
-  transition: font-weight 0.7s var(--ease);
+  font-variation-settings: "wght" 700;
+  transition:
+    font-weight 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+    font-variation-settings 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 @media (hover: hover) {
   .kh-hero h1 .kh-line > span:hover {
     font-weight: 900;
+    font-variation-settings: "wght" 900;
   }
 }
 @media (hover: none) {
   .kh-hero h1 .kh-line > span:hover {
     font-weight: 900;
+    font-variation-settings: "wght" 900;
   }
 }
 @keyframes kh-weight {
@@ -156,9 +161,14 @@ main:has(.kh) .sl-container:has(> h1#_top) {
     transform 0.25s var(--ease),
     background-color 0.2s;
 }
+.kh-hero .kh-btn {
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
 .kh-btn:hover {
   background-color: color-mix(in srgb, var(--kore-primary) 82%, white);
-  transform: translateY(-2px);
   color: var(--kore-on-primary);
 }
 .kh-btn:active {
@@ -420,17 +430,22 @@ main:has(.kh) .sl-container:has(> h1#_top) {
 }
 .kh-end h3 .kh-line > span {
   font-weight: 700;
-  transition: font-weight 0.7s var(--ease);
+  font-variation-settings: "wght" 700;
+  transition:
+    font-weight 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+    font-variation-settings 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 @media (hover: hover) {
   .kh-end h3 .kh-line > span:hover {
     font-weight: 900;
+    font-variation-settings: "wght" 900;
   }
 }
 @media (hover: none) {
   .kh-hero h1 .kh-line > span:hover,
   .kh-end h3 .kh-line > span:hover {
     font-weight: 900;
+    font-variation-settings: "wght" 900;
   }
 }
 .kh-end .kh-actions {
