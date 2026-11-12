@@ -9,33 +9,30 @@
     aria-pressed="true"
     title="Toggle color scheme"
 >
-    <span class="theme-toggle-track">
-        <svg
-            class="theme-icon icon-sun"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            aria-hidden="true"
-        >
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-        </svg>
-        <svg
-            class="theme-icon icon-moon"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-        >
-            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-        </svg>
-        <span class="theme-knob" data-theme-knob></span>
-    </span>
+    <svg
+        class="theme-icon icon-sun"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+    >
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+    </svg>
+    <svg
+        class="theme-icon icon-moon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+    >
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+    </svg>
 </button>
 
 <script>
@@ -91,61 +88,44 @@
         appearance: none;
         display: inline-flex;
         align-items: center;
+        justify-content: center;
         box-sizing: border-box;
-        height: 2.5rem;
+        width: 2.25rem;
+        height: 2.25rem;
         margin: 0;
-        padding: 0.2rem;
-        border: 1px solid var(--sl-color-hairline);
-        background: var(--kore-surface);
-        border-radius: 999px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        border-radius: 0.5rem;
+        color: var(--kore-on-background);
         cursor: pointer;
         line-height: 0;
-        transition: border-color 0.2s ease;
+        transition:
+            background 0.2s,
+            color 0.2s;
     }
     .theme-toggle:hover {
-        border-color: var(--kore-primary);
-    }
-    .theme-toggle:hover .theme-icon {
+        background: color-mix(
+            in srgb,
+            var(--kore-on-background) 8%,
+            transparent
+        );
         color: var(--kore-on-background);
     }
     .theme-toggle:focus-visible {
         outline: 2px solid var(--kore-primary);
         outline-offset: 2px;
     }
-    .theme-toggle-track {
-        position: relative;
-        display: inline-grid;
-        grid-template-columns: repeat(2, 2rem);
-        align-items: center;
-        justify-items: center;
-        height: 100%;
-    }
     .theme-icon {
-        width: 1rem;
-        height: 1rem;
-        z-index: 1;
-        color: var(--kore-on-background-variant);
-        transition: color 0.2s ease;
+        width: 1.15rem;
+        height: 1.15rem;
     }
-    .theme-knob {
-        position: absolute;
-        inset: 0 auto 0 0;
-        width: 50%;
-        border-radius: 999px;
-        background: var(--kore-primary);
-        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .theme-toggle[data-is-dark] .theme-knob {
-        transform: translateX(100%);
-    }
-    .theme-toggle:not([data-is-dark]) .icon-sun,
-    .theme-toggle[data-is-dark] .icon-moon {
-        color: var(--kore-on-primary);
+    .theme-toggle:not([data-is-dark]) .icon-moon,
+    .theme-toggle[data-is-dark] .icon-sun {
+        display: none;
     }
     @media (prefers-reduced-motion: reduce) {
-        .theme-toggle,
-        .theme-knob,
-        .theme-icon {
+        .theme-toggle {
             transition: none;
         }
     }

@@ -145,10 +145,11 @@
 }
 
 /* Keep the appbar order identical on every path:
-   logo, text actions, GitHub, search, theme toggle. */
+   logo, text actions, search, GitHub, theme toggle. */
 @media (min-width: 50rem) {
     header > .header {
-        grid-template-columns: auto minmax(0, 1fr) minmax(12rem, 16rem) auto;
+        grid-template-columns:
+            auto minmax(0, 1fr) minmax(12rem, 16rem) auto auto;
     }
 
     header > .header > .title-wrapper {
@@ -165,34 +166,91 @@
         grid-row: 1;
     }
 
-    header > .header .social-icons::after {
-        display: none;
-    }
-
-    header > .header .social-icons .header-link {
-        order: 1;
-    }
-
-    header > .header .social-icons .header-icon {
-        order: 2;
-        margin-inline-start: auto;
-    }
-
     header > .header > div:not(.title-wrapper):not(.right-group) {
         grid-column: 3;
         grid-row: 1;
     }
 
-    header > .header .theme-toggle {
+    header > .header .kh-github {
         grid-column: 4;
         grid-row: 1;
     }
 
+    header > .header .theme-toggle {
+        grid-column: 5;
+        grid-row: 1;
+        margin-inline-start: -0.5rem;
+    }
+
+    /* Search field: filled, borderless, with placeholder and keycaps. */
     header > .header button[data-open-modal] {
         margin-inline-start: auto;
         margin-inline-end: 0;
-        border-radius: 999px;
-        padding-inline: 0.9rem 0.6rem;
+        width: 100%;
+        max-width: 16rem;
+        height: 2.25rem;
+        padding-inline: 0.75rem 0.375rem;
+        border: 0;
+        border-radius: 0.5rem;
+        background: var(--kore-surface);
+        color: var(--kore-on-background-variant);
+        font-size: 0.875rem;
+    }
+    header > .header button[data-open-modal]:hover {
+        background: color-mix(
+            in srgb,
+            var(--kore-on-background) 6%,
+            var(--kore-surface)
+        );
+        color: var(--kore-on-background);
+    }
+    header > .header button[data-open-modal] > span[aria-hidden="true"]::after {
+        content: "...";
+    }
+    header > .header button[data-open-modal] > kbd {
+        gap: 0.25rem;
+        padding: 0;
+        background: transparent;
+    }
+    header > .header button[data-open-modal] > kbd kbd {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 1.4rem;
+        height: 1.4rem;
+        padding: 0 0.25rem;
+        border: 1px solid color-mix(in srgb, var(--kore-on-background-variant) 30%, transparent);
+        border-radius: 0.25rem;
+        background: var(--kore-background);
+        color: var(--kore-on-background-variant);
+        font-family: var(--sl-font);
+        font-size: 0.6875rem;
+        line-height: 1;
+    }
+}
+
+/* Below 800px the search collapses to a plain icon button beside the theme
+   toggle and hamburger. */
+@media (max-width: 49.999rem) {
+    header > .header button[data-open-modal] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        padding: 0;
+        border: 0;
+        border-radius: 0.5rem;
+        background: transparent;
+        color: var(--kore-on-background-variant);
+    }
+    header > .header button[data-open-modal]:hover {
+        background: color-mix(
+            in srgb,
+            var(--kore-on-background) 8%,
+            transparent
+        );
+        color: var(--kore-on-background);
     }
 }
 
@@ -269,6 +327,3 @@
     color: var(--sl-color-text);
 }
 
-.theme-toggle .theme-knob {
-    box-shadow: none;
-}
