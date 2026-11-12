@@ -54,8 +54,8 @@
 --sl-color-gray-5: var(--kore-background-variant);
 --sl-color-gray-6: var(--kore-surface-bright);
 --sl-color-black: var(--kore-background);
---sl-color-bg: var(--kore-surface);
---sl-color-bg-nav: var(--kore-surface);
+--sl-color-bg: var(--kore-background);
+--sl-color-bg-nav: var(--kore-background);
 --sl-color-bg-sidebar: var(--kore-background);
 --sl-color-text: var(--kore-on-background);
 --sl-color-text-invert: var(--kore-on-primary);
@@ -101,8 +101,8 @@
 --sl-color-gray-5: var(--kore-background-variant);
 --sl-color-gray-6: var(--kore-surface-bright);
 --sl-color-black: var(--kore-surface-bright);
---sl-color-bg: var(--kore-surface);
---sl-color-bg-nav: var(--kore-surface);
+--sl-color-bg: var(--kore-background);
+--sl-color-bg-nav: var(--kore-background);
 --sl-color-bg-sidebar: var(--kore-background);
 --sl-color-text: var(--kore-on-background);
 --sl-color-text-invert: var(--kore-surface-bright);
