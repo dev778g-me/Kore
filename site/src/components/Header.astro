@@ -1,0 +1,238 @@
+---
+import config from "virtual:starlight/user-config";
+
+import LanguageSelect from "virtual:starlight/components/LanguageSelect";
+import Search from "virtual:starlight/components/Search";
+import SiteTitle from "virtual:starlight/components/SiteTitle";
+import SocialIcons from "virtual:starlight/components/SocialIcons";
+import ThemeSelect from "virtual:starlight/components/ThemeSelect";
+
+/**
+ * Render the `Search` component if Pagefind is enabled or the default search component has been overridden.
+ */
+const shouldRenderSearch =
+    config.pagefind ||
+    config.components.Search !== "@astrojs/starlight/components/Search.astro";
+
+// Pages without a sidebar (the home page) get no Starlight menu button, so the
+// header renders its own hamburger beside search below 50rem.
+const { hasSidebar } = Astro.locals.starlightRoute;
+---
+
+<div class="header">
+    <div class="title-wrapper sl-flex">
+        <SiteTitle />
+    </div>
+    <div class="sl-flex print:hidden kh-search-group">
+        {shouldRenderSearch && <Search />}
+        {!hasSidebar && (
+            <button
+                type="button"
+                class="kh-menu-btn"
+                popovertarget="kh-mobile-menu"
+                aria-label={Astro.locals.t("menuButton.accessibleLabel")}
+            >
+                <svg
+                    aria-hidden="true"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                >
+                    <path d="M3 8h18a1 1 0 1 0 0-2H3a1 1 0 0 0 0 2Zm18 8H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Zm0-5H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Z" />
+                </svg>
+            </button>
+        )}
+    </div>
+    <div class="sl-hidden md:sl-flex print:hidden right-group">
+        <div class="sl-flex social-icons">
+            <SocialIcons />
+        </div>
+        <ThemeSelect />
+        <LanguageSelect />
+    </div>
+</div>
+{!hasSidebar && (
+    <div id="kh-mobile-menu" popover="" class="kh-menu-panel">
+        <nav class="kh-menu-links" aria-label="Site">
+            <a href="/create/">Create</a>
+            <a href="/getting-started/overview/">Docs</a>
+            <a href="/changelog/">Changelog</a>
+            <a href="https://github.com/dev778g-me/Kore">GitHub</a>
+        </nav>
+        <div class="kh-menu-divider" aria-hidden="true"></div>
+        <div class="kh-menu-prefs">
+            <span class="kh-menu-prefs-label">Theme</span>
+            <ThemeSelect />
+        </div>
+    </div>
+)}
+
+<style>
+    @layer starlight.core {
+        .header {
+            display: flex;
+            gap: var(--sl-nav-gap);
+            justify-content: space-between;
+            align-items: center;
+            height: 100%;
+        }
+
+        .title-wrapper {
+            /* Prevent long titles overflowing and covering the search and menu buttons on narrow viewports. */
+            overflow: clip;
+            /* Avoid clipping focus ring around link inside title wrapper. */
+            padding: 0.25rem;
+            margin: -0.25rem;
+            min-width: 0;
+        }
+
+        .right-group,
+        .social-icons {
+            gap: 1rem;
+            align-items: center;
+        }
+        .social-icons::after {
+            content: "";
+            height: 2rem;
+            border-inline-end: 1px solid var(--sl-color-gray-5);
+        }
+
+        @media (min-width: 50rem) {
+            :global(:root[data-has-sidebar]) {
+                --__sidebar-pad: calc(2 * var(--sl-nav-pad-x));
+            }
+            :global(:root:not([data-has-toc])) {
+                --__toc-width: 0rem;
+            }
+            .header {
+                display: grid;
+                grid-template-columns: auto 1fr auto;
+                align-content: center;
+            }
+        }
+    }
+
+    /* --- Home menu (no sidebar): hamburger beside search below 50rem --- */
+
+    .kh-search-group {
+        gap: 0.5rem;
+        align-items: center;
+    }
+
+    .kh-menu-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        padding: 0;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--kore-primary);
+        cursor: pointer;
+        transition:
+            background 0.2s,
+            transform 0.15s;
+    }
+    .kh-menu-btn:hover {
+        background: color-mix(in srgb, var(--kore-primary) 10%, transparent);
+    }
+    .kh-menu-btn:active {
+        transform: scale(0.96);
+    }
+    .kh-menu-btn:focus-visible {
+        outline: 2px solid var(--kore-primary);
+        outline-offset: 2px;
+    }
+
+    .kh-menu-panel {
+        position: fixed;
+        top: calc(var(--sl-nav-height) + 0.5rem);
+        inset-inline-start: auto;
+        inset-inline-end: var(--sl-nav-pad-x);
+        bottom: auto;
+        margin: 0;
+        width: calc(100vw - 2 * var(--sl-nav-pad-x));
+        height: auto;
+        max-height: calc(100vh - var(--sl-nav-height) - 1rem);
+        border: 1px solid var(--sl-color-gray-5);
+        border-radius: 0.75rem;
+        background-color: var(--kore-surface-bright);
+        color: var(--kore-on-background);
+        padding: 0.5rem;
+        overflow-y: auto;
+        box-shadow: var(--sl-shadow-md);
+    }
+
+    .kh-menu-links {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .kh-menu-links a {
+        display: flex;
+        align-items: center;
+        height: 2.5rem;
+        padding-inline: 0.75rem;
+        border-radius: 0.6rem;
+        color: var(--kore-on-background);
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        transition:
+            background 0.2s,
+            transform 0.15s;
+    }
+    .kh-menu-links a:active {
+        transform: scale(0.98);
+    }
+    .kh-menu-links a:hover {
+        background: color-mix(
+            in srgb,
+            var(--kore-on-background) 8%,
+            transparent
+        );
+    }
+    .kh-menu-links a:focus-visible {
+        outline: 2px solid var(--kore-primary);
+        outline-offset: 2px;
+    }
+
+    .kh-menu-divider {
+        height: 1px;
+        margin: 0.5rem 0;
+        background-color: var(--sl-color-gray-5);
+    }
+    .kh-menu-prefs {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 2.5rem;
+
+        padding-inline: 0.75rem;
+        border-radius: 0.6rem;
+        transition: background 0.2s;
+    }
+    .kh-menu-prefs:hover {
+        background: color-mix(
+            in srgb,
+            var(--kore-on-background) 8%,
+            transparent
+        );
+    }
+    .kh-menu-prefs-label {
+        color: var(--kore-on-background);
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    @media (min-width: 50rem) {
+        .kh-menu-btn,
+        .kh-menu-panel {
+            display: none;
+        }
+    }
+</style>
