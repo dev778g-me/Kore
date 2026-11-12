@@ -78,6 +78,24 @@ import ShapesTile from './bento/ShapesTile.astro';
     text-transform: uppercase;
     color: var(--kore-on-background-variant);
   }
+  /* Linked eyebrows (tiles that deep-link to their docs page). */
+  a.kh-eyebrow {
+    text-decoration: none;
+    transition: color 0.2s var(--ease);
+  }
+  a.kh-eyebrow::after {
+    content: '→';
+    display: inline-block;
+    margin-left: 0.35em;
+    transition: transform 0.2s var(--ease);
+  }
+  a.kh-eyebrow:hover,
+  a.kh-eyebrow:focus-visible {
+    color: var(--kore-on-background);
+  }
+  a.kh-eyebrow:hover::after {
+    transform: translateX(3px);
+  }
 
   .kh-scale button:focus-visible,
   .kh-seg button:focus-visible,

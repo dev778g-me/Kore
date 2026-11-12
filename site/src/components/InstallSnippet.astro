@@ -1,0 +1,228 @@
+---
+// Gradle dependency line with copy-on-click. Rendered in the homepage hero and
+// in step 1 of the install steps — edit the coordinate here only.
+const coordinate = "io.github.dev778g-me:kore:1.0.0-alpha03";
+const gradleLine = `implementation("${coordinate}")`;
+---
+
+<span class="snippet" data-copy={gradleLine} title="Click to copy">
+    <code>
+        <span class="snippet-line">{gradleLine}</span>
+    </code>
+    <span class="snippet-done" aria-hidden="true">
+        Copied
+    </span>
+    <button type="button">
+        <svg
+            class="icon-copy"
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+        >
+            <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <svg
+            class="icon-check"
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+        >
+            <path d="M20 6 9 17l-5-5"></path>
+        </svg>
+        <span class="snippet-sr" data-copy-label aria-live="polite">
+            Copy
+        </span>
+    </button>
+</span>
+
+<script>
+    // One delegated listener serves every snippet on the page, so the component
+    // can be rendered more than once without double-binding. Clicking anywhere
+    // on the chip copies it; the button keeps a real focus target for keyboards.
+    document.addEventListener("click", async (event) => {
+        const target = event.target as Element | null;
+        const chip = target?.closest<HTMLElement>("[data-copy]");
+        if (!chip) return;
+        try {
+            await navigator.clipboard.writeText(chip.dataset.copy || "");
+        } catch {
+            return; // clipboard blocked — leave the label alone
+        }
+        const label = chip.querySelector("[data-copy-label]");
+        if (!label) return;
+        label.textContent = "Copied";
+        chip.dataset.copied = "";
+        window.setTimeout(() => {
+            label.textContent = "Copy";
+            delete chip.dataset.copied;
+        }, 1600);
+    });
+</script>
+
+<style>
+    .snippet {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        max-width: 100%;
+        margin-top: 0.75rem;
+        font-family: monospace;
+        padding: 0.2rem 0.2rem 0.2rem 1rem;
+        border: 1px solid var(--kore-background-variant);
+        border-radius: 0.85rem;
+        background: var(--kore-surface-bright);
+        cursor: pointer;
+        transition:
+            scale 0.2s var(--ease),
+            border-color 0.2s var(--ease),
+            background-color 0.18s var(--ease);
+    }
+    .snippet:hover {
+        scale: 0.98;
+        border-color: var(--kore-background-variant);
+    }
+    .snippet:active {
+        scale: 0.96;
+    }
+    /* Reset the homepage's generic inline-code styling (border, background,
+       padding) so the coordinate reads as plain text inside the chip. */
+    .snippet.snippet code {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        font-family: var(--sl-font-mono);
+        font-size: 0.85rem;
+        color: var(--kore-on-background);
+        white-space: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        transition: color 0.18s var(--ease);
+    }
+    .snippet.snippet code::-webkit-scrollbar {
+        display: none;
+    }
+    .snippet button {
+        position: relative;
+        width: 2.1rem;
+        height: 2.1rem;
+        flex-shrink: 0;
+        margin-inline-start: auto;
+        padding: 0;
+        border: 0;
+        border-radius: 0.5rem;
+        background: transparent;
+        color: var(--kore-on-background-variant);
+        cursor: pointer;
+        transition: transform 0.15s;
+    }
+    /* Both icons share the same box and cross-fade, so nothing reflows when
+       the button flips to its copied state. */
+    .snippet button svg {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        transition:
+            opacity 0.18s var(--ease),
+            transform 0.18s var(--ease),
+            color 0.18s var(--ease);
+    }
+    .icon-copy {
+        opacity: 1;
+        transform: scale(1);
+    }
+    .icon-check {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+    .snippet[data-copied] .icon-copy {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+    .snippet[data-copied] .icon-check {
+        opacity: 1;
+        transform: scale(1);
+    }
+    /* The whole implementation line swaps out for "Copied" in the same slot. */
+    .snippet-line {
+        display: inline-block;
+        transition:
+            opacity 0.18s var(--ease),
+            transform 0.18s var(--ease);
+    }
+    .snippet-done {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        text-align: center;
+        font-family: var(--sl-font-mono);
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--kore-on-success);
+        opacity: 0;
+        transform: translateY(-50%) translateY(8px);
+        pointer-events: none;
+        transition:
+            opacity 0.18s var(--ease),
+            transform 0.18s var(--ease);
+    }
+    .snippet[data-copied] {
+        /* Copied: solid success fill, on-success text. */
+        background: var(--kore-success);
+        border-color: var(--kore-success);
+    }
+    .snippet[data-copied] code,
+    .snippet[data-copied] button {
+        color: var(--kore-on-success);
+    }
+    .snippet[data-copied] .snippet-line {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    .snippet[data-copied] .snippet-done {
+        opacity: 1;
+        transform: translateY(-50%) translateY(0);
+    }
+    .snippet button:active {
+        transform: scale(0.94);
+    }
+    .snippet button:focus-visible {
+        outline: 2px solid var(--kore-primary);
+        outline-offset: 2px;
+    }
+    .snippet-sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .snippet,
+        .snippet button,
+        .snippet button svg,
+        .snippet-line,
+        .snippet-done {
+            transition: none;
+        }
+    }
+</style>

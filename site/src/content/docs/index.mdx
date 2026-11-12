@@ -1,34 +1,35 @@
 ---
 title: Kore
-description: Kore is a Compose Multiplatform design foundation — pre-styled components for scalable, consistent design systems.
+description: "Kore is a Compose Multiplatform design foundation: pre-styled components for scalable, consistent design systems."
 template: splash
 ---
 
 import '../../styles/kore-home.css';
 import Bento from '../../components/Bento.astro';
-import ThemeToggle from '../../components/ThemeToggle.astro';
+import InstallSnippet from '../../components/InstallSnippet.astro';
 
 <div class="kh not-content">
 
 <header class="kh-hero">
-<h2>
+<h1>
   <span class="kh-line"><span>Build</span> <span>your</span> <span>own</span></span>
   <span class="kh-line"><span>Compose</span></span>
   <span class="kh-line"><span>Multiplatform</span></span>
   <span class="kh-line"><span>design</span> <span>system</span></span>
-</h2>
+</h1>
 <div class="kh-hero-foot">
-<p class="kh-lede">Beautifully pre-styled components you can customize, extend, and own. Stop looking like Material.</p>
+<p class="kh-lede">A Compose Multiplatform design foundation: pre-styled components you customize, extend, and own.</p>
 <div class="kh-actions">
 <a class="kh-btn" href="/create/">Create</a>
 <a class="kh-link" href="/getting-started/quickstart/">Quickstart</a>
 </div>
-<nav class="kh-mobile-nav" aria-label="Site">
-<a class="kh-link" href="/getting-started/overview/">Docs</a>
-<a class="kh-link" href="/changelog/">Changelog</a>
-<a class="kh-link" href="https://github.com/dev778g-me/Kore">GitHub</a>
-<ThemeToggle />
-</nav>
+<InstallSnippet />
+<p class="kh-trust">
+<span>Android · iOS · Desktop · Web</span>
+<span>Maven Central</span>
+<span>MIT</span>
+<span>Alpha</span>
+</p>
 </div>
 </header>
 
@@ -46,7 +47,7 @@ import ThemeToggle from '../../components/ThemeToggle.astro';
 <section class="kh-split">
 <h3>From install to your own theme in 4 steps</h3>
 <ol class="kh-steps">
-<li><b>Install</b><span>One Maven Central dependency. Android, iOS, desktop, web.</span></li>
+<li><b>Install</b><span>One Maven Central dependency. Android, iOS, desktop, web.<InstallSnippet /></span></li>
 <li><b>Open <a href="/create/">Create</a></b><span>Prototype with live components, not mockups.</span></li>
 <li><b>Export Theme.kt</b><span>Drop the generated file into your project.</span></li>
 <li><b>Wrap your root</b><span>Every component adapts automatically.</span></li>
@@ -71,7 +72,7 @@ import ThemeToggle from '../../components/ThemeToggle.astro';
 </h3>
 <div class="kh-actions">
 <a class="kh-btn" href="/create/">Create a theme</a>
-<a class="kh-link" href="/components/buttons/">Browse components</a>
+<a class="kh-link" href="https://github.com/dev778g-me/Kore">Star on GitHub</a>
 </div>
 </section>
 
