@@ -37,6 +37,7 @@ export default defineConfig({
         Header: './src/components/Header.astro',
         SiteTitle: './src/components/SiteTitle.astro',
         Sidebar: './src/components/DocsSidebar.astro',
+        PageTitle: './src/components/PageTitle.astro',
         ThemeSelect: './src/components/ThemeToggle.astro',
         SocialIcons: './src/components/SocialIcons.astro',
       },

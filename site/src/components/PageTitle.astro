@@ -1,0 +1,560 @@
+---
+import type { StarlightRouteData } from '@astrojs/starlight/route-data';
+
+const PAGE_TITLE_ID = '_top';
+
+const route = Astro.locals.starlightRoute as StarlightRouteData;
+const { entry, pagination } = route;
+const title = entry.data.title;
+const prev = pagination.prev;
+const next = pagination.next;
+
+// Only show the copy menu and prev/next arrows on component reference pages.
+const isComponentPage = entry.id.startsWith('components/');
+
+// Splash pages (the home page) render their own hero, so skip the default title.
+const isSplash = entry.data.template === 'splash';
+
+// Raw MDX body minus imports/exports and demo wrapper tags so the copied text
+// reads as plain Markdown. Frontmatter is already excluded from `entry.body`.
+const rawBody = entry.body ?? '';
+const markdown = rawBody
+    .replace(/^\s*import\s[^\n]*\n/gm, '')
+    .replace(/^\s*export\s[^\n]*\n/gm, '')
+    .replace(/<ComponentDemo\b[^>]*>\s*/g, '')
+    .replace(/\s*<\/ComponentDemo>/g, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+const copyMarkdown = markdown ? `# ${title}\n\n${markdown}\n` : '';
+const pageData = JSON.stringify({
+    title,
+    url: Astro.url.pathname,
+    markdown: copyMarkdown,
+}).replace(/</g, '\\u003c');
+---
+
+{!isSplash && (
+<div class="kh-title-row">
+    <h1 id={PAGE_TITLE_ID}>{title}</h1>
+
+    {isComponentPage && (
+    <div class="kh-title-actions">
+        {copyMarkdown && (
+            <div class="kh-copy" data-copy-page>
+                <button
+                    type="button"
+                    class="kh-copy-main"
+                    data-copy-md
+                    aria-label="Copy page as Markdown"
+                >
+                    <svg
+                        class="kh-icon kh-icon-copy"
+                        data-icon-copy
+                        viewBox="0 0 24 24"
+                        width="15"
+                        height="15"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <rect x="9" y="9" width="13" height="13" rx="2" />
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                    <svg
+                        class="kh-icon kh-icon-check"
+                        data-icon-check
+                        viewBox="0 0 24 24"
+                        width="15"
+                        height="15"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                    <span data-copy-label>Copy page</span>
+                </button>
+                <button
+                    type="button"
+                    class="kh-copy-toggle"
+                    data-copy-toggle
+                    aria-label="More copy options"
+                    aria-haspopup="menu"
+                    aria-expanded="false"
+                >
+                    <svg
+                        viewBox="0 0 24 24"
+                        width="14"
+                        height="14"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                </button>
+
+                <div class="kh-copy-menu" data-copy-menu role="menu">
+                    <button
+                        type="button"
+                        class="kh-copy-item"
+                        role="menuitem"
+                        data-copy-action="markdown"
+                    >
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="15"
+                            height="15"
+                            fill="currentColor"
+                            aria-hidden="true"
+                        >
+                            <path d="M22.27 19.385H1.73A1.73 1.73 0 010 17.655V6.345a1.73 1.73 0 011.73-1.73h20.54A1.73 1.73 0 0124 6.345v11.308a1.73 1.73 0 01-1.73 1.731zM5.769 15.923v-4.5l2.308 2.885 2.307-2.885v4.5h2.308V8.078h-2.308l-2.307 2.885-2.308-2.885H3.46v7.847zM21.232 12h-2.309V8.077h-2.307V12h-2.308l3.461 4.039z" />
+                        </svg>
+                        <span>Copy as Markdown</span>
+                    </button>
+                    <button
+                        type="button"
+                        class="kh-copy-item"
+                        role="menuitem"
+                        data-copy-action="chatgpt"
+                    >
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="15"
+                            height="15"
+                            fill="currentColor"
+                            aria-hidden="true"
+                        >
+                            <path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z" />
+                        </svg>
+                        <span>Open in ChatGPT</span>
+                    </button>
+                    <button
+                        type="button"
+                        class="kh-copy-item"
+                        role="menuitem"
+                        data-copy-action="claude"
+                    >
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="15"
+                            height="15"
+                            fill="currentColor"
+                            aria-hidden="true"
+                        >
+                            <path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z" />
+                        </svg>
+                        <span>Open in Claude</span>
+                    </button>
+                </div>
+            </div>
+        )}
+
+        <div class="kh-page-nav">
+            {
+                prev ? (
+                    <a
+                        class="kh-page-nav-btn"
+                        href={prev.href}
+                        rel="prev"
+                        aria-label={`Previous: ${prev.label}`}
+                        title={prev.label}
+                    >
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="16"
+                            height="16"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path d="M19 12H5M12 19l-7-7 7-7" />
+                        </svg>
+                    </a>
+                ) : (
+                    <span class="kh-page-nav-btn is-disabled" aria-hidden="true">
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="16"
+                            height="16"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <path d="M19 12H5M12 19l-7-7 7-7" />
+                        </svg>
+                    </span>
+                )
+            }
+            {
+                next ? (
+                    <a
+                        class="kh-page-nav-btn"
+                        href={next.href}
+                        rel="next"
+                        aria-label={`Next: ${next.label}`}
+                        title={next.label}
+                    >
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="16"
+                            height="16"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path d="M5 12h14M12 5l7 7-7 7" />
+                        </svg>
+                    </a>
+                ) : (
+                    <span class="kh-page-nav-btn is-disabled" aria-hidden="true">
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="16"
+                            height="16"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <path d="M5 12h14M12 5l7 7-7 7" />
+                        </svg>
+                    </span>
+                )
+            }
+        </div>
+    </div>
+    )}
+</div>
+)}
+
+{isComponentPage && (
+<script type="application/json" id="kh-page-data" is:inline set:html={pageData}></script>
+)}
+
+<script>
+    const root = document.querySelector<HTMLElement>('[data-copy-page]');
+    if (root) {
+        const dataEl = document.getElementById('kh-page-data');
+        let data = { title: '', url: '', markdown: '' };
+        try {
+            if (dataEl?.textContent) data = JSON.parse(dataEl.textContent);
+        } catch {
+            // keep defaults
+        }
+
+        const mainBtn = root.querySelector<HTMLButtonElement>('[data-copy-md]');
+        const toggle = root.querySelector<HTMLButtonElement>('[data-copy-toggle]');
+        const menu = root.querySelector<HTMLElement>('[data-copy-menu]');
+        const label = root.querySelector<HTMLElement>('[data-copy-label]');
+        let timer: number | undefined;
+
+        const copy = async (text: string) => {
+            if (!text) return false;
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                } catch {
+                    // ignore
+                }
+                ta.remove();
+                return true;
+            }
+        };
+
+        const flash = () => {
+            if (!mainBtn) return;
+            mainBtn.classList.add('is-copied');
+            if (label) label.textContent = 'Copied';
+            window.clearTimeout(timer);
+            timer = window.setTimeout(() => {
+                mainBtn.classList.remove('is-copied');
+                if (label) label.textContent = 'Copy page';
+            }, 1600);
+        };
+
+        mainBtn?.addEventListener('click', async () => {
+            await copy(data.markdown);
+            flash();
+        });
+
+        const closeMenu = () => {
+            if (!menu || !toggle) return;
+            menu.classList.remove('is-open');
+            toggle.setAttribute('aria-expanded', 'false');
+        };
+        const openMenu = () => {
+            if (!menu || !toggle) return;
+            menu.classList.add('is-open');
+            toggle.setAttribute('aria-expanded', 'true');
+        };
+
+        toggle?.addEventListener('click', (event) => {
+            event.stopPropagation();
+            if (!menu) return;
+            menu.classList.contains('is-open') ? closeMenu() : openMenu();
+        });
+
+        document.addEventListener('click', (event) => {
+            if (!root.contains(event.target as Node)) closeMenu();
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') closeMenu();
+        });
+
+        menu?.querySelectorAll<HTMLButtonElement>('[data-copy-action]').forEach((item) => {
+            item.addEventListener('click', async () => {
+                const action = item.dataset.copyAction;
+                if (action === 'markdown') {
+                    await copy(data.markdown);
+                    flash();
+                    closeMenu();
+                    return;
+                }
+
+                const pageUrl = new URL(data.url, window.location.origin).href;
+                const prompt = `I'm looking at this Kore documentation: ${pageUrl}.\nHelp me understand how to use it. Be ready to explain concepts, give examples, or help debug based on it.`;
+                const base = action === 'claude' ? 'https://claude.ai/new' : 'https://chatgpt.com/';
+                window.open(`${base}?q=${encodeURIComponent(prompt)}`, '_blank', 'noopener');
+                closeMenu();
+            });
+        });
+    }
+</script>
+
+<style>
+    .kh-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .kh-title-row h1 {
+        margin-top: 1rem;
+        margin-bottom: 0;
+        font-size: var(--sl-text-h1);
+        line-height: var(--sl-line-height-headings);
+        font-weight: 600;
+        color: var(--sl-color-white);
+    }
+
+    .kh-title-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+
+    .kh-copy {
+        position: relative;
+        display: inline-flex;
+        align-items: stretch;
+        border: 1px solid var(--sl-color-gray-5);
+        border-radius: 0.5rem;
+        background: transparent;
+    }
+
+    .kh-copy-main,
+    .kh-copy-toggle {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        border: 0;
+        margin: 0;
+        background: transparent;
+        color: var(--sl-color-gray-2);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    .kh-copy-main {
+        padding: 0.5rem 0.65rem;
+        border-start-start-radius: 0.5rem;
+        border-end-start-radius: 0.5rem;
+    }
+
+    .kh-copy-toggle {
+        padding: 0.5rem 0.4rem;
+        border-inline-start: 1px solid var(--sl-color-gray-5);
+        border-start-end-radius: 0.5rem;
+        border-end-end-radius: 0.5rem;
+    }
+
+    .kh-copy-toggle svg {
+        transition: transform 0.16s ease;
+    }
+
+    .kh-copy-toggle[aria-expanded='true'] svg {
+        transform: rotate(180deg);
+    }
+
+    .kh-copy-main:hover,
+    .kh-copy-toggle:hover,
+    .kh-copy-toggle[aria-expanded='true'] {
+        background: var(--sl-color-gray-6);
+        color: var(--sl-color-white);
+    }
+
+    .kh-copy-main.is-copied {
+        color: var(--kore-success);
+    }
+
+    .kh-icon-check {
+        display: none;
+    }
+
+    .kh-copy-main.is-copied .kh-icon-copy {
+        display: none;
+    }
+
+    .kh-copy-main.is-copied .kh-icon-check {
+        display: inline-block;
+    }
+
+    .kh-copy-menu {
+        position: absolute;
+        inset-block-start: calc(100% + 0.4rem);
+        inset-inline-end: 0;
+        z-index: 30;
+        display: flex;
+        flex-direction: column;
+        min-width: 13rem;
+        padding: 0.3rem;
+        border: 1px solid var(--sl-color-gray-5);
+        border-radius: 0.6rem;
+        background: var(--kore-surface-bright);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateY(-0.35rem) scale(0.96);
+        transform-origin: top right;
+        transition:
+            opacity 0.16s ease,
+            transform 0.16s ease,
+            visibility 0.16s;
+    }
+
+    .kh-copy-menu.is-open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateY(0) scale(1);
+    }
+
+    .kh-copy-item {
+        appearance: none;
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        width: 100%;
+        padding: 0.5rem 0.55rem;
+        border: 0;
+        border-radius: 0.4rem;
+        background: transparent;
+        color: var(--sl-color-gray-2);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        text-align: start;
+        cursor: pointer;
+        transition:
+            background 0.12s ease,
+            color 0.12s ease,
+            transform 0.12s ease;
+    }
+
+    .kh-copy-item:hover,
+    .kh-copy-item:focus-visible {
+        background: var(--sl-color-gray-6);
+        color: var(--sl-color-white);
+        transform: translateX(0.15rem);
+        outline: none;
+    }
+
+    .kh-copy-item:active {
+        transform: translateX(0.15rem) scale(0.98);
+    }
+
+    .kh-copy-item svg {
+        flex-shrink: 0;
+        opacity: 0.8;
+        transition:
+            opacity 0.12s ease,
+            transform 0.12s ease;
+    }
+
+    .kh-copy-item:hover svg,
+    .kh-copy-item:focus-visible svg {
+        opacity: 1;
+        transform: scale(1.08);
+    }
+
+    .kh-page-nav {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .kh-page-nav-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.1rem;
+        height: 2.1rem;
+        border: 1px solid var(--sl-color-gray-5);
+        border-radius: 0.5rem;
+        color: var(--sl-color-gray-2);
+        background: transparent;
+        text-decoration: none;
+    }
+
+    .kh-page-nav-btn:hover {
+        background: var(--sl-color-gray-6);
+        color: var(--sl-color-white);
+        border-color: var(--sl-color-gray-4);
+    }
+
+    .kh-page-nav-btn.is-disabled {
+        opacity: 0.4;
+        pointer-events: none;
+    }
+
+    @media (max-width: 30rem) {
+        .kh-copy-main span {
+            display: none;
+        }
+    }
+</style>

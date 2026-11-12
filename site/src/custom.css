@@ -254,6 +254,16 @@
     }
 }
 
+/* The home page renders its own hero, so remove the empty default title panel
+   and the divider it would leave above the hero. */
+main:has(.kh-hero) > .content-panel:first-child {
+    display: none;
+}
+
+main:has(.kh-hero) > .content-panel:first-child + .content-panel {
+    border-top: 0;
+}
+
 .pagination-links a {
     background: var(--kore-surface-bright);
     border: 1px solid var(--sl-color-gray-5);
