@@ -29,8 +29,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import com.dev.kore.themes.LocalContentColor
 import com.dev.kore.themes.LocalKoreColorScheme
 
@@ -44,6 +46,8 @@ fun Scaffold(
     modifier: Modifier = Modifier,
     appBar: @Composable () -> Unit = {},
     navigationBar: @Composable () -> Unit = {},
+    snackBar : @Composable () -> Unit = {},
+    snackBarAlignment: Alignment = Alignment.BottomCenter,
     floatingActionButton: @Composable () -> Unit = {},
     floatingActionButtonAlignment: Alignment.Horizontal = Alignment.End,
     windowInsets: WindowInsets = WindowInsets.systemBarsForVisualComponents,
@@ -65,6 +69,8 @@ fun Scaffold(
             ScaffoldImpl(
                 appBar = appBar,
                 navigationBar = navigationBar,
+                snackBarHost = snackBar,
+                snackBarAlignment = snackBarAlignment,
                 floatingActionButton = floatingActionButton,
                 floatingActionButtonAlignment = floatingActionButtonAlignment,
                 windowInsets = windowInsets,
@@ -79,6 +85,8 @@ fun Scaffold(
 internal fun ScaffoldImpl(
     appBar: @Composable () -> Unit = {},
     navigationBar: @Composable () -> Unit = {},
+    snackBarHost : @Composable () -> Unit = {},
+    snackBarAlignment: Alignment = Alignment.BottomCenter,
     floatingActionButton : @Composable () -> Unit = {},
     floatingActionButtonAlignment: Alignment.Horizontal= Alignment.End,
     windowInsets: WindowInsets = WindowInsets.systemBarsForVisualComponents,
@@ -108,37 +116,37 @@ internal fun ScaffoldImpl(
         }
     }
 
-    val appBarContent : @Composable () -> Unit = remember (appBar){ {Box(){appBar()} } }
-    val navigationBar : @Composable () -> Unit = remember (appBar){ {Box(){navigationBar()} } }
-    val floatingActionButtonContent : @Composable () -> Unit = remember (appBar){ {Box(){floatingActionButton()} } }
+    val appBarContent : @Composable () -> Unit = remember (appBar){ {Box {appBar()} } }
+    val navigationBar : @Composable () -> Unit = remember (navigationBar){ {Box {navigationBar()} } }
+    val snackBarContent : @Composable () -> Unit = remember (snackBarHost){ {Box {snackBarHost()} } }
+    val floatingActionButtonContent : @Composable () -> Unit = remember (floatingActionButton){ {Box {floatingActionButton()} } }
 
-    val bodyContent : @Composable () -> Unit = remember(content,paddingValues){{Box(){content(paddingValues)} }}
+    val bodyContent : @Composable () -> Unit = remember(content,paddingValues){{Box {content(paddingValues)} }}
 
 
     SubcomposeLayout { constraints ->
 
         val maxLayoutWidth = constraints.maxWidth
 
-        val maxLayoutHeight = constraints.maxHeight
+        val maxLayoutHeight = constraints.maxHeight.coerceAtMost(16777215)
 
         val looseConstraints = constraints.copy(minHeight = 0, minWidth =  0)
-
+        val leftInset = windowInsets.getLeft(this@SubcomposeLayout, layoutDirection)
+        val rightInset = windowInsets.getRight(this@SubcomposeLayout, layoutDirection)
+        val bottomInset = windowInsets.getBottom(this@SubcomposeLayout)
 
         val appBarPlaceable = subcompose(slotId = ScaffoldLayoutContent.Appbar, content = appBarContent).first().measure(looseConstraints)
 
 
         val navigationBarPlaceable = subcompose(slotId = ScaffoldLayoutContent.NavigationBar, content = navigationBar).first().measure(looseConstraints)
 
-
-        val fabPlaceable  = subcompose(slotId = ScaffoldLayoutContent.FloatingActionButton, content = floatingActionButtonContent).first().measure(looseConstraints)
+        val fabPlaceable  = subcompose(slotId = ScaffoldLayoutContent.FloatingActionButton, content = floatingActionButtonContent).first().measure(looseConstraints.offset(horizontal = -leftInset -rightInset, vertical = -bottomInset))
 
 
         val bodyContent = subcompose(slotId = ScaffoldLayoutContent.BodyContent , content = bodyContent).first().measure(looseConstraints)
 
 
-
         val isNoNavigationBar = navigationBarPlaceable.width == 0 && navigationBarPlaceable.height == 0
-
 
 
         // y of fab
@@ -150,6 +158,53 @@ internal fun ScaffoldImpl(
         val insets = windowInsets.asPaddingValues(this)
 
         val fabSpacingPx = FabSpacing.roundToPx()
+
+        val snackAtTop = snackBarAlignment in setOf(Alignment.TopStart, Alignment.TopCenter,
+            Alignment.TopEnd)
+
+        val hasFab = fabPlaceable.width != 0 && fabPlaceable.height != 0
+        val hasAppBar = appBarPlaceable.width != 0 && appBarPlaceable.height != 0
+
+        val hasNavBar = navigationBarPlaceable.width != 0 && navigationBarPlaceable.height != 0
+
+        val topBoundPx = if (hasAppBar) appBarPlaceable.height
+                        else insets.calculateTopPadding().roundToPx()
+
+        val bottomBoundPx = if (hasNavBar) navigationBarPlaceable.height
+                            else insets.calculateBottomPadding().roundToPx()
+
+        val imeBottomPx = windowInsets.getBottom(this)
+
+
+        val systemBottomPx = maxOf(bottomBoundPx, imeBottomPx)
+
+        val bottomOccupiedPx = if (hasFab) maxOf(fabY, imeBottomPx) else systemBottomPx
+
+        val regionTopPx = if (snackAtTop) topBoundPx else topBoundPx
+        val regionBottomPx = maxLayoutHeight -
+                if (snackAtTop) systemBottomPx else bottomOccupiedPx
+
+        val startPx = insets.calculateStartPadding(layoutDirection).roundToPx()
+        val endPx = insets.calculateEndPadding(layoutDirection).roundToPx()
+        val regionWidthPx = (maxLayoutWidth - startPx - endPx).coerceAtLeast(0)
+        val regionHeightPx = (regionBottomPx - regionTopPx).coerceAtLeast(0)
+
+        val snackBarPlaceable = subcompose(
+            slotId = ScaffoldLayoutContent.SnackBar,
+            content = snackBarContent
+        ).first().measure(
+            looseConstraints.copy(
+                maxWidth = regionWidthPx.coerceAtMost(looseConstraints.maxWidth),
+                maxHeight = regionHeightPx.coerceAtMost(looseConstraints.maxHeight)
+            )
+        )
+
+        val snackBarPositionOffset = snackBarAlignment.align(
+            size = IntSize(snackBarPlaceable.width, snackBarPlaceable.height),
+            space = IntSize(regionWidthPx, regionHeightPx),
+            layoutDirection = layoutDirection
+        )
+
 
         paddingValues.holder = PaddingValues(
             top = if(appBarPlaceable.height == 0 && appBarPlaceable.width == 0){
@@ -169,6 +224,12 @@ internal fun ScaffoldImpl(
             appBarPlaceable.place(x = 0, y = 0)
 
             bodyContent.place(x =  0, y =  0)
+
+
+            snackBarPlaceable.place(
+                x = startPx + snackBarPositionOffset.x,
+                y = regionTopPx + snackBarPositionOffset.y
+            )
 
             val fabX = fabSpacingPx + floatingActionButtonAlignment.align(
                 size = fabPlaceable.width,
@@ -207,7 +268,7 @@ private val FabSpacing = 16.dp
 private enum class ScaffoldLayoutContent{
     Appbar,
     BodyContent,
-    NavigationBar,
-
+    SnackBar,
     FloatingActionButton,
+    NavigationBar,
 }
