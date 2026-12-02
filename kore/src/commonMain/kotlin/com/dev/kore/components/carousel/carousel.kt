@@ -15,7 +15,9 @@ import androidx.compose.foundation.pager.PagerScope
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -29,6 +31,9 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dev.kore.themes.KoreTheme
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 
 /**
@@ -87,8 +92,8 @@ class CarouselState(
                 },
                 restore = {
                     CarouselState(
-                        initialPage = it[0] as Int,
-                        pageCount = {it[1] as Int}
+                        initialPage = it[0],
+                        pageCount = { it[1] }
                     )
                 }
             )
@@ -143,6 +148,8 @@ fun CarouselGroup(
     state: CarouselState,
     modifier: Modifier = Modifier,
     carouselContentWidth: Dp = CarouselDefaults.defaultCarouselItemWidth,
+    autoPlay : Boolean = false,
+    autoPLayDuration : Float = CarouselDefaults.defaultAutoPlayDuration,
     fillContainer: Boolean = true,
     orientation: Orientation = Orientation.Horizontal,
     verticalAlignment: Alignment.Vertical,
@@ -152,6 +159,25 @@ fun CarouselGroup(
     carouselItemSpacing: Dp = CarouselDefaults.defaultCarouselItemSpacing,
     carouselItems: @Composable PagerScope.(page: Int) -> Unit
 ){
+
+    if (autoPlay) {
+        val scope = rememberCoroutineScope()
+        LaunchedEffect(autoPlay, state.pagerState.pageCount) {
+            if (state.pagerState.pageCount <= 1) return@LaunchedEffect
+            while (true) {
+                delay(autoPLayDuration.toLong().coerceAtLeast(1L).milliseconds)
+                if (!state.pagerState.isScrollInProgress) {
+                    val next = (state.pagerState.currentPage + 1) % state.pagerState.pageCount
+                    scope.launch {
+                        state.pagerState.animateScrollToPage(next)
+                    }
+                }
+            }
+        }
+    }
+
+
+
 
     if (orientation == Orientation.Horizontal){
         HorizontalCarouselGroup(
@@ -276,6 +302,8 @@ private fun VerticalCarouselGroup(
  * @property defaultCarouselItemWidth the default carousel item width if fill is false,
  */
 object CarouselDefaults{
+
+    val defaultAutoPlayDuration : Float = 300f
     val defaultCarouselItemSpacing : Dp
         @Composable get() = KoreTheme.sizes.sm
 

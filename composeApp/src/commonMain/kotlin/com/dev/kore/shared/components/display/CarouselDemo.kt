@@ -40,6 +40,23 @@ fun CarouselDemo() {
             }
         }
 
+        DemoBlock(title = "Autoplay") {
+            CarouselGroup(
+                state = rememberCarouselState(initialPage = 0) { 3 },
+                autoPlay = true,
+                autoPLayDuration = 2000f,
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) { page ->
+                CarouselCard(
+                    page = page,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(160.dp),
+                )
+            }
+        }
+
         DemoBlock(title = "Without filling the container") {
             CarouselGroup(
                 state = smallState,
