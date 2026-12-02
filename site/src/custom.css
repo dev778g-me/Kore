@@ -257,13 +257,14 @@
 /* Docs content column: a little wider than Starlight's 45rem default. */
 :root[data-has-sidebar] {
     --sl-content-width: 54rem;
+    --sl-sidebar-width: 13.75rem;
 }
 
 /* Center the three-column docs layout (sidebar, content, "On this page") as one
    block. The sidebar and TOC sit flush against the content column, and the whole
    group is centered in the viewport.
-   Breakpoint: sidebar (18.75rem) + content (54rem) + TOC (18.75rem) = 91.5rem. */
-@media (min-width: 91.5rem) {
+   Breakpoint: sidebar (13.75rem) + content (54rem) + TOC (13.75rem) = 81.5rem. */
+@media (min-width: 81.5rem) {
     :root[data-has-sidebar] {
         /* Reserve the same width on the right on every page. Pages without a TOC
            keep an empty gutter so the content stays centered. */
@@ -385,4 +386,3 @@ main:has(.kh-hero) > .content-panel:first-child + .content-panel {
     background-color: var(--sl-color-gray-6);
     color: var(--sl-color-text);
 }
-

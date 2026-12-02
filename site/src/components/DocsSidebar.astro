@@ -167,7 +167,8 @@ const isChangelog = pathname === "/changelog";
     }
     .docs-nav-link {
         display: block;
-        width: 100%;
+        width: fit-content;
+        max-width: 100%;
         box-sizing: border-box;
         margin: 0.25rem 0;
         padding: 0.2rem 0.8rem;
@@ -179,7 +180,7 @@ const isChangelog = pathname === "/changelog";
     }
     .docs-nav-link.is-indented {
         margin-left: 0.5rem;
-        width: calc(100% - 0.5rem);
+        max-width: calc(100% - 0.5rem);
     }
     .docs-nav-link:hover {
         background: var(--sl-color-gray-4);
@@ -189,11 +190,5 @@ const isChangelog = pathname === "/changelog";
         background: var(--kore-primary-container);
         color: var(--kore-on-primary-container);
         font-weight: 600;
-        width: calc(100% - 0.5rem);
-        margin-inline: 0.25rem;
-    }
-    .docs-nav-link.is-indented.is-selected {
-        margin-inline-start: 0.75rem;
-        width: calc(100% - 1rem);
     }
 </style>

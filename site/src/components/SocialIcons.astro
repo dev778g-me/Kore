@@ -46,21 +46,18 @@ const isChangelog = pathname === "/changelog";
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        min-height: 2.5rem;
-        padding: 0.5rem 1rem;
-        border-radius: 0.6rem;
-        color: var(--kore-on-background);
+        height: 2.25rem;
+        padding-inline: 0.5rem;
+        border-radius: 0.5rem;
+        color: var(--kore-on-background-variant);
         font-size: 0.875rem;
         font-weight: 600;
-        line-height: 1.5;
+        line-height: 1;
         text-decoration: none;
         white-space: nowrap;
         transition:
             background 0.2s,
-            transform 0.15s;
-    }
-    .header-link:active {
-        transform: scale(0.96);
+            color 0.2s;
     }
     .header-link:hover {
         background: color-mix(

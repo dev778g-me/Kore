@@ -1,0 +1,139 @@
+---
+import Pagination from 'virtual:starlight/components/Pagination';
+import SiteTitle from 'virtual:starlight/components/SiteTitle';
+---
+
+<div class="kh-footer-wrap">
+    <Pagination />
+    <footer class="kh-footer">
+        <div class="kh-footer-main">
+            <div class="kh-footer-brand">
+                <SiteTitle />
+                <p>
+                    Pre-styled components, tokens, and themes for Compose
+                    Multiplatform. Make every detail your own.
+                </p>
+            </div>
+            <nav class="kh-footer-nav" aria-label="Footer">
+                <div>
+                    <p class="kh-footer-title">Product</p>
+                    <a href="/create/">Create</a>
+                    <a href="/getting-started/overview/">Docs</a>
+                    <a href="/changelog/">Changelog</a>
+                </div>
+                <div>
+                    <p class="kh-footer-title">Resources</p>
+                    <a href="/getting-started/installation/">Installation</a>
+                    <a href="/getting-started/quickstart/">Quickstart</a>
+                    <a href="/components/buttons/">Components</a>
+                </div>
+                <div>
+                    <p class="kh-footer-title">Community</p>
+                    <a href="https://github.com/dev778g-me/Kore">GitHub</a>
+                    <a href="https://github.com/dev778g-me/Kore/issues">Issues</a>
+                    <a href="https://github.com/dev778g-me/Kore/blob/main/LICENSE"
+                        >MIT License</a
+                    >
+                </div>
+            </nav>
+        </div>
+        <div class="kh-footer-bottom">
+            <p>© 2026 Kore. MIT licensed.</p>
+            <p>Built with Compose Multiplatform.</p>
+            <a href="#_top" class="kh-footer-top">Back to top</a>
+        </div>
+    </footer>
+</div>
+
+<style>
+    .kh-footer-wrap {
+        max-width: 70rem;
+        margin-inline: auto;
+    }
+    .kh-footer {
+        margin-top: 0;
+        padding-top: 2rem;
+        border-top: 1px solid var(--sl-color-hairline);
+        color: var(--kore-on-background-variant);
+        font-size: 0.875rem;
+    }
+    .kh-footer-wrap:has(.pagination-links a) .kh-footer {
+        margin-top: 3rem;
+    }
+    .kh-footer-main {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2rem 3rem;
+    }
+    .kh-footer-brand {
+        flex: 1 1 18rem;
+        max-width: 26rem;
+    }
+    .kh-footer-brand p {
+        margin: 0.75rem 0 0;
+        line-height: 1.6;
+    }
+    .kh-footer-nav {
+        display: flex;
+        flex: 2 1 30rem;
+        gap: 2rem;
+        justify-content: space-between;
+    }
+    .kh-footer-nav > div {
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+        min-width: 7rem;
+    }
+    .kh-footer-title {
+        margin: 0 0 0.2rem;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--kore-on-background);
+    }
+    .kh-footer-nav a {
+        color: var(--kore-on-background-variant);
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+    .kh-footer-nav a:hover,
+    .kh-footer-nav a:focus-visible {
+        color: var(--kore-on-background);
+    }
+    .kh-footer-bottom {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem 2rem;
+        margin-top: 3rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--sl-color-hairline);
+        font-size: 0.75rem;
+    }
+    .kh-footer-bottom p {
+        margin: 0;
+    }
+    .kh-footer-top {
+        color: var(--kore-on-background-variant);
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+    .kh-footer-top:hover {
+        color: var(--kore-on-background);
+    }
+    @media (max-width: 50rem) {
+        .kh-footer-nav {
+            flex: 1 1 100%;
+            flex-wrap: wrap;
+        }
+    }
+    @media (max-width: 32rem) {
+        .kh-footer-bottom {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>

@@ -17,6 +17,31 @@ const shouldRenderSearch =
 // Pages without a sidebar (the home page) get no Starlight menu button, so the
 // header renders its own hamburger beside search below 50rem.
 const { hasSidebar } = Astro.locals.starlightRoute;
+
+// Fetch the live star count at build time. Read it from the public repository
+// page because the REST API is rate limited for unauthenticated build machines.
+let stars: number | null = null;
+try {
+    const response = await fetch("https://github.com/dev778g-me/Kore", {
+        headers: { Accept: "text/html" },
+        signal: AbortSignal.timeout(8000),
+    });
+    if (response.ok) {
+        const html = await response.text();
+        const match = html.match(/"stargazerCount":(\d+)/);
+        if (match) {
+            stars = Number(match[1]);
+        }
+    }
+} catch {
+    // Keep the GitHub link usable when the count cannot be fetched.
+}
+
+const starCount = stars === null ? "Star" : String(stars);
+const starLabel =
+    stars === null
+        ? "GitHub"
+        : `GitHub, ${stars} star${stars === 1 ? "" : "s"}`;
 ---
 
 <div class="header">
@@ -55,16 +80,28 @@ const { hasSidebar } = Astro.locals.starlightRoute;
             href="https://github.com/dev778g-me/Kore"
             rel="me"
             class="sl-flex header-icon kh-github"
-            aria-label="GitHub"
+            aria-label={starLabel}
         >
             <svg
+                class="kh-github-mark"
                 aria-hidden="true"
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                viewBox="0 0 256 256"
                 fill="currentColor"
             >
-                <path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.11.79-.25.79-.56v-2.13c-3.22.7-3.9-1.38-3.9-1.38-.53-1.35-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.72 1.26 3.38.96.11-.75.41-1.26.74-1.55-2.57-.29-5.27-1.29-5.27-5.73 0-1.27.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.05 11.05 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.84 1.2 3.11 0 4.45-2.71 5.43-5.29 5.72.42.36.79 1.07.79 2.16v3.2c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .5Z" />
+                <path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z" />
+            </svg>
+            <span class="kh-github-count">{starCount}</span>
+            <svg
+                class="kh-github-star"
+                aria-hidden="true"
+                width="14"
+                height="14"
+                viewBox="0 0 256 256"
+                fill="currentColor"
+            >
+                <path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z" />
             </svg>
         </a>
         <ThemeSelect />
@@ -151,6 +188,34 @@ const { hasSidebar } = Astro.locals.starlightRoute;
     .header-icon:focus-visible {
         outline: 2px solid var(--kore-primary);
         outline-offset: 2px;
+    }
+
+    /* GitHub star pill: outline mark, star count, and a gold star. */
+    .kh-github {
+        width: auto;
+        padding-inline: 0.5rem;
+        gap: 0.375rem;
+        color: var(--kore-on-background);
+        font-size: 0.875rem;
+        font-weight: 600;
+        line-height: 1;
+        text-decoration: none;
+        font-variant-numeric: tabular-nums;
+    }
+    .kh-github-mark {
+        flex: none;
+        width: 1.125rem;
+        height: 1.125rem;
+    }
+    .kh-github-count {
+        min-width: 1.5rem;
+        text-align: center;
+    }
+    .kh-github-star {
+        flex: none;
+        width: 0.875rem;
+        height: 0.875rem;
+        color: #e3b341;
     }
 
     /* Theme toggle lives in the header on mobile; desktop uses the right group. */
