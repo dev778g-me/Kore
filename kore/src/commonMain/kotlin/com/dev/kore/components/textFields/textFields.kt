@@ -2,13 +2,11 @@ package com.dev.kore.components.textFields
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -54,7 +52,6 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.max
 import androidx.compose.ui.util.fastFirstOrNull
 import com.dev.kore.themes.KoreTheme
 import com.dev.kore.themes.LocalContentColor
@@ -64,176 +61,6 @@ import com.dev.kore.utilities.extensions.color
 
 // the base text field which other text field with style will implement
 
-@Composable
-internal fun BaseTextField(
-    value: String,
-    modifier: Modifier = Modifier,
-    onValueChange: (String) -> Unit,
-    enabled : Boolean = true,
-    readOnly : Boolean = false,
-    singleLine: Boolean = false,
-    isError: Boolean = false,
-    label : @Composable (() -> Unit)? = null,
-    description : @Composable (() -> Unit)? = null,
-    placeholder : @Composable (() -> Unit)? = null,
-    leadingIcon: @Composable (() -> Unit)? = null,
-    trailingIcon: @Composable (() -> Unit)? = null,
-    maxLines : Int = if (singleLine) 1 else Int.MAX_VALUE,
-    minLine : Int = 1,
-    shape : Shape,
-    textStyle: TextStyle ?,
-    textFieldColors: TextFieldColors,
-    borderWidth : OutlinedBorderWidth,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
-    keyboardActions: KeyboardActions = KeyboardActions.Default,
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default
-) {
-    val textFieldInteractionSource = remember { MutableInteractionSource() }
-    val isFocused by textFieldInteractionSource.collectIsFocusedAsState()
-    val shouldShow = value.isEmpty()
-
-    val backGroundColor by animateColorAsState(
-        targetValue = textFieldColors.containerColor(
-            enabled = enabled,
-            focused = isFocused,
-            error = isError,
-        )
-    )
-
-    val contentColor by animateColorAsState(
-        targetValue = textFieldColors.textColor(
-            enabled = enabled,
-            error = isError,
-            focused = isFocused
-
-        )
-    )
-
-
-    val borderColor by animateColorAsState(
-        targetValue = textFieldColors.borderColor(
-            enabled = enabled,
-            focused = isFocused,
-            error = isError
-        )
-    )
-
-    val width by animateDpAsState(
-        targetValue = when {
-            isFocused -> borderWidth.focusedBorderWidth
-            isError -> borderWidth.errorBorderWidth
-            !isFocused -> borderWidth.unFocusedBorderWidth
-            !enabled -> borderWidth.disabledBorderWidth
-            else -> borderWidth.unFocusedBorderWidth
-        }
-    )
-
-    val labelColor by animateColorAsState(
-        targetValue = textFieldColors.labelColor(
-            enabled = enabled,
-            error = isError,
-        )
-    )
-
-    CompositionLocalProvider(
-        LocalTextStyle provides KoreTheme.typography.title3,
-        LocalContentColor provides textFieldColors.textColor(
-            enabled = enabled,
-            error = isError,
-            focused = isFocused
-        )
-    ) {
-
-
-        Column {
-            label?.let {
-                CompositionLocalProvider(
-                    values = arrayOf(
-                        LocalTextStyle provides KoreTheme.typography.title2,
-                        LocalContentColor provides labelColor
-                    )
-                ) {
-                    Box(
-                        modifier = Modifier.Companion.padding(TextFieldDefaults.labelPaddingValues)
-                    ) {
-                        it()
-                    }
-                }
-            }
-            BasicTextField(
-                modifier = modifier
-                    .defaultMinSize(
-                        minHeight = TextFieldDefaults.minimumTextFieldHeight,
-                        minWidth = TextFieldDefaults.minimumTextFieldWidth
-                    )
-                    .clip(
-                        shape = shape
-                    )
-                    .background(
-                        shape = shape,
-                        color = backGroundColor
-                    )
-
-                    .border(
-                        color = borderColor,
-                        width = width,
-                        shape = shape
-                    ),
-                enabled = enabled,
-                readOnly = readOnly,
-                singleLine = singleLine,
-                keyboardActions = keyboardActions,
-                keyboardOptions = keyboardOptions,
-                visualTransformation = visualTransformation,
-                interactionSource = textFieldInteractionSource,
-                maxLines = maxLines,
-                minLines = minLine,
-                textStyle = textStyle ?: LocalTextStyle.current.copy(
-                    color = contentColor
-                ),
-                cursorBrush = SolidColor(
-                    value = textFieldColors.indicatorColor(
-                        enabled = enabled,
-                        error = isError,
-                        focused = isFocused
-                    )
-                ),
-                decorationBox = { innerField ->
-                    DecorationBox(
-                        innerTextField = innerField,
-                        enabled = enabled,
-                        textFieldColors = textFieldColors,
-                        leadingIcon = leadingIcon,
-                        trailingIcon = trailingIcon,
-                        placeholder = placeholder,
-                        isError = isError,
-                        isFocused = isFocused,
-                        shouldShowPlaceholder = shouldShow,
-                    )
-                }, value = value, onValueChange = {
-                    onValueChange.invoke(it)
-                })
-        }
-        description?.let {
-            Box(
-                modifier = Modifier.padding(
-                    TextFieldDefaults.errorLabelPaddingValues
-                )
-            ) {
-                CompositionLocalProvider(
-                    values = arrayOf(
-                        LocalTextStyle provides KoreTheme.typography.label3,
-                        LocalContentColor provides KoreTheme.colorScheme.onBackGroundVariant
-                    )
-                ) {
-                    it()
-                }
-
-            }
-        }
-
-    }
-}
 @Composable
 internal fun BaseTextField(
     state: TextFieldState,
@@ -444,11 +271,9 @@ fun TextFieldLayout(
         val textfieldPlaceable =
             measurables.first { it.layoutId == TextFieldLayoutContents.InnerTextField }.measure(looseConstraints.copy(maxWidth = textFieldWidth))
 
-        val textFieldContainerHeight = maxOf(
-            textfieldPlaceable.height ?: 0,
-            leadingPlaceableHeight,
-            trailingPlaceableHeight
-        ).plus(topPadding + bottomPadding).coerceAtLeast(56.dp.roundToPx())
+        val textFieldContainerHeight = textfieldPlaceable.height
+            .plus(topPadding + bottomPadding)
+            .coerceAtLeast(56.dp.roundToPx())
         val placeHolderPlaceable = measurables.fastFirstOrNull {
             it.layoutId == TextFieldLayoutContents.PlaceHolder
         }?.measure(looseConstraints.copy(maxWidth = textFieldWidth))
@@ -747,59 +572,6 @@ fun OutlinedTextField(
  * @param borderWidth the borderWidth of the textfield [OutlinedBorderWidth]. use [TextFieldDefaults.defaultBorderWidth] to customize
  * @param textFieldColors the colors of the outlinedTextfield [TextFieldColors] . use [TextFieldDefaults.outlinedTextFieldColors] to customize the colors
  */
-@Composable
-fun OutlinedTextField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    readOnly: Boolean = false,
-    textStyle: TextStyle? = null,
-    label: @Composable (() -> Unit)? = null,
-    placeholder: @Composable (() -> Unit)? = null,
-    leadingIcon: @Composable (() -> Unit)? = null,
-    trailingIcon: @Composable (() -> Unit)? = null,
-    description: @Composable (() -> Unit)? = null,
-    isError: Boolean = false,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: KeyboardActions = KeyboardActions.Default,
-    singleLine: Boolean = false,
-    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
-    minLines: Int = 1,
-    shape: Shape = TextFieldDefaults.defaultTextFieldShape,
-    borderWidth: OutlinedBorderWidth = TextFieldDefaults.defaultBorderWidth(),
-    textFieldColors: TextFieldColors = TextFieldDefaults.outlinedTextFieldColors()
-) {
-    BaseTextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = modifier,
-        enabled = enabled,
-        readOnly = readOnly,
-        textStyle = textStyle,
-        label = label,
-        placeholder = placeholder,
-        leadingIcon = leadingIcon,
-        trailingIcon = trailingIcon,
-        description = description,
-        isError = isError,
-        visualTransformation = visualTransformation,
-        keyboardOptions = keyboardOptions,
-        keyboardActions = keyboardActions,
-        singleLine = singleLine,
-        maxLines = maxLines,
-        minLine = minLines,
-        shape = shape,
-        borderWidth = borderWidth,
-        textFieldColors = textFieldColors
-    )
-}
-
-
-
-
-
 object TextFieldDefaults {
     @Composable
     fun outlinedTextFieldColors(

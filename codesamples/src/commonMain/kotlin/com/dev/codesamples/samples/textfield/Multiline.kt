@@ -1,11 +1,10 @@
 package com.dev.codesamples.samples.textfield
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.dev.kore.components.text.Text
 import com.dev.kore.components.textFields.OutlinedTextField
@@ -15,14 +14,12 @@ import com.dev.kore.components.textFields.OutlinedTextField
 
 @Composable
 fun TextFieldMultilineSample() {
-    var bio by remember { mutableStateOf("") }
+    val bio = remember { TextFieldState("") }
     OutlinedTextField(
-        value = bio,
-        onValueChange = { bio = it },
+        state = bio,
         label = { Text("About Me") },
-        singleLine = false,
-        minLines = 4,
-        maxLines = 10,
+        placeholder = { Text("Tell us something about yourself") },
+        lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 4, maxHeightInLines = 10),
         modifier = Modifier.fillMaxWidth()
     )
 }
