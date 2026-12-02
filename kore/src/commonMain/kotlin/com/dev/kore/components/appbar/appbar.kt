@@ -16,6 +16,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalDensity
@@ -25,7 +26,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dev.kore.themes.KoreTheme
+import com.dev.kore.themes.LocalContentColor
 import com.dev.kore.themes.LocalTextStyle
+import com.dev.kore.utilities.extensions.bold
+import com.dev.kore.utilities.extensions.semiBold
 
 /**
  * AppBar is the header component at the top of the screen that provides navigation & actions
@@ -51,13 +55,15 @@ fun Appbar(
     windowInsets: WindowInsets = WindowInsets.statusBars,
     contentPadding: PaddingValues = AppBarDefaults.defaultTopAppBarPadding,
     minimumAppBarHeight: Dp = AppBarDefaults.defaultAppBarMinimumHeight,
+    containerColor: Color = AppBarDefaults.defaultContainerColor,
+    contentColor: Color = AppBarDefaults.defaultContentColor,
     elevation: Dp = AppBarDefaults.defaultAppBarElevation
 ) {
 
     val layoutDirection = LocalLayoutDirection.current
 
-   val density = LocalDensity.current
-    val startPadding =  contentPadding.calculateStartPadding(layoutDirection)
+    val density = LocalDensity.current
+    val startPadding = contentPadding.calculateStartPadding(layoutDirection)
     val endPadding = contentPadding.calculateEndPadding(layoutDirection)
     val topPadding = contentPadding.calculateTopPadding()
     val bottomPadding = contentPadding.calculateBottomPadding()
@@ -69,36 +75,40 @@ fun Appbar(
     Layout(
         modifier = modifier
             .shadow(elevation = elevation)
-            .background(color = KoreTheme.colorScheme.background)
+            .background(color = containerColor)
             .windowInsetsPadding(insets = windowInsets)
             .defaultMinSize(minHeight = minimumAppBarHeight),
         content = {
-            Box(
-                modifier = Modifier.layoutId(AppbarContents.Title)
-                    .semantics { heading() }
-            ){
-                CompositionLocalProvider(
-                    value = LocalTextStyle provides KoreTheme.typography.title1
-                ) {
-                    title()
-                }
-            }
-            navigationIcon?.let {
-                Box(
-                    modifier = Modifier.layoutId(AppbarContents.NavigationIcons),
+           CompositionLocalProvider(
+               LocalContentColor provides contentColor,
+           ){
+               Box(
+                   modifier = Modifier.layoutId(AppbarContents.Title)
+                       .semantics { heading() }
+               ){
+                   CompositionLocalProvider(
+                       value = LocalTextStyle provides KoreTheme.typography.title1.semiBold()
+                   ) {
+                       title()
+                   }
+               }
+               navigationIcon?.let {
+                   Box(
+                       modifier = Modifier.layoutId(AppbarContents.NavigationIcons),
 
-                ){
-                    it()
-                }
-            }
-            appBarAction?.let {
-                  Row(
-                      modifier = Modifier.layoutId(AppbarContents.AppBarActions),
-                      verticalAlignment = appBarAlignment
-                  ) {
-                      it()
-                  }
-            }
+                       ){
+                       it()
+                   }
+               }
+               appBarAction?.let {
+                   Row(
+                       modifier = Modifier.layoutId(AppbarContents.AppBarActions),
+                       verticalAlignment = appBarAlignment
+                   ) {
+                       it()
+                   }
+               }
+           }
         }
     ){  measurables, constraints ->
 
@@ -183,7 +193,12 @@ fun Appbar(
 object AppBarDefaults {
 
 
-    val defaultAppBarElevation : Dp = 4.dp
+    val defaultContainerColor : Color
+        @Composable get() = KoreTheme.colorScheme.background
+
+    val defaultContentColor : Color
+        @Composable get() = KoreTheme.colorScheme.onBackGround
+    val defaultAppBarElevation : Dp = 0.dp
 
     val defaultAppBarMinimumHeight : Dp = 72.dp
 

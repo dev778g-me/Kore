@@ -36,9 +36,10 @@ import com.phosphor.icons.regular.Sun
 fun ComponentScreen(
     entry: ComponentEntry,
     onBack: () -> Unit,
+    scrollable: Boolean = entry.scrollable,
 ) {
     Scaffold(
-        windowInsets = WindowInsets(0.dp),
+      //  windowInsets = WindowInsets(0.dp),
         appBar = {
             Appbar(
                 elevation = 0.dp,
@@ -69,12 +70,13 @@ fun ComponentScreen(
             )
         },
     ) { padding ->
+        val contentModifier = Modifier
+            .fillMaxSize()
+            .padding(padding)
+            .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+            .padding(horizontal = 16.dp, vertical = 16.dp)
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 16.dp),
+            modifier = contentModifier,
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             Text(

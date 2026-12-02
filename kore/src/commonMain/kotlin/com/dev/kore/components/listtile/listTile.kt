@@ -290,8 +290,8 @@ object ListTileDefaults{
 
    val defaultListItemPaddingValues : PaddingValues
        @Composable get() = PaddingValues(
-           horizontal = KoreTheme.sizes.md,
-           vertical = KoreTheme.sizes.sm
+           horizontal = 16.dp,
+           vertical = 12.dp
        )
 
    val defaultListTileShape  : Shape
@@ -301,13 +301,12 @@ object ListTileDefaults{
 
 
     val textItemSpacing : Dp
-        @Composable get ()= KoreTheme.sizes.xxs
+        @Composable get ()= 4.dp
 
 
 
 
-    val itemSpacing : Dp
-        @Composable get ()= KoreTheme.sizes.xs
+    val itemSpacing : Dp = 12.dp
 
 }
 
