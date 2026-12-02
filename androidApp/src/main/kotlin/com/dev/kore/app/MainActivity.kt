@@ -7,10 +7,12 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
+import com.dev.kore.components.linkButton.LinkOpener
 import com.dev.kore.shared.App
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        LinkOpener.context = this
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {

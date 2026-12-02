@@ -10,40 +10,46 @@ import com.dev.kore.themes.KoreTheme
 @Composable
 fun LinkButtonDemo() {
     DemoPage {
-        DemoBlock(title = "Inline link") {
+        DemoBlock(title = "Standalone link") {
             LinkText(
-                linkLabel = "Terms of service",
+                link = "https://example.com/terms",
+                linkText = "Terms of service",
+            )
+        }
+
+        DemoBlock(title = "Inline in a paragraph") {
+            LinkText(
+                link = "https://example.com/terms",
+                linkText = "Terms of service",
                 prefix = "By continuing you agree to our ",
                 suffix = ".",
-                onClick = {},
             )
         }
 
         DemoBlock(title = "Link first") {
             LinkText(
-                linkLabel = "Forgot your password?",
-                prefix = "",
-                onClick = {},
+                link = "https://example.com/reset",
+                linkText = "Forgot your password?",
             )
         }
 
         DemoBlock(title = "Custom color and style") {
             LinkText(
-                linkLabel = "resend it",
+                link = "https://example.com/resend",
+                linkText = "resend it",
                 prefix = "Didn't get the email? ",
                 linkColor = KoreTheme.colorScheme.complementary,
                 textStyle = KoreTheme.typography.body1,
-                onClick = {},
             )
         }
 
         DemoBlock(title = "Body styles") {
             LinkText(
-                linkLabel = "support",
+                link = "https://example.com/support",
+                linkText = "support",
                 prefix = "Contact ",
                 suffix = " if the problem persists.",
                 textStyle = KoreTheme.typography.body3,
-                onClick = {},
             )
         }
 

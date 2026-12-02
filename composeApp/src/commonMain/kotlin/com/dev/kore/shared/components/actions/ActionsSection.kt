@@ -6,6 +6,7 @@ import com.phosphor.icons.PhIcons
 import com.phosphor.icons.regular.Cursor
 import com.phosphor.icons.regular.CursorClick
 import com.phosphor.icons.regular.DotsThreeCircle
+import com.phosphor.icons.regular.Link
 import com.phosphor.icons.regular.PlusCircle
 import com.phosphor.icons.regular.PlusSquare
 
@@ -24,6 +25,12 @@ val actionsSection = ComponentSection(
             description = "Square and circular buttons that only hold an icon.",
             icon = PhIcons.Regular.Cursor,
         ) { IconButtonsDemo() },
+        ComponentEntry(
+            id = "link-button",
+            title = "Link button",
+            description = "A clickable span inside a paragraph of text.",
+            icon = PhIcons.Regular.Link,
+        ) { LinkButtonDemo() },
         ComponentEntry(
             id = "floating-action-button",
             title = "Floating action button",
