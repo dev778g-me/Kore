@@ -35,5 +35,11 @@ val feedbackSection = ComponentSection(
             description = "Skeleton placeholders that shimmer while content loads.",
             icon = PhIcons.Regular.Sparkle,
         ) { ShimmerDemo() },
+        ComponentEntry(
+            id = "skeleton",
+            title = "Skeleton",
+            description = "Text, circle and card skeleton placeholders.",
+            icon = PhIcons.Regular.Sparkle,
+        ) { SkeletonDemo() },
     ),
 )

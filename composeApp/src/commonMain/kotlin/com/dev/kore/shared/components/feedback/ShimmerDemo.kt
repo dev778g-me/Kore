@@ -13,7 +13,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.dev.kore.components.shimmer.ShimmerBox
+import com.dev.kore.components.skeleton.SkeletonBox
 import com.dev.kore.components.text.Text
 import com.dev.kore.shared.components.DemoBlock
 import com.dev.kore.shared.components.DemoPage
@@ -27,7 +27,7 @@ fun ShimmerDemo() {
             Column(verticalArrangement = Arrangement.spacedBy(KoreTheme.sizes.sm)) {
                 repeat(3) {
                     Row(horizontalArrangement = Arrangement.spacedBy(KoreTheme.sizes.sm)) {
-                        ShimmerBox(
+                        SkeletonBox(
                             modifier = Modifier.size(48.dp),
                             shape = CircleShape,
                         )
@@ -35,11 +35,11 @@ fun ShimmerDemo() {
                             modifier = Modifier.weight(1f),
                             verticalArrangement = Arrangement.spacedBy(KoreTheme.sizes.xs),
                         ) {
-                            ShimmerBox(
+                            SkeletonBox(
                                 modifier = Modifier.fillMaxWidth().height(16.dp),
                                 shape = KoreTheme.shapes.xs,
                             )
-                            ShimmerBox(
+                            SkeletonBox(
                                 modifier = Modifier.fillMaxWidth(0.6f).height(16.dp),
                                 shape = KoreTheme.shapes.xs,
                             )
@@ -50,14 +50,14 @@ fun ShimmerDemo() {
         }
 
         DemoBlock(title = "Card placeholder") {
-            ShimmerBox(
+            SkeletonBox(
                 modifier = Modifier.fillMaxWidth().height(120.dp),
                 shape = KoreTheme.shapes.lg,
             )
         }
 
         DemoBlock(title = "Sizing to its content") {
-            ShimmerBox(shape = KoreTheme.shapes.md) {
+            SkeletonBox(shape = KoreTheme.shapes.md) {
                 Text(
                     text = "This text defines the size of the shimmer.",
                     textStyle = KoreTheme.typography.body1,
