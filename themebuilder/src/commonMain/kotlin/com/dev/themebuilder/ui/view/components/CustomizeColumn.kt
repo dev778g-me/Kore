@@ -19,7 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dev.kore.components.dropdown.DropDown
-import com.dev.kore.components.dropdown.DropDownItem
+import com.dev.kore.components.dropdown.ClickableItem
 import com.dev.kore.components.listtile.ListTile
 import com.dev.kore.components.badge.ErrorBadge
 import com.dev.kore.components.icon.Icon
@@ -100,7 +100,7 @@ fun CustomizeColumn(
 
                         if(isTailwind){
                             tailWindPrimaryColorsList.forEach {
-                                DropDownItem(
+                                ClickableItem(
                                     leading = {
                                         Box(
                                             modifier = Modifier.size(12.dp)
@@ -123,7 +123,7 @@ fun CustomizeColumn(
                             }
                         }else{
                         primaryColorsList.forEach {
-                            DropDownItem(
+                            ClickableItem(
                                 leading = {
                                     Box(
                                         modifier = Modifier.size(12.dp)
@@ -172,7 +172,7 @@ fun CustomizeColumn(
                     },
                     content = {
                         PrimaryColorSource.entries.forEach { colorSource ->
-                            DropDownItem(
+                            ClickableItem(
                                 leading = {
                                     Icon(
                                         imageVector = if (colorSource == PrimaryColorSource.Tailwind) TailwindCss else RadixLogo,
@@ -279,7 +279,7 @@ fun CustomizeColumn(
                     content = {
                         if (primarySource == PrimaryColorSource.Radix){
                         primaryColorsList.forEach {
-                            DropDownItem(
+                            ClickableItem(
                                 leading = {
                                     Box(
                                         modifier = Modifier.size(12.dp)
@@ -298,7 +298,7 @@ fun CustomizeColumn(
                             )
                         }} else {
                             tailWindPrimaryColorsList.forEach {
-                                DropDownItem(
+                                ClickableItem(
                                     leading = {
                                         Box(
                                             modifier = Modifier.size(12.dp)
@@ -345,7 +345,7 @@ fun CustomizeColumn(
                     },
                     content = {
                         neutralColorsList.forEach {
-                            DropDownItem(
+                            ClickableItem(
                                 title = {
                                     Text(it.name)
                                 },
@@ -386,7 +386,7 @@ fun CustomizeColumn(
                     },
                     content = {
                         ShapeType.entries.forEach {
-                            DropDownItem(
+                            ClickableItem(
                                 title = {
                                     Text(it.name)
                                 },
@@ -430,7 +430,7 @@ fun CustomizeColumn(
                     },
                     content = {
                         ShapeRadius.entries.forEach {
-                            DropDownItem(
+                            ClickableItem(
                                 onClick = {
                                     showShapeRadius = false
                                     viewModel.changeShapeRadius(shapeRadius = it, shapeType = shapeType)
@@ -462,7 +462,7 @@ fun CustomizeColumn(
                     },
                     content = {
                         Sizes.entries.forEach {
-                            DropDownItem(
+                            ClickableItem(
                                 onClick = {
                                     showSizes = false
                                     when (it) {

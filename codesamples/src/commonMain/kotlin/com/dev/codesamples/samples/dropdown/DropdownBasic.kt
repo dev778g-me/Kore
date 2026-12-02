@@ -8,7 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.dev.kore.components.buttons.PrimaryIconButton
 import com.dev.kore.components.dropdown.DropDown
-import com.dev.kore.components.dropdown.DropDownItem
+import com.dev.kore.components.dropdown.ClickableItem
 import com.dev.kore.components.icon.Icon
 import com.dev.kore.components.text.Text
 import com.phosphor.icons.PhIcons
@@ -27,11 +27,11 @@ fun DropdownBasicSample() {
             expanded = expanded,
             onDismissRequest = { expanded = false }
         ) {
-            DropDownItem(
+            ClickableItem(
                 title = { Text("Profile") },
                 onClick = { expanded = false }
             )
-            DropDownItem(
+            ClickableItem(
                 title = { Text("Settings") },
                 onClick = { expanded = false }
             )

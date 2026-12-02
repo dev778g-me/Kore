@@ -9,7 +9,8 @@ import androidx.compose.runtime.setValue
 import com.dev.kore.components.buttons.GhostIconButton
 import com.dev.kore.components.buttons.OutlinedIconButton
 import com.dev.kore.components.dropdown.DropDown
-import com.dev.kore.components.dropdown.DropDownItem
+import com.dev.kore.components.dropdown.ClickableItem
+import com.dev.kore.components.dropdown.SelectableItem
 import com.dev.kore.components.icon.Icon
 import com.dev.kore.components.separators.HorizontalSeparator
 import com.dev.kore.components.text.Text
@@ -45,23 +46,23 @@ fun DropdownDemo() {
                     expanded = expanded,
                     onDismissRequest = { expanded = false },
                 ) {
-                    DropDownItem(
+                    ClickableItem(
                         title = { Text("My profile") },
                         onClick = { choose("My profile") },
                         leading = { Icon(PhIcons.Regular.User, contentDescription = null) },
                     )
-                    DropDownItem(
+                    ClickableItem(
                         title = { Text("Edit") },
                         onClick = { choose("Edit") },
                         leading = { Icon(PhIcons.Regular.PencilLine, contentDescription = null) },
                     )
-                    DropDownItem(
+                    ClickableItem(
                         title = { Text("Share") },
                         onClick = { choose("Share") },
                         leading = { Icon(PhIcons.Regular.ShareNetwork, contentDescription = null) },
                     )
                     HorizontalSeparator()
-                    DropDownItem(
+                    ClickableItem(
                         title = { Text("Delete") },
                         onClick = { choose("Delete") },
                         leading = { Icon(PhIcons.Regular.Trash, contentDescription = null) },
@@ -83,21 +84,21 @@ fun DropdownDemo() {
                     expanded = plainExpanded,
                     onDismissRequest = { plainExpanded = false },
                 ) {
-                    DropDownItem(
+                    ClickableItem(
                         title = { Text("Copy link") },
                         onClick = {
                             plainAction = "Copy link"
                             plainExpanded = false
                         },
                     )
-                    DropDownItem(
+                    ClickableItem(
                         title = { Text("Duplicate") },
                         onClick = {
                             plainAction = "Duplicate"
                             plainExpanded = false
                         },
                     )
-                    DropDownItem(
+                    ClickableItem(
                         title = { Text("Disabled") },
                         onClick = {},
                         enabled = false,
@@ -124,18 +125,53 @@ fun DropdownDemo() {
                     expanded = trailingExpanded,
                     onDismissRequest = { trailingExpanded = false },
                 ) {
-                    DropDownItem(
+                    ClickableItem(
                         title = { Text("Copy") },
                         onClick = { trailingExpanded = false },
                         trailing = { Icon(PhIcons.Regular.Copy, contentDescription = null) },
                     )
-                    DropDownItem(
+                    ClickableItem(
                         title = { Text("Share") },
                         onClick = { trailingExpanded = false },
                         trailing = { Icon(PhIcons.Regular.ShareNetwork, contentDescription = null) },
                     )
                 }
             }
+        }
+
+        DemoBlock(title = "Selectable items") {
+            var selExpanded by remember { mutableStateOf(false) }
+            var selected by remember { mutableStateOf(0) }
+            val options = listOf("Small", "Medium", "Large")
+
+            Box {
+                OutlinedIconButton(onClick = { selExpanded = true }) {
+                    Icon(PhIcons.Regular.DotsThreeVertical, contentDescription = "Size")
+                }
+
+                DropDown(
+                    expanded = selExpanded,
+                    onDismissRequest = { selExpanded = false },
+                ) {
+                    options.forEachIndexed { index, label ->
+                        SelectableItem(
+                            showCheckIcon = true,
+                            selected = selected == index,
+                            onSelected = {
+                                selected = index
+                              //  selExpanded = false
+                            },
+                            title = { Text(label) },
+                        )
+                    }
+                }
+            }
+
+            Text(
+                text = "selected = ${options[selected]}",
+                textStyle = KoreTheme.typography.body3,
+                color = KoreTheme.colorScheme.onBackGroundVariant,
+            )
         }
 
         DemoBlock(title = "Live value") {

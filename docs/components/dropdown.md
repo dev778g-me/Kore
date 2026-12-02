@@ -80,7 +80,7 @@ The DropDown exposes several parameters to customize its border, shape, internal
 
 ## Dropdown Item
 
-A `DropDownItem` represents a single actionable choice or destination within a `DropDown` menu. It provides a consistent layout for text, optional leading and trailing icons, and handles interactive states like hover, focus, and clicks.
+A `ClickableItem` represents a single actionable choice or destination within a `DropDown` menu. It provides a consistent layout for text, optional leading and trailing icons, and handles interactive states like hover, focus, and clicks.
 
 ### Parameters
 

@@ -1,5 +1,7 @@
 package com.dev.kore.components.dropdown
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
@@ -7,6 +9,11 @@ import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.rememberTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.ScrollState
@@ -21,26 +28,29 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
@@ -55,10 +65,24 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
+import com.dev.kore.components.icon.Icon
 import com.dev.kore.themes.KoreTheme
 import com.dev.kore.themes.LocalContentColor
-import com.dev.kore.utilities.modifiers.shimmer
 
+
+/**
+ * Scope for the content of a [DropDown], extending [ColumnScope] with
+ * dropdown-specific item composables such as [DropDownScope.ClickableItem] and
+ * [DropDownScope.SelectableItem].
+ */
+/**
+ * Scope for the content of a [DropDown], extending [ColumnScope] with
+ * dropdown-specific item composables such as [DropDownScope.ClickableItem] and
+ * [DropDownScope.SelectableItem].
+ */
+interface DropDownScope : ColumnScope
+
+private class DropDownScopeWrapper (scope: ColumnScope) : DropDownScope , ColumnScope by scope
 
 /**
  * A Dropdown Menu presents a list of actions,options or items in a temporary surface
@@ -69,7 +93,6 @@ import com.dev.kore.utilities.modifiers.shimmer
  * @param offset the offset of the dropdown  [DpOffset]
  * @param shape the shape of the DropDown [Shape]
  * @param scrollState the Scroll state of the DropDown [ScrollState]
- * @param
  */
 @Composable
 fun DropDown(
@@ -84,7 +107,7 @@ fun DropDown(
     itemSpacing: Dp = DropdownDefaults.defaultDropDownItemSpacing,
     contentPaddingValues: PaddingValues = DropdownDefaults.defaultDropDownContainerPaddingValues,
     animationSpec: DropDownAnimationSpec = DropdownDefaults.defaultDropDownAnimationSpec(),
-    content: @Composable ColumnScope.() -> Unit
+    content: @Composable DropDownScope.() -> Unit
 ) {
     val density = LocalDensity.current
     val expandedState = remember { MutableTransitionState(false) }
@@ -126,8 +149,22 @@ fun DropDown(
 }}
 
 
+/**
+ * A clickable item inside a [DropDown].
+ *
+ * @param modifier the [Modifier] applied to the item.
+ * @param title the primary content of the item.
+ * @param onClick invoked when the item is clicked.
+ * @param leading optional leading content (e.g. an icon).
+ * @param trailing optional trailing content (e.g. an icon).
+ * @param enabled controls the enabled state.
+ * @param shape shape of the item.
+ * @param colors colors of the item.
+ * @param paddingValues padding of the item content.
+ * @param interactionSource the [MutableInteractionSource] representing interactions.
+ */
 @Composable
-fun DropDownItem(
+fun DropDownScope.ClickableItem(
     modifier: Modifier = Modifier,
     title: @Composable () -> Unit,
     onClick: () -> Unit,
@@ -195,7 +232,87 @@ fun DropDownItem(
     }
 }
 
+/**
+ * A selectable (checkable) item inside a [DropDown], showing a check icon when
+ * [selected] is true.
+ *
+ * @param selected whether this item is currently selected.
+ * @param onSelected invoked when the item is selected.
+ * @param modifier the [Modifier] applied to the item.
+ * @param title the primary content of the item.
+ * @param leading optional leading content (e.g. an icon).
+ * @param enabled controls the enabled state.
+ * @param showCheckIcon whether to show the check icon when selected.
+ * @param shape shape of the item.
+ * @param colors colors of the item.
+ * @param paddingValues padding of the item content.
+ * @param interactionSource the [MutableInteractionSource] representing interactions.
+ */
+@Composable
+fun DropDownScope.SelectableItem(
+   selected : Boolean,
+   onSelected : ()-> Unit,
+   modifier: Modifier = Modifier,
+   title: @Composable () -> Unit,
+   leading: @Composable (() -> Unit)? = null,
+   enabled: Boolean = true,
+   showCheckIcon : Boolean = false,
+   shape: Shape = KoreTheme.shapes.xs,
+   colors: DropDownSelectableItemColors = DropdownDefaults.defaultSelectItemColors(),
+   paddingValues: DropDownMenuItemPaddingValues = DropdownDefaults.defaultDropDownMenuItemPaddingValues(),
+   interactionSource: MutableInteractionSource? = null,
+){
+    val resolvedInteractionSource = interactionSource ?: remember { MutableInteractionSource() }
 
+    val selectableModifier = Modifier.selectable(selected = selected, onClick = onSelected, role = Role.Checkbox, interactionSource = resolvedInteractionSource)
+
+    val contentColor by animateColorAsState(targetValue = colors.contentColor(enabled = enabled, selected = selected))
+
+    val containerColor by animateColorAsState(targetValue = colors.containerColor(enabled = enabled, selected = selected))
+    val motion = KoreTheme.motion
+    Row(
+        modifier = modifier.fillMaxWidth()
+            .clip(shape)
+            .then(selectableModifier)
+            .background(color = containerColor, shape = shape)
+            .padding(paddingValues.containerPadding),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        CompositionLocalProvider(
+            LocalContentColor provides contentColor
+        ){
+        leading?.let { leadingContent ->
+            Box(modifier = Modifier.defaultMinSize(DropdownDefaults.defaultMinLeadingSize).padding(paddingValues.leadingPaddingValues)) {
+                    leadingContent()
+            }
+        }
+
+        Box(
+            modifier = Modifier.weight(1f),
+        ) {
+            title()
+
+        }
+
+        AnimatedContent(
+            targetState = selected && showCheckIcon,
+            modifier = Modifier.padding(start = 8.dp),
+            transitionSpec = {
+                scaleIn(animationSpec = motion.spatial.snappy()) + fadeIn(animationSpec = motion.effects.fast()) togetherWith
+                    scaleOut(animationSpec = motion.spatial.snappy()) + fadeOut(animationSpec = motion.effects.fast())
+            }
+        )    {
+            if (it){
+                Icon(imageVector = CheckIcon, contentDescription = "Check", modifier = Modifier.size(18.dp))
+            }else {
+                Spacer(modifier = Modifier.size(18.dp))
+            }
+        }
+    }
+}
+
+
+}
 
 
 @Composable
@@ -211,45 +328,44 @@ internal fun DropDownContent(
     borderStroke: BorderStroke? ,
     containerColor: Color = DropdownDefaults.defaultContainerColor,
     animationSpec: DropDownAnimationSpec,
-    content: @Composable ColumnScope.() -> Unit
+    content: @Composable DropDownScope.() -> Unit
 ){
     val transition = rememberTransition(expandedState)
 
     val scale by transition.animateFloat(
         transitionSpec = {
-            if (false isTransitioningTo true){
+            if (false isTransitioningTo true) {
                 tween(durationMillis = animationSpec.inTransitionDuration, easing = LinearOutSlowInEasing)
-            }else{
+            } else {
                 tween(durationMillis = animationSpec.outTransitionDuration, easing = FastOutLinearInEasing)
             }
         },
-
-    ){expanded ->
+    ) { expanded ->
         if (expanded) animationSpec.expandedScaleTarget else animationSpec.closedScaleTarget
     }
 
     val alpha by transition.animateFloat(
         transitionSpec = {
-            if (false isTransitioningTo true){
+            if (false isTransitioningTo true) {
                 tween(durationMillis = animationSpec.inTransitionDuration)
             } else {
                 tween(durationMillis = animationSpec.outTransitionDuration)
             }
         }
     ) {
-        if(it) animationSpec.expandedAlphaTarget else animationSpec.closedAlphaTarget
+        if (it) animationSpec.expandedAlphaTarget else animationSpec.closedAlphaTarget
     }
 
-
     val isInspecting = LocalInspectionMode.current
+
     Column(
         modifier = modifier
-            .semantics{
+            .semantics {
                 role = Role.DropdownList
             }
             .widthIn(min = itemSize.minWidth, max = itemSize.maxWidth)
             .verticalScroll(scrollState)
-            .graphicsLayer{
+            .graphicsLayer {
                 scaleX =
                     if (!isInspecting) scale
                     else if (expandedState.targetState) animationSpec.expandedScaleTarget else animationSpec.closedScaleTarget
@@ -260,18 +376,20 @@ internal fun DropDownContent(
                     if (!isInspecting) alpha
                     else if (expandedState.targetState) animationSpec.expandedAlphaTarget else animationSpec.closedAlphaTarget
                 transformOrigin = transformOriginState.value
-
             }
-
             .clip(shape = shape)
             .background(color = containerColor, shape = shape)
-            .then(if (borderStroke != null) Modifier.border(borderStroke, shape = shape)else Modifier)
+            .then(
+                if (borderStroke != null) Modifier.border(
+                    borderStroke,
+                    shape = shape
+                ) else Modifier
+            )
             .padding(contentPaddingValues)
             .width(IntrinsicSize.Max),
         verticalArrangement = Arrangement.spacedBy(itemSpacing),
-        content = content
+        content = { val scope = DropDownScopeWrapper(this); scope.content() }
     )
-
 
 
 }
@@ -285,6 +403,10 @@ internal fun DropDownContent(
 
 
 
+/**
+ * Default values (shape, colors, spacing, animation spec, padding) for
+ * [DropDown] and its items.
+ */
 object DropdownDefaults{
     val defaultDropDownMargin = 48.dp
 
@@ -368,9 +490,30 @@ object DropdownDefaults{
         disabledTrailingContentColor = disabledTrailingContentColor
     )
 
+
+    @Composable
+    fun defaultSelectItemColors(
+        unselectedContainerColor : Color= KoreTheme.colorScheme.surface,
+        selectedContainerColor: Color= KoreTheme.colorScheme.primary,
+        unselectedContentColor : Color= KoreTheme.colorScheme.onBackGround,
+        selectedContentColor : Color= KoreTheme.colorScheme.onPrimary,
+        disabledContainerColor : Color= KoreTheme.colorScheme.disabled,
+        disabledContentColor : Color = KoreTheme.colorScheme.onDisabled,
+    ) = DropDownSelectableItemColors(
+        unselectedContainerColor = unselectedContainerColor,
+        selectedContainerColor = selectedContainerColor,
+        unselectedContentColor = unselectedContentColor,
+        selectedContentColor = selectedContentColor,
+        disabledContainerColor = disabledContainerColor,
+        disabledContentColor = disabledContentColor,
+    )
+
 }
 
 
+/**
+ * Padding values for a dropdown menu item (container, leading, trailing).
+ */
 @Immutable
 data class DropDownMenuItemPaddingValues(
     val containerPadding: PaddingValues,
@@ -378,6 +521,9 @@ data class DropDownMenuItemPaddingValues(
     val trailingPaddingValues: PaddingValues
 )
 
+/**
+ * Min/max width constraints for a dropdown menu.
+ */
 @Immutable
 data class DropDownItemSize(
     val maxWidth : Dp,
@@ -388,6 +534,9 @@ data class DropDownItemSize(
 
 
 
+/**
+ * Animation spec for a dropdown's enter/exit transition.
+ */
 @Immutable
 data class DropDownAnimationSpec(
     val inTransitionDuration: Int,
@@ -400,6 +549,9 @@ data class DropDownAnimationSpec(
 
 
 
+/**
+ * Colors for a [DropDownScope.ClickableItem].
+ */
 @Immutable
 class DropDownItemColors(
     val containerColor: Color,
@@ -479,6 +631,33 @@ class DropDownItemColors(
         result = 31 * result + disabledLeadingContentColor.hashCode()
         result = 31 * result + disabledTrailingContentColor.hashCode()
         return result
+    }
+}
+
+/**
+ * Colors for a [DropDownScope.SelectableItem].
+ */
+@Immutable
+class DropDownSelectableItemColors(
+    val unselectedContainerColor : Color,
+    val selectedContainerColor: Color,
+    val unselectedContentColor : Color,
+    val selectedContentColor : Color,
+    val disabledContainerColor : Color,
+    val disabledContentColor : Color,
+){
+
+    fun containerColor(enabled: Boolean, selected: Boolean): Color {
+        return if (!enabled) disabledContainerColor else {
+            if (selected) selectedContainerColor else unselectedContainerColor
+        }
+    }
+
+
+    fun contentColor(enabled: Boolean, selected: Boolean): Color {
+        return if (!enabled) disabledContentColor else {
+            if (selected) selectedContentColor else unselectedContentColor
+        }
     }
 }
 
