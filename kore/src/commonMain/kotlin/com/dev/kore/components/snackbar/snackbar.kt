@@ -9,6 +9,9 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -305,9 +308,12 @@ fun SnackHost(
     }
     val shownData = currentSnackBarData ?: lastSnackData
 
+    val drag = rememberDraggableState(onDelta = {hostState.currentSnackbarData?.dismiss()})
     AnimatedVisibility(
         visible = currentSnackBarData != null,
-        modifier = modifier.padding(paddingValues),
+        modifier = modifier
+            .draggable(state = drag, orientation = Orientation.Vertical)
+            .padding(paddingValues),
         enter = enter,
         exit = exit
     ) {
