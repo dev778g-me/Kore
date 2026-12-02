@@ -34,7 +34,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
 
-            implementation("co.touchlab:kermit:2.0.4")
+            implementation(libs.kermit)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.material)
             implementation(libs.adaptive)

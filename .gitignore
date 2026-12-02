@@ -19,5 +19,6 @@ captures
 **/xcshareddata/WorkspaceSettings.xcsettings
 node_modules/
 .antigravitycli/
+CHANGELOG.md
 
 kotlin-js-store/
