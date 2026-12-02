@@ -19,8 +19,8 @@ import com.dev.kore.themes.KoreTheme
  * APIs. Every destination is wrapped in its own [com.dev.kore.components.scaffold.Scaffold].
  *
  * Enter/exit (and pop) transitions are driven by the Kore motion config
- * ([KoreTheme.motion]), using the `calm` tier since these are page-level
- * changes. The active preset (Balanced/Lively/Reduced/Still) therefore
+ * ([KoreTheme.motion]), using the `gentle` spatial tier since these are page-level
+ * changes. The active preset (Expressive/Standard/None) therefore
  * changes how screens slide in and out too.
  */
 @Composable
@@ -33,25 +33,25 @@ fun KoreNavHost() {
         startDestination = HomeRoute,
         enterTransition = {
             slideInHorizontally(
-                animationSpec = motion.calm.spec<IntOffset>(),
+                animationSpec = motion.spatial.gentle<IntOffset>(),
                 initialOffsetX = { it },
             )
         },
         exitTransition = {
             slideOutHorizontally(
-                animationSpec = motion.calm.spec<IntOffset>(),
+                animationSpec = motion.spatial.gentle<IntOffset>(),
                 targetOffsetX = { -it },
             )
         },
         popEnterTransition = {
             slideInHorizontally(
-                animationSpec = motion.calm.spec<IntOffset>(),
+                animationSpec = motion.spatial.gentle<IntOffset>(),
                 initialOffsetX = { -it },
             )
         },
         popExitTransition = {
             slideOutHorizontally(
-                animationSpec = motion.calm.spec<IntOffset>(),
+                animationSpec = motion.spatial.gentle<IntOffset>(),
                 targetOffsetX = { it },
             )
         },

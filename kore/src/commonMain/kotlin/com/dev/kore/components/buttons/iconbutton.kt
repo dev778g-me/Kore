@@ -1,12 +1,15 @@
 package com.dev.kore.components.buttons
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -22,6 +25,7 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dev.kore.components.buttons.IconButtonDefaults.defaultIconButtonHeight
 import com.dev.kore.components.buttons.IconButtonDefaults.defaultIconButtonWidth
@@ -46,42 +50,39 @@ internal fun BaseIconButton(
     content: @Composable () -> Unit,
 ) {
     val resolvedInteractionSource = interactionSource ?: remember { MutableInteractionSource() }
+    Box(
+        modifier = modifier
+            .defaultMinSize(minWidth = defaultIconButtonWidth, minHeight = defaultIconButtonHeight)
+            .clickable(
+                interactionSource = resolvedInteractionSource,
+                indication = null,
+                enabled = enabled,
+                role = Role.Button,
+                onClick = onClick
+            ),
+        contentAlignment = Alignment.Center
+    ) {
         Box(
-            modifier = modifier
-                .semantics{
-                    role = Role.Button
-                }
-                .defaultMinSize(
-                    minWidth = IconButtonDefaults.defaultIconButtonWidth,
-                    minHeight = IconButtonDefaults.defaultIconButtonHeight
-                )
+            modifier = Modifier
+                .size(IconButtonDefaults.defaultIconButtonContainerSize)
                 .clip(shape)
-                .clickable(
-                    interactionSource = resolvedInteractionSource,
-                    role = Role.Button,
-                    enabled = enabled,
-                    onClick = {
-                        onClick.invoke()
-                    }
-                )
                 .background(
-                    shape = shape,
-                    color = iconButtonColors.containerColor(enabled = enabled)
+                    color = iconButtonColors.containerColor(enabled = enabled),
+                    shape = shape
                 )
                 .then(
-                    if (border != null) Modifier.border(
-                        border = border,
-                        shape = shape
-                    ) else Modifier
-                ),
+                    if (border != null) Modifier.border(border = border, shape = shape)
+                    else Modifier
+                )
+                .indication(resolvedInteractionSource, LocalIndication.current),
             contentAlignment = Alignment.Center
-        ){
+        ) {
             CompositionLocalProvider(
-                value = LocalContentColor provides iconButtonColors.contentColor(enabled = enabled)
-            ) {
-                content()
-            }
+                LocalContentColor provides iconButtonColors.contentColor(enabled = enabled),
+                content = content
+            )
         }
+    }
     }
 
 
@@ -234,6 +235,8 @@ object IconButtonDefaults{
     val defaultIconButtonWidth = 48.dp
 
     val defaultIconButtonHeight = 48.dp
+
+    val defaultIconButtonContainerSize : Dp = 40.dp
 
     @Composable
     fun primaryIconButtonColors(

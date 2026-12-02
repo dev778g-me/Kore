@@ -60,6 +60,7 @@ data class ComponentEntry(
     val description: String,
     val icon: ImageVector,
     val comingSoon: Boolean = false,
+    val scrollable: Boolean = true,
     val demo: @Composable () -> Unit,
 )
 
@@ -112,7 +113,7 @@ object ComponentCatalog {
             ComponentEntry(
                 id = "motion",
                 title = "Motion",
-                description = "The snappy, smooth, calm and fluid motion tiers.",
+                description = "The spatial and effects motion tiers across presets.",
                 icon = PhIcons.Regular.Waveform,
             ) { MotionDemo() },
             ComponentEntry(

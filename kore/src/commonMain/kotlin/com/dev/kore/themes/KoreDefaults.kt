@@ -7,7 +7,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.dev.kore.motions.MotionConfig
+import com.dev.kore.motions.KoreMotion
 import com.dev.kore.themes.colors.RadixColors
 import com.dev.kore.themes.colors.blend
 import com.dev.kore.themes.shapes.AbsoluteSmoothCornerShape
@@ -21,13 +21,13 @@ import com.dev.kore.themes.typography.outfitFontFamily
  * @property defaultShapes the default Shapes for the Kore Design System [KoreShapes]
  * @property defaultSmoothCornerShapes the default Squircle shapes for the Kore Design System [KoreShapes]
  * @property defaultSizes the default sizes for Kore Design System [KoreSizes]
- * @property defaultMotion the default Motion for the Kore Design System [MotionConfig]
+ * @property defaultMotion the default Motion for the Kore Design System [KoreMotion]
  *
  */
 object KoreDefaults{
 
-    /** The default motion configuration — uses [MotionConfig.Balanced]. */
-    val defaultMotion: MotionConfig = MotionConfig.Balanced
+    /** The default motion configuration — uses [KoreMotion.Expressive]. */
+    val defaultMotion: KoreMotion = KoreMotion.Expressive
 
 
     val defaultIndicationType : IndicationType = IndicationType.Ripple
@@ -35,7 +35,7 @@ object KoreDefaults{
 
 
 
-    val defaultPressScale : Float = 0.95f
+    val defaultPressScale : Float = 0.97f
 
 
 

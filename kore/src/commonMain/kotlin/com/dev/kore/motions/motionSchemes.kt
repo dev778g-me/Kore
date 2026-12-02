@@ -1,295 +1,203 @@
 package com.dev.kore.motions
 
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.Easing
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
-import kotlin.math.abs
+import androidx.compose.ui.graphics.TransformOrigin
+import kotlin.math.PI
 
 /**
- * Kore easing curves.
+ * A motion primitive that resolves directly into a Compose [FiniteAnimationSpec].
  *
- * Built-in Compose easings (FastOutSlowIn etc.) start slowly, which makes UI
- * feel sluggish. These start fast and settle softly, so the response feels
- * instant while the ending still feels smooth.
- */
-internal object KoreEasing {
-    /** Strong ease-out. The workhorse for most UI motion. */
-    val Strong: Easing = CubicBezierEasing(0.23f, 1f, 0.32f, 1f)
-
-    /** Softer, longer tail. For large surfaces that travel further. */
-    val Soft: Easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
-}
-
-/**
- * The fundamental unit of motion in Kore.
- *
- * [MotionCurve] hides the physics (tween, spring, or instant) behind one call.
- * Components just ask for [spec] and never need to know which kind it is.
- *
- * Create instances with [curve], [bounce], or [instant].
- *
- * ```
- * val alpha by animateFloatAsState(
- *     targetValue = if (visible) 1f else 0f,
- *     animationSpec = KoreTheme.motion.smooth.spec()
+ * Call it like a function at the call site:
+ * ```kotlin
+ * val scale by animateFloatAsState(
+ *     targetValue = if (pressed) 0.96f else 1f,
+ *     animationSpec = KoreTheme.motion.spatial.snappy(),
  * )
  * ```
- *
- * Interruption: Compose animation APIs always retarget from the current
- * on-screen value. Springs also carry the current velocity through the
- * retarget, tweens do not. So anything the user can grab or reverse
- * mid-flight should use a spring tier ([MotionConfig.fluid]).
  */
 @Immutable
-class MotionCurve internal constructor(
-    private val type: AnimationType,
-    private val durationMillis: Int = 0,
-    private val easing: Easing = KoreEasing.Strong,
-    private val dampingRatio: Float = Spring.DampingRatioNoBouncy,
-    private val stiffness: Float = Spring.StiffnessMedium,
-) {
-    internal enum class AnimationType { TWEEN, SPRING, SNAP }
-
-    /**
-     * Produces a [FiniteAnimationSpec] for any Compose animation API
-     * (`animateFloatAsState`, `AnimatedVisibility`, `updateTransition`, ...).
-     *
-     * For gesture release, pass the pointer velocity to
-     * `Animatable.animateTo(target, animationSpec = spec(), initialVelocity = v)`
-     * so the animation continues at the finger's speed with no visible seam.
-     */
-    fun <T> spec(): FiniteAnimationSpec<T> = when (type) {
-        AnimationType.TWEEN -> tween(durationMillis = durationMillis, easing = easing)
-        AnimationType.SPRING -> spring(dampingRatio = dampingRatio, stiffness = stiffness)
-        AnimationType.SNAP -> snap()
-    }
-
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is MotionCurve) return false
-        return type == other.type &&
-                durationMillis == other.durationMillis &&
-                easing == other.easing &&
-                dampingRatio == other.dampingRatio &&
-                stiffness == other.stiffness
-    }
-
-    override fun hashCode(): Int {
-        var result = type.hashCode()
-        result = 31 * result + durationMillis
-        result = 31 * result + easing.hashCode()
-        result = 31 * result + dampingRatio.hashCode()
-        result = 31 * result + stiffness.hashCode()
-        return result
-    }
-
-    override fun toString(): String = when (type) {
-        AnimationType.TWEEN -> "MotionCurve.Tween(${durationMillis}ms)"
-        AnimationType.SPRING -> "MotionCurve.Spring(damping=$dampingRatio, stiffness=$stiffness)"
-        AnimationType.SNAP -> "MotionCurve.Snap"
-    }
+sealed interface MotionToken {
+    operator fun <T> invoke(visibilityThreshold: T? = null): FiniteAnimationSpec<T>
 }
 
 /**
- * Tween-based [MotionCurve]: fixed duration, predictable.
- * Good for fades, color changes and state changes.
+ * Physics-driven spring defined by perceived settle time ([responseSeconds])
+ * and bounciness ([dampingRatio]).
  *
- * @param durationMillis how long the animation takes
- * @param easing the shape of the motion over time
- */
-fun curve(
-    durationMillis: Int,
-    easing: Easing = KoreEasing.Strong,
-): MotionCurve = MotionCurve(
-    type = MotionCurve.AnimationType.TWEEN,
-    durationMillis = durationMillis,
-    easing = easing,
-)
-
-/**
- * Spring-based [MotionCurve]: physics, no fixed duration.
- * Good for anything the user touches, because springs can be interrupted
- * mid-motion and continue smoothly from the current value and velocity.
- *
- * Default is critically damped (no bounce). Add bounce only when the
- * gesture itself carried momentum (a flick, a throw, a drag release).
- * Overshoot on something that just faded in feels wrong, overshoot on a
- * card you flicked feels right.
- *
- * Rough stiffness to "response" guide (time to reach the target):
- * High ~0.06s, Medium ~0.16s, MediumLow ~0.31s, Low ~0.44s.
- *
- * @param dampingRatio 1.0 = settles with no bounce. Lower = more bounce.
- * @param stiffness higher = faster and snappier.
- */
-fun bounce(
-    dampingRatio: Float = Spring.DampingRatioNoBouncy,
-    stiffness: Float = Spring.StiffnessMedium,
-): MotionCurve = MotionCurve(
-    type = MotionCurve.AnimationType.SPRING,
-    dampingRatio = dampingRatio,
-    stiffness = stiffness,
-)
-
-/** No animation. The value jumps straight to the target. */
-fun instant(): MotionCurve = MotionCurve(type = MotionCurve.AnimationType.SNAP)
-
-/**
- * The motion configuration for the Kore design system.
- *
- * Components pick a tier by *what they are*. The active preset decides how
- * that tier feels (crisp, playful, minimal, or none).
- *
- * | Tier       | Use it for                                                    |
- * |------------|---------------------------------------------------------------|
- * | [snappy]   | Press, toggle, checkbox, icon swap, exits, hover/row feedback |
- * | [smooth]   | Default. Fades, color changes, small movements, enters        |
- * | [calm]     | Sheets, dialogs, page transitions, big surfaces               |
- * | [fluid]    | Drag, fling, swipe-to-dismiss, spring-back (gesture-driven)   |
- *
- * Guidance:
- * - High-frequency actions (typing, list rows, tab switches) use [snappy]
- *   or no animation at all. Reserve [calm] for infrequent moments.
- * - Exits should be shorter than enters: enter with [smooth], exit with [snappy].
- * - Every animated state change also needs a static cue (color, icon, label).
- *   Motion is never the only feedback channel.
- * - Enter and exit along the same path, and scale or slide from the trigger
- *   (set the transform origin to where the interaction started).
- *
- * | Preset     | Personality                                                   |
- * |------------|---------------------------------------------------------------|
- * | [Balanced] | Crisp and polished. The default.                              |
- * | [Lively]   | Playful, springy. Consumer and creative apps.                 |
- * | [Reduced]  | Very short fades, no bounce. For motion-sensitive users.      |
- * | [Still]    | No animation at all.                                          |
+ * - [responseSeconds]: `0.15f` = snappy, `0.26f` = default, `0.38f` = gentle.
+ * - [dampingRatio]: `1.0f` = no bounce, `0.85f` = subtle life, `0.72f` = playful.
  */
 @Immutable
-class MotionConfig internal constructor(
-    /** Micro-interactions: press, toggle, icon swap. */
-    val snappy: MotionCurve,
+data class SpringToken(
+    val responseSeconds: Float,
+    val dampingRatio: Float = Spring.DampingRatioNoBouncy,
+) : MotionToken {
+    init {
+        require(responseSeconds > 0f) { "responseSeconds must be > 0, was $responseSeconds" }
+        require(dampingRatio > 0f) { "dampingRatio must be > 0, was $dampingRatio" }
+    }
 
-    /** The default for most component animations. */
-    val smooth: MotionCurve,
+    val stiffness: Float
+        get() {
+            val omega = (2.0 * PI) / responseSeconds
+            return (omega * omega).toFloat()
+        }
 
-    /** Large surfaces and page-level transitions. */
-    val calm: MotionCurve,
+    override operator fun <T> invoke(visibilityThreshold: T?): FiniteAnimationSpec<T> = spring(
+        dampingRatio = dampingRatio,
+        stiffness = stiffness,
+        visibilityThreshold = visibilityThreshold,
+    )
+}
 
-    /** Gesture-driven motion. Interruptible and carries momentum. */
-    val fluid: MotionCurve,
+/** Instant snap with zero duration. */
+@Immutable
+data object SnapToken : MotionToken {
+    override operator fun <T> invoke(visibilityThreshold: T?): FiniteAnimationSpec<T> = snap()
+}
+
+/**
+ * Motion for **physical movement**: position, size, scale, shape, rotation.
+ * Springs preserve velocity on interruption so rapid taps never feel stiff.
+ */
+@Immutable
+data class SpatialMotion(
+    /** Press scale, switches, checkboxes, chips, small exits. */
+    val snappy: MotionToken,
+    /** Everyday UI: cards, popovers, tab indicators, list items. */
+    val default: MotionToken,
+    /** Large surfaces: bottom sheets, dialogs, drawers, screen transitions. */
+    val gentle: MotionToken,
+    /** Gesture releases: drag-to-dismiss, flings, rubber-banding. */
+    val gesture: MotionToken,
+)
+
+/**
+ * Motion for **visual properties**: color, alpha, scrims, elevation.
+ * Always critically damped (`dampingRatio = 1f`) so values never overshoot.
+ */
+@Immutable
+data class EffectMotion(
+    /** Press/hover tints, icon crossfades, quick exits. */
+    val fast: MotionToken,
+    /** Standard state color changes, scrims, content fades. */
+    val default: MotionToken,
+    /** Theme transitions, ambient backdrops, large surface fades. */
+    val slow: MotionToken,
+)
+
+/**
+ * Ready-made [EnterTransition] and [ExitTransition] recipes.
+ */
+@Immutable
+class KoreTransitions internal constructor(
+    private val spatial: SpatialMotion,
+    private val effects: EffectMotion,
 ) {
+    /** Clean opacity fade. */
+    fun fadeIn(): EnterTransition = fadeIn(animationSpec = effects.default())
+    fun fadeOut(): ExitTransition = fadeOut(animationSpec = effects.fast())
 
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is MotionConfig) return false
-        return snappy == other.snappy &&
-                smooth == other.smooth &&
-                calm == other.calm &&
-                fluid == other.fluid
-    }
+    /** Popovers, menus, tooltips, dialogs. */
+    fun popIn(origin: TransformOrigin = TransformOrigin.Center): EnterTransition =
+        fadeIn(effects.default()) + scaleIn(
+            animationSpec = spatial.default(),
+            initialScale = 0.92f,
+            transformOrigin = origin,
+        )
 
-    override fun hashCode(): Int {
-        var result = snappy.hashCode()
-        result = 31 * result + smooth.hashCode()
-        result = 31 * result + calm.hashCode()
-        result = 31 * result + fluid.hashCode()
-        return result
-    }
+    fun popOut(origin: TransformOrigin = TransformOrigin.Center): ExitTransition =
+        fadeOut(effects.fast()) + scaleOut(
+            animationSpec = spatial.snappy(),
+            targetScale = 0.95f,
+            transformOrigin = origin,
+        )
 
-    override fun toString(): String =
-        "MotionConfig(snappy=$snappy, smooth=$smooth, calm=$calm, fluid=$fluid)"
+    /** Bottom sheets, snackbars, floating bars. */
+    fun sheetIn(): EnterTransition =
+        fadeIn(effects.default()) + slideInVertically(
+            animationSpec = spatial.gentle(),
+            initialOffsetY = { it / 3 },
+        )
+
+    fun sheetOut(): ExitTransition =
+        fadeOut(effects.fast()) + slideOutVertically(
+            animationSpec = spatial.snappy(),
+            targetOffsetY = { it / 4 },
+        )
+}
+
+/**
+ * The motion system for Kore.
+ *
+ * Access via `KoreTheme.motion`:
+ * - `KoreTheme.motion.spatial` for movement, size, and scale.
+ * - `KoreTheme.motion.effects` for color, opacity, and elevation.
+ * - `KoreTheme.motion.transitions` for `AnimatedVisibility` enter/exit pairs.
+ */
+@Immutable
+data class KoreMotion(
+    val spatial: SpatialMotion,
+    val effects: EffectMotion,
+) {
+    val transitions: KoreTransitions = KoreTransitions(spatial, effects)
 
     companion object {
 
-        /**
-         * Crisp and polished. The sensible default.
-         *
-         * Short tweens with a strong ease-out, so everything reacts immediately
-         * and settles softly. Only [fluid] uses a spring, with a slight bounce
-         * because gestures carry momentum (damping 0.8, response ~0.3s, the
-         * same feel as a native drawer or sheet).
-         */
-        val Balanced: MotionConfig = MotionConfig(
-            snappy = curve(durationMillis = 120, easing = KoreEasing.Strong),
-            smooth = curve(durationMillis = 220, easing = KoreEasing.Strong),
-            calm = curve(durationMillis = 360, easing = KoreEasing.Soft),
-            fluid = bounce(
-                dampingRatio = 0.8f,
-                stiffness = Spring.StiffnessMediumLow,
-            ),
+        private val StandardEffects = EffectMotion(
+            fast = SpringToken(responseSeconds = 0.11f, dampingRatio = 1f),
+            default = SpringToken(responseSeconds = 0.17f, dampingRatio = 1f),
+            slow = SpringToken(responseSeconds = 0.24f, dampingRatio = 1f),
         )
 
         /**
-         * Playful and springy. Best for consumer, creative or entertainment apps.
-         *
-         * Bounce grows with the physicality of the tier: [snappy] never
-         * bounces (press feedback should feel exact), [smooth] barely does,
-         * [calm] and [fluid] carry visible momentum.
-         * Note: avoid bouncy tiers on alpha or color, since overshoot can push
-         * values past their valid range. Use them for size, offset and scale,
-         * and fade with a tween (e.g. `Balanced.smooth`) instead.
+         * Kore's signature feel: alive, tactile, and responsive.
+         * Subtle organic bounce on movement; zero bounce on colors and fades.
          */
-        val Lively: MotionConfig = MotionConfig(
-            snappy = bounce(
-                dampingRatio = Spring.DampingRatioNoBouncy,
-                stiffness = Spring.StiffnessHigh,
+        val Expressive = KoreMotion(
+            spatial = SpatialMotion(
+                snappy = SpringToken(responseSeconds = 0.18f, dampingRatio = 0.80f),
+                default = SpringToken(responseSeconds = 0.27f, dampingRatio = 0.78f),
+                gentle = SpringToken(responseSeconds = 0.38f, dampingRatio = 0.84f),
+                gesture = SpringToken(responseSeconds = 0.32f, dampingRatio = 0.72f),
             ),
-            smooth = bounce(
-                dampingRatio = 0.85f,
-                stiffness = Spring.StiffnessMedium,
-            ),
-            calm = bounce(
-                dampingRatio = 0.8f,
-                stiffness = Spring.StiffnessMediumLow,
-            ),
-            fluid = bounce(
-                dampingRatio = 0.65f,
-                stiffness = Spring.StiffnessLow,
-            ),
+            effects = StandardEffects,
         )
 
         /**
-         * For users who prefer reduced motion.
-         *
-         * Very short fades, no bounce, no overshoot. Motion still gives
-         * feedback, it just finishes quickly and doesn't travel. Components
-         * should swap slide, scale and blur for an opacity cross-fade when
-         * this preset is active, instead of removing the element instantly.
+         * Crisp, utilitarian, and poised.
+         * Spring-driven for smooth mid-flight interruption, with virtually no overshoot.
          */
-        val Reduced: MotionConfig = MotionConfig(
-            snappy = curve(durationMillis = 60, easing = KoreEasing.Strong),
-            smooth = curve(durationMillis = 100, easing = KoreEasing.Strong),
-            calm = curve(durationMillis = 160, easing = KoreEasing.Strong),
-            fluid = curve(durationMillis = 100, easing = KoreEasing.Strong),
+        val Standard = KoreMotion(
+            spatial = SpatialMotion(
+                snappy = SpringToken(responseSeconds = 0.15f, dampingRatio = 0.96f),
+                default = SpringToken(responseSeconds = 0.23f, dampingRatio = 0.95f),
+                gentle = SpringToken(responseSeconds = 0.34f, dampingRatio = 0.96f),
+                gesture = SpringToken(responseSeconds = 0.28f, dampingRatio = 0.86f),
+            ),
+            effects = StandardEffects,
         )
 
-        /**
-         * No animation. Every tier is instant.
-         *
-         * Use when the user has fully disabled animations, or for
-         * tests and screenshot tests.
-         */
-        val Still: MotionConfig = run {
-            val none = instant()
-            MotionConfig(
-                snappy = none,
-                smooth = none,
-                calm = none,
-                fluid = none,
-            )
-        }
+        /** Zero animation. Every transition and state snaps immediately. */
+        val None = KoreMotion(
+            spatial = SpatialMotion(SnapToken, SnapToken, SnapToken, SnapToken),
+            effects = EffectMotion(SnapToken, SnapToken, SnapToken),
+        )
     }
 }
 
-
-/**
- * CompositionLocal for the current [MotionConfig].
- *
- * Prefer `KoreTheme.motion` over reading this directly.
- */
-val LocalMotionConfig = staticCompositionLocalOf { MotionConfig.Balanced }
+/** Prefer `KoreTheme.motion` over reading this directly. */
+val LocalKoreMotion = staticCompositionLocalOf { KoreMotion.Expressive }

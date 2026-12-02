@@ -1,14 +1,12 @@
 package com.dev.kore.themes
 
-import com.dev.kore.motions.MotionConfig
-import com.dev.kore.motions.LocalMotionConfig
-
 import androidx.compose.foundation.IndicationNodeFactory
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -16,11 +14,14 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
+import com.dev.kore.motions.LocalKoreMotion
+import com.dev.kore.motions.KoreMotion
 import com.dev.kore.themes.KoreDefaults.defaultDarkColorScheme
 import com.dev.kore.themes.KoreDefaults.defaultLightColorScheme
 import com.dev.kore.themes.KoreDefaults.defaultShapes
 import com.dev.kore.themes.KoreDefaults.defaultSizes
-import com.dev.kore.themes.ripple.koreRipple
+import com.dev.kore.themes.indication.koreRipple
+import com.dev.kore.themes.indication.koreScaleIndication
 
 @Immutable
 data class KoreColorScheme(
@@ -162,6 +163,11 @@ data class KoreSizes(
     val xxs : Dp
 )
 
+enum class IndicationType {Ripple, Scale}
+
+
+
+
 val LocalKoreColorScheme = staticCompositionLocalOf {
     defaultLightColorScheme
 }
@@ -193,7 +199,7 @@ fun DefaultKoreTheme(
     typography: KoreTypography = KoreDefaults.defaultTypography,
     shapes: KoreShapes = KoreDefaults.defaultShapes,
     darkTheme : Boolean = isSystemInDarkTheme(),
-    motion: MotionConfig = MotionConfig.Still,
+    motion: KoreMotion = KoreMotion.None,
     content:  @Composable () -> Unit
 ){
     val colorScheme = if(darkTheme) {defaultDarkColorScheme} else {defaultLightColorScheme}
@@ -218,10 +224,16 @@ fun KoreTheme(
     sizes: KoreSizes = defaultSizes,
     shapes: KoreShapes = defaultShapes,
     colorScheme : KoreColorScheme= defaultLightColorScheme,
-    motion: MotionConfig = KoreDefaults.defaultMotion,
-    ripple : IndicationNodeFactory = koreRipple(colorScheme.onBackGround),
+    motion: KoreMotion = KoreDefaults.defaultMotion,
+    indicationType: IndicationType = KoreDefaults.defaultIndicationType,
+    pressScale: Float = KoreDefaults.defaultPressScale,
+    indication : IndicationNodeFactory ? = null,
     content: @Composable () -> Unit
 ) {
+
+    val resolvedIndicationType = indication ?: remember(indicationType, pressScale, colorScheme.onBackGround){
+        koreIndication(indicationType,pressScale , rippleColor = colorScheme.onBackGround)
+    }
 
 
     CompositionLocalProvider(
@@ -229,16 +241,23 @@ fun KoreTheme(
         LocalContentColor provides colorScheme.onBackGround,
         LocalKoreTypography provides typography,
         LocalTextStyle provides typography.title3,
-        LocalIndication provides ripple,
+        LocalIndication provides resolvedIndicationType,
         LocalKoreShapes provides shapes,
         LocalKoreSizes provides sizes,
-        LocalMotionConfig provides motion,
+        LocalKoreMotion provides motion,
         content = content
     )
 
 }
 
-
+fun koreIndication(
+    type: IndicationType,
+    pressScale: Float,
+    rippleColor: Color,
+): IndicationNodeFactory = when (type) {
+    IndicationType.Ripple -> koreRipple(color = rippleColor)
+    IndicationType.Scale -> koreScaleIndication(pressScale)
+}
 
 
 object KoreTheme {
@@ -254,6 +273,6 @@ object KoreTheme {
     val sizes : KoreSizes
         @Composable get() = LocalKoreSizes.current
 
-    val motion : MotionConfig
-        @Composable get() = LocalMotionConfig.current
+    val motion : KoreMotion
+        @Composable get() = LocalKoreMotion.current
 }

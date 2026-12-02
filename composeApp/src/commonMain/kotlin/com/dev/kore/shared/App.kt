@@ -11,7 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.dev.kore.motions.MotionConfig
+import com.dev.kore.motions.KoreMotion
 import com.dev.kore.shared.StatusBarAppearance
 import com.dev.kore.shared.navigation.KoreNavHost
 import com.dev.kore.shared.theme.AppSettings
@@ -33,7 +33,7 @@ fun App() {
     var isDark by remember { mutableStateOf(systemIsDark) }
     var indicationType by remember { mutableStateOf(IndicationType.Scale) }
     var pressScale by remember { mutableStateOf(KoreDefaults.defaultPressScale) }
-    var motion by remember { mutableStateOf(MotionConfig.Balanced) }
+    var motion by remember { mutableStateOf(KoreMotion.Expressive) }
 
     val settings = remember(isDark, indicationType, pressScale, motion) {
         AppSettings(

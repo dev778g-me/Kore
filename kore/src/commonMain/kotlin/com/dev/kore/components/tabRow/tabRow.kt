@@ -360,12 +360,12 @@ internal fun ScrollableTabRowImpl(
     val motionConfig = KoreTheme.motion
     val offset by animateDpAsState(
         targetValue = tabPosition.left,
-        animationSpec = motionConfig.smooth .spec(),
+        animationSpec = motionConfig.spatial.default(),
         label = "indicator_offset"
     )
     val width by animateDpAsState(
         targetValue = tabPosition.width,
-        animationSpec = motionConfig.calm.spec(),
+        animationSpec = motionConfig.spatial.gentle(),
         label = "indicator_width"
     )
 

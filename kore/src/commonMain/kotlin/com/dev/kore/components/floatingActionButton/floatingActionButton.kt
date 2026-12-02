@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -25,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dev.kore.components.separators.VerticalSeparator
 import com.dev.kore.themes.KoreTheme
@@ -40,6 +43,7 @@ fun FloatingActionButton(
     shape: Shape = KoreTheme.shapes.sm,
     contentPaddingValues: PaddingValues = FloatingActionButtonDefaults.defaultPaddingValues,
     colors: FloatingActionButtonColors = FloatingActionButtonDefaults.defaultFloatingActionButtonColors(),
+    elevation : Dp = FloatingActionButtonDefaults.defaultFabElevation,
     interactionSource: MutableInteractionSource ? = null,
     content : @Composable RowScope.() -> Unit,
 ){
@@ -48,12 +52,12 @@ fun FloatingActionButton(
 
     val contentColor by animateColorAsState(
         targetValue = colors.contentColor(enabled),
-        animationSpec = motionConfig.calm.spec()
+        animationSpec = motionConfig.effects.default()
     )
 
     val containerColor by animateColorAsState(
         targetValue = colors.containerColor(enabled),
-        animationSpec = motionConfig.calm.spec()
+        animationSpec = motionConfig.effects.default()
     )
 
 
@@ -64,7 +68,7 @@ fun FloatingActionButton(
 
         Row(
             modifier = modifier
-                .shadow(elevation = 8.dp, shape)
+                .shadow(elevation = if (enabled) elevation else 0.dp, shape)
                 .defaultMinSize(minHeight = FloatingActionButtonDefaults.defaultMinFabHeight, minWidth = FloatingActionButtonDefaults.defaultMinFabHeight)
                 .clip(shape = shape)
                 .clickable(
@@ -105,12 +109,66 @@ fun SplitFloatingActionButton(
     }
 }
 
+
+@Composable
+fun SplitFloatingActionButtonScope.LeadingItem(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    showSeparator: Boolean= true,
+    enabled: Boolean = true,
+    shape : Shape= FloatingActionButtonDefaults.itemShape(true),
+    contentPaddingValues: PaddingValues = FloatingActionButtonDefaults.defaultSplitFloatingActionButtonItemPaddingValues,
+    colors: FloatingActionButtonColors = FloatingActionButtonDefaults.defaultFloatingActionButtonColors(),
+    interactionSource: MutableInteractionSource? = null,
+    separator: @Composable () -> Unit = { FloatingActionButtonDefaults.DefaultSeparator() },
+    content: @Composable RowScope.() -> Unit,
+)= Item(
+    onClick = onClick,
+    modifier = modifier,
+    showSeparator = showSeparator,
+    enabled = enabled,
+    shape = shape,
+    contentPaddingValues = contentPaddingValues,
+    colors = colors,
+    interactionSource = interactionSource,
+    separator = separator,
+    content = content
+)
+
+
+
+@Composable
+fun SplitFloatingActionButtonScope.TrailingItem(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    showSeparator: Boolean= false,
+    enabled: Boolean = true,
+    shape : Shape= FloatingActionButtonDefaults.itemShape(false),
+    contentPaddingValues: PaddingValues = FloatingActionButtonDefaults.defaultSplitFloatingActionButtonItemPaddingValues,
+    colors: FloatingActionButtonColors = FloatingActionButtonDefaults.defaultFloatingActionButtonColors(),
+    interactionSource: MutableInteractionSource? = null,
+    separator: @Composable () -> Unit = { FloatingActionButtonDefaults.DefaultSeparator() },
+    content: @Composable RowScope.() -> Unit,
+)= Item(
+    onClick = onClick,
+    modifier = modifier,
+    showSeparator = showSeparator,
+    enabled = enabled,
+    shape = shape,
+    contentPaddingValues = contentPaddingValues,
+    colors = colors,
+    interactionSource = interactionSource,
+    separator = separator,
+    content = content
+)
+
 @Composable
 fun SplitFloatingActionButtonScope.Item(
     onClick: () -> Unit,
     showSeparator: Boolean,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    shape : Shape,
     contentPaddingValues: PaddingValues = FloatingActionButtonDefaults.defaultSplitFloatingActionButtonItemPaddingValues,
     colors: FloatingActionButtonColors = FloatingActionButtonDefaults.defaultFloatingActionButtonColors(),
     interactionSource: MutableInteractionSource? = null,
@@ -130,8 +188,9 @@ fun SplitFloatingActionButtonScope.Item(
     Row(
         modifier = modifier
             .defaultMinSize(minHeight = FloatingActionButtonDefaults.defaultMinFabHeight)
+            .clip(shape)
             .clickable(onClick = onClick, interactionSource = interactionSource, enabled = enabled, role = Role.Button)
-            .background(containerColor)
+            .background(containerColor, shape = shape)
             .padding(contentPaddingValues),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -154,6 +213,19 @@ object FloatingActionButtonDefaults{
 
 
     val defaultMinFabHeight = 56.dp
+
+    val defaultFabElevation = 8.dp
+
+
+    fun itemShape(isStart : Boolean) : CornerBasedShape{
+     return   if (isStart) defaultStartFabShape else defaultEndFabShape
+    }
+
+
+    val defaultStartFabShape =RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp, topEnd = 0.dp, bottomEnd = 0.dp)
+
+    val defaultEndFabShape = RoundedCornerShape(topStart = 0.dp, bottomStart = 0.dp, topEnd = 28.dp, bottomEnd = 28.dp)
+
 
 
     @Composable

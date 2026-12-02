@@ -31,8 +31,8 @@ import com.dev.kore.components.icon.Icon
 import com.dev.kore.components.segmentedButton.SegmentedButtonItem
 import com.dev.kore.components.segmentedButton.SingleChoiceSegmentedButtonRow
 import com.dev.kore.components.text.Text
-import com.dev.kore.motions.MotionConfig
-import com.dev.kore.motions.MotionCurve
+import com.dev.kore.motions.KoreMotion
+import com.dev.kore.motions.MotionToken
 import com.dev.kore.shared.components.DemoBlock
 import com.dev.kore.shared.components.DemoPage
 import com.dev.kore.shared.theme.LocalAppSettings
@@ -41,8 +41,12 @@ import com.phosphor.icons.PhIcons
 import com.phosphor.icons.regular.Play
 
 /**
- * The four motion tiers, rendered once per preset so the difference between
- * snappy, smooth, calm and fluid is visible side by side.
+ * The motion tiers rendered once per preset so the difference between them is
+ * visible side by side.
+ *
+ * Spatial tiers (`snappy`, `default`, `gentle`, `gesture`) drive movement, size and
+ * scale and may carry spring personality. Effects tiers (`fast`, `default`, `slow`)
+ * are critically damped so color, alpha and elevation never overshoot.
  *
  * The preset segmented button switches the app wide motion config: every component of the
  * showcase reacts to it immediately. The floating play button toggles the preview
@@ -54,10 +58,9 @@ fun MotionDemo() {
     var isPlaying by remember { mutableStateOf(false) }
 
     val presets = listOf(
-        "Balanced" to MotionConfig.Balanced,
-        "Lively" to MotionConfig.Lively,
-        "Reduced" to MotionConfig.Reduced,
-        "Still" to MotionConfig.Still,
+        "Expressive" to KoreMotion.Expressive,
+        "Standard" to KoreMotion.Standard,
+        "None" to KoreMotion.None,
     )
 
     DemoPage {
@@ -66,10 +69,9 @@ fun MotionDemo() {
 
                 val selectedPreset = presets.firstOrNull { it.second == settings.motion }?.first ?: "Custom"
                 val presetDescription = when (selectedPreset) {
-                    "Balanced" -> "Crisp and polished. The default."
-                    "Lively" -> "Playful and springy. Consumer and creative apps."
-                    "Reduced" -> "Very short fades. For motion-sensitive users."
-                    "Still" -> "No animation at all."
+                    "Expressive" -> "Alive, tactile, responsive. Signature feel with subtle bounce."
+                    "Standard" -> "Crisp, utilitarian, poised. Virtually no overshoot."
+                    "None" -> "Zero animation. Every tier and effect snaps immediately."
                     else -> ""
                 }
                 Text(
@@ -82,7 +84,7 @@ fun MotionDemo() {
                     textStyle = KoreTheme.typography.body3,
                     color = KoreTheme.colorScheme.onBackGroundVariant,
                 )
-                SingleChoiceSegmentedButtonRow {
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                     presets.forEachIndexed { index, (label, config) ->
                         SegmentedButtonItem(
                             selected = config == settings.motion,
@@ -104,30 +106,59 @@ fun MotionDemo() {
 
         DemoBlock(title = "Tiers") {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text(
+                    text = "Spatial — position, size, scale, shape. May carry spring personality.",
+                    textStyle = KoreTheme.typography.label2,
+                    color = KoreTheme.colorScheme.onBackGroundVariant,
+                )
                 Tier(
                     title = "snappy",
-                    subtitle = "press · toggle · icon swap",
+                    subtitle = "press · toggle · checkbox · chips",
                     configs = presets,
                     isPlaying = isPlaying,
-                ) { it.snappy }
+                ) { it.spatial.snappy }
                 Tier(
-                    title = "smooth",
-                    subtitle = "fades · color · small moves",
+                    title = "default",
+                    subtitle = "cards · popovers · tab indicators",
                     configs = presets,
                     isPlaying = isPlaying,
-                ) { it.smooth }
+                ) { it.spatial.default }
                 Tier(
-                    title = "calm",
-                    subtitle = "sheets · dialogs · page changes",
+                    title = "gentle",
+                    subtitle = "sheets · dialogs · drawers · pages",
                     configs = presets,
                     isPlaying = isPlaying,
-                ) { it.calm }
+                ) { it.spatial.gentle }
                 Tier(
-                    title = "fluid",
-                    subtitle = "drag · fling · spring back",
+                    title = "gesture",
+                    subtitle = "drag release · fling · swipe",
                     configs = presets,
                     isPlaying = isPlaying,
-                ) { it.fluid }
+                ) { it.spatial.gesture }
+
+                Text(
+                    text = "Effects — color, opacity, elevation. Never overshoots.",
+                    textStyle = KoreTheme.typography.label2,
+                    color = KoreTheme.colorScheme.onBackGroundVariant,
+                )
+                Tier(
+                    title = "effects · fast",
+                    subtitle = "press tints · icon crossfades",
+                    configs = presets,
+                    isPlaying = isPlaying,
+                ) { it.effects.fast }
+                Tier(
+                    title = "effects · default",
+                    subtitle = "state shifts · scrims · fades",
+                    configs = presets,
+                    isPlaying = isPlaying,
+                ) { it.effects.default }
+                Tier(
+                    title = "effects · slow",
+                    subtitle = "theme switches · large fades",
+                    configs = presets,
+                    isPlaying = isPlaying,
+                ) { it.effects.slow }
 
                 Spacer(modifier = Modifier.size(250.dp))
             }
@@ -152,9 +183,9 @@ fun MotionDemo() {
 private fun Tier(
     title: String,
     subtitle: String,
-    configs: List<Pair<String, MotionConfig>>,
+    configs: List<Pair<String, KoreMotion>>,
     isPlaying: Boolean,
-    curveOf: (MotionConfig) -> MotionCurve,
+    tokenOf: (KoreMotion) -> MotionToken,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(KoreTheme.sizes.xs)) {
         Text(title, textStyle = KoreTheme.typography.title3, color = KoreTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
@@ -164,16 +195,16 @@ private fun Tier(
             color = KoreTheme.colorScheme.onBackGroundVariant,
         )
         configs.forEach { (label, config) ->
-            MotionTrack(label = label, curve = curveOf(config), isPlaying = isPlaying)
+            MotionTrack(label = label, token = tokenOf(config), isPlaying = isPlaying)
         }
     }
 }
 
 @Composable
-private fun MotionTrack(label: String, curve: MotionCurve, isPlaying: Boolean) {
+private fun MotionTrack(label: String, token: MotionToken, isPlaying: Boolean) {
     val progress by animateFloatAsState(
         targetValue = if (isPlaying) 1f else 0f,
-        animationSpec = curve.spec(),
+        animationSpec = token(),
         label = "motion-$label",
     )
 
