@@ -5,9 +5,7 @@ description: Corner geometry tokens for every surface in Kore.
 
 import ComponentDemo from '../../../components/ComponentDemo.astro';
 
-# Shapes
-
-A Shape defines the corner geometry of every surface in Kore. Instead of hard-coding `RoundedCornerShape(...)` everywhere, components read their radius from `KoreTheme.shapes`, so the whole app keeps one coherent corner language — and a single theme swap re-styles every card, button, sheet and dialog at once.
+A Shape defines the corner geometry of every surface in Kore. Instead of hard-coding `RoundedCornerShape(...)` everywhere, components read their radius from `KoreTheme.shapes`, so the whole app keeps one coherent corner language, and a single theme swap re-styles every card, button, sheet and dialog at once.
 
 You can use shapes for:
 - Keeping corner radii consistent across components (a `Card`, a `Dialog` and a `BottomSheet` all feel like one family).
@@ -15,8 +13,8 @@ You can use shapes for:
 - Building custom surfaces that visually match the system components around them.
 
 When not to use shapes:
-- For one-off decorative geometry (a custom clip path, an angled divider) — that belongs in your own `Modifier.clip(...)`.
-- To encode spacing or sizing — that is what [`sizes`](/components/sizes) is for.
+- For one-off decorative geometry (a custom clip path, an angled divider), that belongs in your own `Modifier.clip(...)`.
+- To encode spacing or sizing, that is what [`sizes`](/components/sizes) is for.
 
 > For deeper reference check out [Mobbin](https://mobbin.com/glossary/shape) guide on corner radius
 
@@ -62,9 +60,9 @@ Card(
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `xl` | `Shape` | `RoundedCornerShape(34.dp)` | The largest radius — hero surfaces, full-height sheets, onboarding panels. |
+| `xl` | `Shape` | `RoundedCornerShape(34.dp)` | The largest radius: hero surfaces, full-height sheets, onboarding panels. |
 | `lg` | `Shape` | `RoundedCornerShape(24.dp)` | Large containers: dialogs, big cards, floating surfaces. |
-| `md` | `Shape` | `RoundedCornerShape(16.dp)` | The workhorse radius — standard cards, buttons, menus. |
+| `md` | `Shape` | `RoundedCornerShape(16.dp)` | The workhorse radius: standard cards, buttons, menus. |
 | `sm` | `Shape` | `RoundedCornerShape(12.dp)` | Medium surfaces: text fields, chips, snackbars. |
 | `xs` | `Shape` | `RoundedCornerShape(8.dp)` | Small elements: tooltips, badges, compact list rows. |
 

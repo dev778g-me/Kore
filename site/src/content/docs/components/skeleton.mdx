@@ -5,8 +5,6 @@ description: Shimmering placeholders that preview content while it loads.
 
 import ComponentDemo from '../../../components/ComponentDemo.astro';
 
-# Skeleton
-
 Skeletons are shimmering placeholder shapes shown while content loads. Instead of a bare spinner, a screen composed of `SkeletonBox`, `SkeletonText`, `SkeletonCircle` and `SkeletonCard` mirrors the layout the content will occupy, so nothing jumps when the real data arrives.
 
 You can use Skeletons for:
@@ -15,9 +13,9 @@ You can use Skeletons for:
 - Replacing a blocking spinner on first paint with a shape that previews the layout.
 
 When not to use Skeletons:
-- For short, near-instant waits — a simple progress indicator is less distracting.
-- For actions the user initiated (submit, refresh) — use a progress indicator so the feedback is tied to the action.
-- For indefinite background sync — skeletons imply "content is coming", so a stale skeleton becomes a lie.
+- For short, near-instant waits, a simple progress indicator is less distracting.
+- For actions the user initiated (submit, refresh), use a progress indicator so the feedback is tied to the action.
+- For indefinite background sync, skeletons imply "content is coming", so a stale skeleton becomes a lie.
 
 ## Basic Example
 
@@ -35,7 +33,7 @@ fun SkeletonBasicSample() {
 </ComponentDemo>
 
 
-A custom layout — avatar, two lines of text, a button — built entirely from skeletons:
+A custom layout (avatar, two lines of text, a button) built entirely from skeletons:
 
 <ComponentDemo sample="skeleton-layout" title="SkeletonLayout.kt" height="220px">
 ```kotlin
@@ -70,7 +68,7 @@ fun SkeletonLayoutSample() {
 
 ### `SkeletonBox`
 
-The primitive everything else is built on — a plain rounded placeholder.
+The primitive everything else is built on: a plain rounded placeholder.
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
@@ -136,7 +134,7 @@ SkeletonCard(
 
 ### Isolated shimmer on any composable
 
-`SkeletonBox` is just a container whose modifier runs `Modifier.shimmer(...)` — see [Shimmer](/components/shimmer) if you want the sweep effect on your own composable instead of a skeleton shape.
+`SkeletonBox` is just a container whose modifier runs `Modifier.shimmer(...)`, see [Shimmer](/components/shimmer) if you want the sweep effect on your own composable instead of a skeleton shape.
 
 ## Anatomy
 
@@ -144,4 +142,4 @@ Every skeleton ultimately delegates to `SkeletonBox`, which applies `Modifier.sh
 
 - Sizes and gaps come from the theme (`KoreTheme.sizes.xxs` for text line spacing, `KoreTheme.sizes.sm`/`md` for card padding), so skeletons stay aligned with the loaded content around them.
 - Radii come from `KoreTheme.shapes` (`xs` for lines, `md` for blocks/cards), matching the real surfaces they stand in for.
-- Because the shimmer is a draw modifier, it clips to the skeleton's shape — a `SkeletonCircle` shimmers inside its circle.
+- Because the shimmer is a draw modifier, it clips to the skeleton's shape: a `SkeletonCircle` shimmers inside its circle.

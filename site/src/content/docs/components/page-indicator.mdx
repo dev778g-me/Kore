@@ -5,9 +5,7 @@ description: Dots showing which page is active in a pager.
 
 import ComponentDemo from '../../../components/ComponentDemo.astro';
 
-# Page Indicator
-
-A Page Indicator is a row (or column) of dots showing how many pages exist and which one is currently active. It's the small "1 / 5" affordance under carousels, onboarding flows and image galleries — and in Kore it's tappable, so users can jump straight to a page.
+A Page Indicator is a row (or column) of dots showing how many pages exist and which one is currently active. It's the small "1 / 5" affordance under carousels, onboarding flows and image galleries, and in Kore it's tappable, so users can jump straight to a page.
 
 You can use DotPageIndicator for:
 - Companions to [Carousel](/components/carousel) or any pager.
@@ -15,9 +13,9 @@ You can use DotPageIndicator for:
 - Making page position visible when peeking neighbours don't make it obvious.
 
 When not to use PageIndicator:
-- When the page count is large — dots become unreadable (show "2 of 12" text instead).
-- For continuous/scrollable content without discrete pages — there's no page to point at.
-- As a tab bar — use `TabRow`/`NavigationBar`.
+- When the page count is large, dots become unreadable (show "2 of 12" text instead).
+- For continuous/scrollable content without discrete pages, there's no page to point at.
+- As a tab bar, use `TabRow`/`NavigationBar`.
 
 ## Basic Example
 
@@ -47,7 +45,7 @@ fun PageIndicatorBasicSample() {
 </ComponentDemo>
 
 
-`onPageSelected` makes each dot a jump target — omit it for a read-only indicator.
+`onPageSelected` makes each dot a jump target, omit it for a read-only indicator.
 
 ## Styling
 
@@ -55,10 +53,10 @@ fun PageIndicatorBasicSample() {
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `selectedPage` | `Int` | — | **Required.** Index of the active page (0-based). |
-| `pageSize` | `Int` | — | **Required.** Total number of pages — determines how many dots render. |
+| `selectedPage` | `Int` | - | **Required.** Index of the active page (0-based). |
+| `pageSize` | `Int` | - | **Required.** Total number of pages, which determines how many dots render. |
 | `orientation` | `Orientation` | `Orientation.Horizontal` | Stack dots vertically with `Orientation.Vertical`. |
-| `indicatorShape` | `Shape` | `PageIndicatorDefaults.defaultPageIndicatorShape` | Shape of each dot — stretch it into a pill to highlight the selected page. |
+| `indicatorShape` | `Shape` | `PageIndicatorDefaults.defaultPageIndicatorShape` | Shape of each dot. Stretch it into a pill to highlight the selected page. |
 | `indicatorSize` | `Dp` | `PageIndicatorDefaults.defaultPageIndicatorSize` | Diameter of a dot. |
 | `spacing` | `Dp` | `4.dp` | Gap between dots. |
 | `selectedIndicatorColor` | `Color` | `KoreTheme.colorScheme.primary` | Colour of the active dot. |
@@ -73,7 +71,7 @@ DotPageIndicator(selectedPage = 1, pageSize = 4, indicatorSize = 6.dp, spacing =
 DotPageIndicator(selectedPage = 1, pageSize = 4, indicatorSize = 10.dp, spacing = 6.dp)
 ```
 
-The shape adapts to the size — bigger dots read as a stronger "you are here".
+The shape adapts to the size: bigger dots read as a stronger "you are here".
 
 ### Vertical orientation
 
@@ -179,6 +177,6 @@ Column(horizontalAlignment = Alignment.CenterHorizontally) {
 
 ## Anatomy
 
-- `DotPageIndicator` dispatches to an internal horizontal or vertical renderer based on `orientation` — the parameters are identical for both.
+- `DotPageIndicator` dispatches to an internal horizontal or vertical renderer based on `orientation`, the parameters are identical for both.
 - Each dot is a fixed-size, shape-clipped surface; the active one takes `selectedIndicatorColor`, the rest take `unSelectedIndicatorColor`.
 - Dots are spaced with the `spacing` parameter rather than theme sizes, so you can tune density independently of the global scale.

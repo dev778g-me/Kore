@@ -5,9 +5,7 @@ description: Press feedback for every clickable surface - ripple or scale.
 
 import ComponentDemo from '../../../components/ComponentDemo.astro';
 
-# Indication
-
-Indication is the visual feedback a surface gives when it's pressed or clicked — Kore ships two flavours: a classic **Ripple** that spreads from the touch point, and a subtle **Scale** press that shrinks the whole surface. You choose the flavour (and its strength) on `KoreTheme`, and every clickable component in the app follows along.
+Indication is the visual feedback a surface gives when it's pressed or clicked, Kore ships two flavours: a classic **Ripple** that spreads from the touch point, and a subtle **Scale** press that shrinks the whole surface. You choose the flavour (and its strength) on `KoreTheme`, and every clickable component in the app follows along.
 
 You can use indication for:
 - Choosing app-wide press feedback: ripple vs. scale.
@@ -15,8 +13,8 @@ You can use indication for:
 - Supplying a fully custom `IndicationNodeFactory` for brand-specific feedback.
 
 When not to use indication:
-- For hover/focus rings or selection checkmarks — that's `border`/`colors` on the component.
-- To animate content *inside* a surface — indication is a draw node on the surface itself, applied after `clip`, `clickable` and `background`.
+- For hover/focus rings or selection checkmarks, that's `border`/`colors` on the component.
+- To animate content *inside* a surface, indication is a draw node on the surface itself, applied after `clip`, `clickable` and `background`.
 
 > For deeper reference check out [Indication in Compose](https://developer.android.com/develop/ui/compose/graphics/draw/modifiers#indication)
 
@@ -46,7 +44,7 @@ fun IndicationScaleSample() {
 </ComponentDemo>
 
 
-Both flavours are automatically bounded by the component's shape — the feedback scales or ripples inside the corner radius instead of leaking outside it.
+Both flavours are automatically bounded by the component's shape, the feedback scales or ripples inside the corner radius instead of leaking outside it.
 
 ## Styling
 
@@ -56,7 +54,7 @@ Both flavours are automatically bounded by the component's shape — the feedbac
 |-----------|------|---------|-------------|
 | `indicationType` | `IndicationType` | `KoreDefaults.defaultIndicationType` (`IndicationType.Ripple`) | Which press feedback every clickable surface uses: `Ripple` or `Scale`. |
 | `pressScale` | `Float` | `KoreDefaults.defaultPressScale` (`0.97f`) | How far a surface shrinks while pressed, as a fraction of its original size. Only used by `IndicationType.Scale`. |
-| `indication` | `IndicationNodeFactory?` | `null` | Escape hatch — a fully custom indication. When set, it wins over `indicationType`/`pressScale`. |
+| `indication` | `IndicationNodeFactory?` | `null` | Escape hatch: a fully custom indication. When set, it wins over `indicationType`/`pressScale`. |
 
 ```kotlin
 KoreTheme(
@@ -70,10 +68,10 @@ KoreTheme(
 ### Ripple vs. Scale
 
 ```kotlin
-// Ripple — a wave of colour spreads from the touch point
+// Ripple: a wave of colour spreads from the touch point
 KoreTheme(indicationType = IndicationType.Ripple) { App() }
 
-// Scale — the whole surface dips to 96% while pressed
+// Scale: the whole surface dips to 96% while pressed
 KoreTheme(indicationType = IndicationType.Scale, pressScale = 0.96f) { App() }
 ```
 
@@ -147,4 +145,4 @@ KoreTheme(
 
 ### How it works
 
-Indication is a draw modifier node, so it only affects content drawn *after* it. Kore applies `clip`, then `clickable`, then `background` in that order — which is why the press effect scales or ripples the whole surface instead of leaking outside the corner radius. Keep the same ordering (`clip` → interaction → `background`) in your own composables and the theme indication will behave identically.
+Indication is a draw modifier node, so it only affects content drawn *after* it. Kore applies `clip`, then `clickable`, then `background` in that order, which is why the press effect scales or ripples the whole surface instead of leaking outside the corner radius. Keep the same ordering (`clip` → interaction → `background`) in your own composables and the theme indication will behave identically.

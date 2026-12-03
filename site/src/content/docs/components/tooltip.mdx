@@ -5,9 +5,7 @@ description: Small contextual hints on hover and long-press.
 
 import ComponentDemo from '../../../components/ComponentDemo.astro';
 
-# Tooltip
-
-A Tooltip is a small popup that appears near an element to explain what it does — "Copy link", "Settings", a shortcut hint. Kore's tooltip wraps its child, triggering on mouse hover and long-press on touch, and animates in with the theme's `popIn`-style spring.
+A Tooltip is a small popup that appears near an element to explain what it does: "Copy link", "Settings", a shortcut hint. Kore's tooltip wraps its child, triggering on mouse hover and long-press on touch, and animates in with the theme's `popIn`-style spring.
 
 You can use Tooltip for:
 - Explaining icon-only buttons (a bare glyph is often ambiguous).
@@ -15,9 +13,9 @@ You can use Tooltip for:
 - Hints that appear before a first-time action.
 
 When not to use Tooltip:
-- For essential information — hover doesn't exist on touch-only devices, so anything required must be visible without it.
-- As a persistent label — if the text must always show, put the text in the UI.
-- For rich, interactive content — use [PopOver](/components/popover).
+- For essential information, hover doesn't exist on touch-only devices, so anything required must be visible without it.
+- As a persistent label, if the text must always show, put the text in the UI.
+- For rich, interactive content, use [PopOver](/components/popover).
 
 > For deeper reference check out [Mobbin](https://mobbin.com/glossary/tooltip) guide on Tooltip
 
@@ -53,8 +51,8 @@ Trigger: hover with a mouse, long-press on a touch screen. It stays visible for 
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `tooltipContent` | `@Composable () -> Unit` | — | **Required.** The bubble's contents — usually one short `Text`. |
-| `content` | `@Composable () -> Unit` | — | **Required.** The anchor the tooltip attaches to. |
+| `tooltipContent` | `@Composable () -> Unit` | - | **Required.** The bubble's contents, usually one short `Text`. |
+| `content` | `@Composable () -> Unit` | - | **Required.** The anchor the tooltip attaches to. |
 | `toolTipState` | `ToolTipState` | `rememberTooltipState()` | Visibility state; hold it if you want to show/dismiss programmatically. |
 | `position` | `TooltipPositions` | `TooltipPositions.Top` | `Top`, `Bottom`, `Left`, `Right`. |
 | `positionProvider` | `PopupPositionProvider` | `TooltipDefaults.rememberTooltipPosition(position)` | Override for fully custom placement. |
@@ -102,7 +100,7 @@ fun TooltipCustomSample() {
 ```kotlin
 @Composable
 fun TooltipPersistentSample() {
-    // Starts open — handy for first-run coach marks, dismiss it explicitly
+    // Starts open: handy for first-run coach marks, dismiss it explicitly
     val tooltipState = rememberTooltipState(initialIsVisible = true)
 
     Column(
@@ -131,7 +129,7 @@ fun TooltipPersistentSample() {
 
 ### Bare content anchor
 
-Tooltips aren't limited to buttons — any composable can carry one:
+Tooltips aren't limited to buttons, any composable can carry one:
 
 ```kotlin
 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -148,6 +146,6 @@ Row(verticalAlignment = Alignment.CenterVertically) {
 ## Anatomy
 
 - The anchor gets two `pointerInput` detectors: one for hover/press-and-release, one for long-press (using `viewConfiguration.longPressTimeoutMillis` as the press timeout).
-- The bubble renders in a `Popup` positioned by `positionProvider`, so it can escape the parent's bounds — no clipping issues inside scrollable rows.
-- Enter/exit animate scale (`0.85 → 1`) and alpha with spring specs: medium-bouncy on the way in, no-bouncy on the way out — the same language as [PopOver](/components/popover).
+- The bubble renders in a `Popup` positioned by `positionProvider`, so it can escape the parent's bounds, no clipping issues inside scrollable rows.
+- Enter/exit animate scale (`0.85 → 1`) and alpha with spring specs: medium-bouncy on the way in, no-bouncy on the way out, the same language as [PopOver](/components/popover).
 - `shape`, `containerColor`, `contentColor` and `elevation` all come from the theme, so tooltips track your palette automatically.

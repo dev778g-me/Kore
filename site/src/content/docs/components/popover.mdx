@@ -5,9 +5,7 @@ description: Anchored surfaces for rich, interactive content.
 
 import ComponentDemo from '../../../components/ComponentDemo.astro';
 
-# PopOver
-
-A PopOver is an anchored popup surface for rich, interactive content — a small form, a confirmation with buttons, a user card. Unlike a [Tooltip](/components/tooltip) (passive hint) or a [Dialog](/components/dialog) (blocks the screen), a PopOver floats next to its trigger and lets the rest of the UI stay live.
+A PopOver is an anchored popup surface for rich, interactive content: a small form, a confirmation with buttons, a user card. Unlike a [Tooltip](/components/tooltip) (passive hint) or a [Dialog](/components/dialog) (blocks the screen), a PopOver floats next to its trigger and lets the rest of the UI stay live.
 
 You can use PopOver for:
 - Anchored detail panels (tap an avatar → show a mini profile card).
@@ -15,9 +13,9 @@ You can use PopOver for:
 - Small secondary forms that belong next to their trigger.
 
 When not to use PopOver:
-- For blocking decisions — use a `Dialog`, which enforces focus.
-- For a single line of help text — a [Tooltip](/components/tooltip) is lighter.
-- For long content that needs scrolling — use a sheet or dialog.
+- For blocking decisions, use a `Dialog`, which enforces focus.
+- For a single line of help text, a [Tooltip](/components/tooltip) is lighter.
+- For long content that needs scrolling, use a sheet or dialog.
 
 > For deeper reference check out [Mobbin](https://mobbin.com/glossary/popover) guide on Popover
 
@@ -64,9 +62,9 @@ fun PopoverBasicSample() {
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `visible` | `Boolean` | — | **Required.** Whether the surface is shown. |
-| `onDismissRequest` | `() -> Unit` | — | **Required.** Called when the user taps outside (or focus is lost) — set `visible = false` here. |
-| `content` | `@Composable () -> Unit` | — | **Required.** The surface's contents — any layout you like. |
+| `visible` | `Boolean` | - | **Required.** Whether the surface is shown. |
+| `onDismissRequest` | `() -> Unit` | - | **Required.** Called when the user taps outside (or focus is lost), set `visible = false` here. |
+| `content` | `@Composable () -> Unit` | - | **Required.** The surface's contents: any layout you like. |
 | `position` | `PopoverPositions` | `PopoverPositions.Bottom` | `Top`, `Bottom`, `Left`, `Right`. |
 | `positionProvider` | `PopupPositionProvider` | `PopoverDefaults.rememberPopoverPosition(position)` | Override for custom placement/offset. |
 | `containerColor` | `Color` | `KoreTheme.colorScheme.surface` | Surface background. |
@@ -88,7 +86,7 @@ PopOver(
 }
 ```
 
-Show the popover on whichever side fits — anchor it below a trigger with `Bottom`, beside it with `Left`/`Right`.
+Show the popover on whichever side fits, anchor it below a trigger with `Bottom`, beside it with `Left`/`Right`.
 
 ### Custom surface
 
@@ -130,7 +128,7 @@ fun PopoverCustomSample() {
 
 ### Nested content with actions
 
-Because `content` is arbitrary, interactive children (buttons, fields, lists) work normally — tap handling inside the surface won't trigger the outside-dismiss:
+Because `content` is arbitrary, interactive children (buttons, fields, lists) work normally, tap handling inside the surface won't trigger the outside-dismiss:
 
 <ComponentDemo sample="popover-options" title="PopoverOptions.kt" height="260px">
 ```kotlin
@@ -172,7 +170,7 @@ fun PopoverOptionsSample() {
 - `PopOver` renders into a `Popup` with `focusable = true`, so outside taps and back/dismiss gestures route to `onDismissRequest`.
 - The surface animates in with the theme's motion language: scale `0.85 → 1` with a medium-bouncy spring on enter (no-bouncy on exit), plus an alpha fade.
 - It stays mounted while either the current state or the target state is visible, so the exit transition finishes before the content disappears.
-- Defaults (`surface`/`onSurface`, `KoreTheme.shapes.sm`, `backGroundVariant` border) match the rest of the system surfaces — cards, menus and dialogs share one look.
+- Defaults (`surface`/`onSurface`, `KoreTheme.shapes.sm`, `backGroundVariant` border) match the rest of the system surfaces: cards, menus and dialogs share one look.
 
 ## PopOver vs. Tooltip vs. Dialog
 

@@ -5,9 +5,7 @@ description: Transient messages with actions, semantic types and swipe-to-dismis
 
 import ComponentDemo from '../../../components/ComponentDemo.astro';
 
-# Snackbar
-
-A Snackbar is a transient message that confirms an action or reports a problem — "Saved successfully", "Something went wrong · Retry". Kore's snackbar comes in four semantic types, can carry an action button and a close icon, auto-dismisses on a timer, and can be swiped away to dismiss.
+A Snackbar is a transient message that confirms an action or reports a problem: "Saved successfully", "Something went wrong · Retry". Kore's snackbar comes in four semantic types, can carry an action button and a close icon, auto-dismisses on a timer, and can be swiped away to dismiss.
 
 You can use Snackbar for:
 - Confirming a completed action ("Saved", "Deleted").
@@ -15,9 +13,9 @@ You can use Snackbar for:
 - Non-blocking announcements that shouldn't steal focus.
 
 When not to use Snackbar:
-- For form validation — put the message next to the field (see `Select`'s `error` state).
-- For decisions the user must make — a `Dialog` or `PopOver` won't disappear on a timer.
-- As a persistent status — anything that must outlive the timer belongs in the layout.
+- For form validation, put the message next to the field (see `Select`'s `error` state).
+- For decisions the user must make, a `Dialog` or `PopOver` won't disappear on a timer.
+- As a persistent status, anything that must outlive the timer belongs in the layout.
 
 > For deeper reference check out [Mobbin](https://mobbin.com/glossary/snackbar) guide on Snackbar
 
@@ -62,7 +60,7 @@ fun SnackbarBasicSample() {
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `hostState` | `SnackHostState` | — | **Required.** Create with `remember { SnackHostState() }`; pass it to every `showSnackbar` call. |
+| `hostState` | `SnackHostState` | - | **Required.** Create with `remember { SnackHostState() }`; pass it to every `showSnackbar` call. |
 | `position` | `SnackPosition` | `SnackPosition.Bottom` | `Top` or `Bottom` of the screen. |
 | `paddingValues` | `PaddingValues` | `PaddingValues(horizontal = 16.dp)` | Insets around the snackbar area. |
 | `enter` | `EnterTransition` | `SnackHostDefaults.enterTransition(position)` | Enter animation for the given position. |
@@ -74,13 +72,13 @@ fun SnackbarBasicSample() {
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `message` | `String` | — | **Required.** The announcement text. |
+| `message` | `String` | - | **Required.** The announcement text. |
 | `actionLabel` | `String?` | `null` | Shows an action button (e.g. `"Retry"`); tapping it runs the result's action. |
-| `type` | `SnackBarType` | `SnackBarType.Normal` | `Normal`, `Success`, `Warning`, `Error` — picks the palette. |
+| `type` | `SnackBarType` | `SnackBarType.Normal` | `Normal`, `Success`, `Warning`, `Error`: picks the palette. |
 | `leadingIcon` | `@Composable () -> Unit?` | `null` | Icon before the message (a bell for warnings, a check for success). |
 | `withCloseIcon` | `Boolean` | `false` | Adds an explicit dismiss "x". |
 | `duration` | `SnackDuration` | `SnackDuration.Short` | `Short`, `Long`, or `Indefinite` (until dismissed). |
-| **returns** | `SnackResult` | — | Suspends until the snackbar is dismissed or its action is performed. |
+| **returns** | `SnackResult` | - | Suspends until the snackbar is dismissed or its action is performed. |
 
 ### Types
 
@@ -147,7 +145,7 @@ fun SnackbarTypesSample() {
 </ComponentDemo>
 
 
-Each type sets `containerColor`, `contentColor` and `borderColor` through `SnackBarDefaults.containerColor(type)` — no manual colour wiring needed.
+Each type sets `containerColor`, `contentColor` and `borderColor` through `SnackBarDefaults.containerColor(type)`: no manual colour wiring needed.
 
 ### Handling the result
 
@@ -276,7 +274,7 @@ fun SnackbarTopSample() {
 ## Anatomy
 
 - **Auto-dismiss** runs in a `LaunchedEffect` on the current data, honouring `SnackDuration`, the presence of an action label, and the platform accessibility manager (extended timeouts when touch exploration is on).
-- **Swipe to dismiss**: the host attaches a vertical `draggable` state — dragging the snackbar fires `dismiss()`.
-- **State preservation**: `currentSnackbarData` clears immediately on dismissal, but the host keeps the *last* data so the exit transition has something to draw — no visual flicker on the way out.
+- **Swipe to dismiss**: the host attaches a vertical `draggable` state, dragging the snackbar fires `dismiss()`.
+- **State preservation**: `currentSnackbarData` clears immediately on dismissal, but the host keeps the *last* data so the exit transition has something to draw, no visual flicker on the way out.
 - The default renderer (`Snack`) is a `Row`: leading icon → message (`weight(1f)`) → action button (`GhostButton`) → optional close icon, all clipped with a `2.dp` border and `liveRegion = Polite` semantics so screen readers announce it politely.
 - Enter/exit transitions are position-aware (slide up from the bottom, down from the top) and follow the theme's motion.

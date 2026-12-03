@@ -5,9 +5,7 @@ description: The spacing scale that keeps every layout in rhythm.
 
 import ComponentDemo from '../../../components/ComponentDemo.astro';
 
-# Sizes
-
-Sizes is Kore's spacing scale — six `Dp` tokens that drive padding, gaps and small dimensions across the whole design system. Components use these tokens internally, so when you change the scale, list rows, cards, sheets and menus all breathe in the same rhythm.
+Sizes is Kore's spacing scale: six `Dp` tokens that drive padding, gaps and small dimensions across the whole design system. Components use these tokens internally, so when you change the scale, list rows, cards, sheets and menus all breathe in the same rhythm.
 
 You can use sizes for:
 - Spacing between items (`Arrangement.spacedBy(KoreTheme.sizes.sm)`).
@@ -15,9 +13,9 @@ You can use sizes for:
 - Small fixed dimensions (avatar fallbacks, icon paddings, skeleton line heights).
 
 When not to use sizes:
-- For corner radius — that is [`shapes`](/components/shapes).
-- For typography metrics — that lives in `KoreTheme.typography`.
-- For values outside the scale (a specific `36.dp` button height) — pass the literal instead of forcing a token to fit.
+- For corner radius, that is [`shapes`](/components/shapes).
+- For typography metrics, that lives in `KoreTheme.typography`.
+- For values outside the scale (a specific `36.dp` button height), pass the literal instead of forcing a token to fit.
 
 ## Basic Example
 
@@ -69,7 +67,7 @@ Box(
 | `md` | `Dp` | `16.dp` | Card and sheet internal padding. |
 | `sm` | `Dp` | `12.dp` | Gap between rows, compact padding. |
 | `xs` | `Dp` | `8.dp` | Gap between sibling text and icons. |
-| `xxs` | `Dp` | `4.dp` | Tightest gap — skeleton line spacing, dot separators. |
+| `xxs` | `Dp` | `4.dp` | Tightest gap: skeleton line spacing, dot separators. |
 
 ```kotlin
 KoreSizes(

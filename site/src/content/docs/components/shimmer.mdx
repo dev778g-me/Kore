@@ -5,8 +5,6 @@ description: A sweeping gradient modifier that signals loading.
 
 import ComponentDemo from '../../../components/ComponentDemo.astro';
 
-# Shimmer
-
 Shimmer is a draw modifier that sweeps a soft gradient across a composable on an infinite loop. It's the motion behind every skeleton, and you can apply it to any surface of your own to signal "content is loading here".
 
 You can use `Modifier.shimmer()` for:
@@ -15,9 +13,9 @@ You can use `Modifier.shimmer()` for:
 - Matching the sweep of nearby `Skeleton` components exactly (same gradient, same speed).
 
 When not to use shimmer:
-- For content that's already structured — [Skeleton](/components/skeleton) builds text/card/circle layouts for you.
-- For determinate progress — use `ProgressIndicator`.
-- As a permanent effect — shimmer always reads as "loading".
+- For content that's already structured, [Skeleton](/components/skeleton) builds text/card/circle layouts for you.
+- For determinate progress, use `ProgressIndicator`.
+- As a permanent effect, shimmer always reads as "loading".
 
 > The modifier lives on the [Modifier Extensions](/components/modifiers) page as part of Kore's utility modifiers.
 
@@ -104,9 +102,9 @@ Box(
 ## Anatomy
 
 - The modifier is `composed`, so each call site gets its own `rememberInfiniteTransition`.
-- It measures itself (`onGloballyPositioned`) and slides the gradient's start/end offsets from `-2 × width` to `2 × width`, repeating every `2000 ms` with a plain `tween` — the sweep covers the surface and re-enters from the opposite side.
+- It measures itself (`onGloballyPositioned`) and slides the gradient's start/end offsets from `-2 × width` to `2 × width`, repeating every `2000 ms` with a plain `tween`. The sweep covers the surface and re-enters from the opposite side.
 - The gradient is applied through `Modifier.background(brush, shape)`, which is why the shape clips it and why the shimmer sits *under* any content you draw after it.
-- Colours default to `KoreTheme.colorScheme.backGroundVariant`, so the effect follows your theme automatically — no extra wiring when the palette changes.
+- Colours default to `KoreTheme.colorScheme.backGroundVariant`, so the effect follows your theme automatically, no extra wiring when the palette changes.
 
 ## Shimmer vs. Skeleton
 

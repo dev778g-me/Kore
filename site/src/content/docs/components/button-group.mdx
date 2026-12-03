@@ -5,9 +5,7 @@ description: Bind related buttons into one bordered row.
 
 import ComponentDemo from '../../../components/ComponentDemo.astro';
 
-# Button Group
-
-A Button Group binds several buttons into a single bordered row with hairline separators between them. It's the right control when actions belong to one task and should read as one unit — toolbar-style actions, segmented view switches, or a row of related filters.
+A Button Group binds several buttons into a single bordered row with hairline separators between them. It's the right control when actions belong to one task and should read as one unit: toolbar-style actions, segmented view switches, or a row of related filters.
 
 You can use ButtonGroup for:
 - Grouping 2–4 related actions into one visual control ("Copy", "Share", "Export").
@@ -15,9 +13,9 @@ You can use ButtonGroup for:
 - Toolbars where each item is a labelled button with optional icons.
 
 When not to use ButtonGroup:
-- For mutually exclusive choices where a selection must be visible — use [Segmented Button](/components/segmented-button) or `Radio`.
-- When the actions are unrelated — separate buttons are easier to scan.
-- For more than ~5 items — the row gets cramped; use a menu or list instead.
+- For mutually exclusive choices where a selection must be visible, use [Segmented Button](/components/segmented-button) or `Radio`.
+- When the actions are unrelated, separate buttons are easier to scan.
+- For more than ~5 items, the row gets cramped; use a menu or list instead.
 
 > For deeper reference check out [Mobbin](https://mobbin.com/glossary/button-group) guide on Button Group
 
@@ -107,13 +105,13 @@ fun ButtonGroupActionSample() {
 | `modifier` | `Modifier` | `Modifier` | Applied to the row. |
 | `shape` | `Shape` | `ButtonGroupDefaults.defaultButtonGroupShape` | Clips the whole group, so separators stay inside the border. |
 | `borderStroke` | `BorderStroke` | `1.dp` of `colorScheme.backGroundVariant` | The outer border that visually binds the items. |
-| `content` | `@Composable ButtonGroupRowScope.() -> Unit` | — | **Required.** The items. |
+| `content` | `@Composable ButtonGroupRowScope.() -> Unit` | - | **Required.** The items. |
 
 ### Parameters (`ClickableButtonItem`)
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `onClick` | `() -> Unit` | — | **Required.** Called when the item is tapped. |
+| `onClick` | `() -> Unit` | - | **Required.** Called when the item is tapped. |
 | `enabled` | `Boolean` | `true` | When `false`, the item uses disabled colours and ignores taps. |
 | `showSeparator` | `Boolean` | `true` | Draws a vertical hairline on this item's trailing edge. |
 | `separatorThickness` | `Dp` | `1.dp` | Width of that hairline. |
@@ -121,7 +119,7 @@ fun ButtonGroupActionSample() {
 | `paddingValues` | `PaddingValues` | `ButtonGroupDefaults.defaultButtonGroupContentPadding` | Padding inside the item. |
 | `leadingIcon` / `trailingIcon` | `@Composable (() -> Unit)?` | `null` | Icons flanking the label. |
 | `interactionSource` | `MutableInteractionSource?` | `null` | Bring your own press stream. |
-| `content` | `@Composable () -> Unit` | — | **Required.** The label. |
+| `content` | `@Composable () -> Unit` | - | **Required.** The label. |
 
 ### Parameters (`ToggleButtonItem`)
 
@@ -162,7 +160,7 @@ fun ButtonGroupCustomSample() {
 
 ### Separators
 
-Separators are drawn per item, not by the container — this keeps the last item from sprouting a line against the border:
+Separators are drawn per item, not by the container, this keeps the last item from sprouting a line against the border:
 
 ```kotlin
 ButtonGroup {
@@ -195,6 +193,6 @@ ButtonGroup {
 
 ## Anatomy
 
-- The container is a `Row` with `height(IntrinsicSize.Min)`, a `border`, and `clip(shape)` — so separators can't draw outside the rounded corners — followed by `selectableGroup()` to tie the items together for accessibility.
+- The container is a `Row` with `height(IntrinsicSize.Min)`, a `border`, and `clip(shape)`, so separators can't draw outside the rounded corners, followed by `selectableGroup()` to tie the items together for accessibility.
 - Each item is `defaultMinSize(minHeight = 48.dp)` → `clickable`/`selectable` → `background` → `padding`, so every section shares one tap target and one baseline.
 - Colours animate through `KoreTheme.motion.effects.fast()`, so pressed/selected states transition instead of flashing.

@@ -5,9 +5,7 @@ description: A prominent floating control for the primary screen action.
 
 import ComponentDemo from '../../../components/ComponentDemo.astro';
 
-# Floating Action Button
-
-A Floating Action Button is a prominent, elevated button that floats above the content and represents the primary action of a screen — compose a message, add an item, start a recording. Kore ships the classic square FAB and a **split** variant with a secondary section; both live on their own docs pages.
+A Floating Action Button is a prominent, elevated button that floats above the content and represents the primary action of a screen: compose a message, add an item, start a recording. Kore ships the classic square FAB and a **split** variant with a secondary section; both live on their own docs pages.
 
 You can use FloatingActionButton for:
 - The single most important action on a screen (Create, Add, Compose).
@@ -15,9 +13,9 @@ You can use FloatingActionButton for:
 - Pairing with a secondary action via the [Split FAB](/components/split-floating-action-button).
 
 When not to use FloatingActionButton:
-- For navigation between sibling destinations — use a `NavigationBar` or `TabRow`.
-- When there are more than two actions — a FAB stack gets hard to reach and reads as clutter (use a menu or `ButtonGroup` instead).
-- For destructive or irreversible actions — a floating, high-emphasis control invites mis-taps.
+- For navigation between sibling destinations, use a `NavigationBar` or `TabRow`.
+- When there are more than two actions, a FAB stack gets hard to reach and reads as clutter (use a menu or `ButtonGroup` instead).
+- For destructive or irreversible actions, a floating, high-emphasis control invites mis-taps.
 
 > For deeper reference check out [Mobbin](https://mobbin.com/glossary/floating-action-button) guide on FAB
 
@@ -49,14 +47,14 @@ The FAB's colour animates when it becomes disabled, using the theme's motion tie
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `onClick` | `() -> Unit` | — | **Required.** Called when the FAB is tapped. |
+| `onClick` | `() -> Unit` | - | **Required.** Called when the FAB is tapped. |
 | `enabled` | `Boolean` | `true` | When `false`, the FAB uses the disabled colours and ignores taps. |
 | `shape` | `Shape` | `KoreTheme.shapes.sm` | Clipping shape of the container. |
 | `contentPaddingValues` | `PaddingValues` | `FloatingActionButtonDefaults.defaultPaddingValues` (`16.dp` horizontal, `12.dp` vertical) | Padding between the shape edge and the content. |
 | `colors` | `FloatingActionButtonColors` | `FloatingActionButtonDefaults.defaultFloatingActionButtonColors()` | Container/content colours for enabled and disabled states. |
 | `elevation` | `Dp` | `FloatingActionButtonDefaults.defaultFabElevation` (`8.dp`) | Shadow height. |
 | `interactionSource` | `MutableInteractionSource?` | `null` | Pass your own to observe presses; one is remembered otherwise. |
-| `content` | `@Composable RowScope.() -> Unit` | — | **Required.** The FAB's content — usually an `Icon`. |
+| `content` | `@Composable RowScope.() -> Unit` | - | **Required.** The FAB's content, usually an `Icon`. |
 
 ### Colours
 
@@ -130,4 +128,4 @@ fun FabDisabledSample() {
 
 ## Anatomy
 
-The container is `clip` → `clickable` → `background` → `padding`, then the content. Content colour and container colour are both provided to the content slot through `LocalContentColor`, so an `Icon` or `Text` inside the FAB picks up the right tint automatically — no need to pass a colour to the icon.
+The container is `clip` → `clickable` → `background` → `padding`, then the content. Content colour and container colour are both provided to the content slot through `LocalContentColor`, so an `Icon` or `Text` inside the FAB picks up the right tint automatically. No need to pass a colour to the icon.

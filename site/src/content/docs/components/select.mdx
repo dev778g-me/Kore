@@ -5,9 +5,7 @@ description: Choose one option from a known list in an expandable field.
 
 import ComponentDemo from '../../../components/ComponentDemo.astro';
 
-# Select
-
-A Select is a closed text field that expands into an options menu when tapped — the standard control for choosing one value from a known set (country, timezone, category). The collapsed field, the menu, and the option rows all come from Kore, while the value and the expanded state stay hoisted in your code.
+A Select is a closed text field that expands into an options menu when tapped: the standard control for choosing one value from a known set (country, timezone, category). The collapsed field, the menu, and the option rows all come from Kore, while the value and the expanded state stay hoisted in your code.
 
 You can use Select for:
 - Choosing one option from a list of 5–30 known values.
@@ -15,9 +13,9 @@ You can use Select for:
 - Field groups (e.g. a menu of timezones with a leading icon).
 
 When not to use Select:
-- For 2–4 options that should all stay visible — use [Segmented Button](/components/segmented-button) or [Filter Chip](/components/filter-chip).
-- For free-form input — use a `TextField`.
-- For toggling a single boolean — use `Switch` or `Checkbox`.
+- For 2–4 options that should all stay visible, use [Segmented Button](/components/segmented-button) or [Filter Chip](/components/filter-chip).
+- For free-form input, use a `TextField`.
+- For toggling a single boolean, use `Switch` or `Checkbox`.
 
 > For deeper reference check out [Mobbin](https://mobbin.com/glossary/select) guide on Select
 
@@ -70,9 +68,9 @@ fun SelectBasicSample() {
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `expanded` | `Boolean` | — | **Required.** Whether the menu is open. |
-| `onExpandedChange` | `() -> Unit` | — | **Required.** Invoked when the user taps the field (set `true` to open). |
-| `onDismissRequest` | `() -> Unit` | — | **Required.** Invoked when the menu should close (outside tap). |
+| `expanded` | `Boolean` | - | **Required.** Whether the menu is open. |
+| `onExpandedChange` | `() -> Unit` | - | **Required.** Invoked when the user taps the field (set `true` to open). |
+| `onDismissRequest` | `() -> Unit` | - | **Required.** Invoked when the menu should close (outside tap). |
 | `enabled` | `Boolean` | `true` | When `false`, the field is non-interactive and uses disabled colours. |
 | `error` | `Boolean` | `false` | Switches the border/label into the error palette. |
 | `shape` | `Shape` | `SelectDefaults.defaultSelectShape` | Clipping shape of the field. |
@@ -81,8 +79,8 @@ fun SelectBasicSample() {
 | `contentPadding` | `PaddingValues` | `SelectDefaults.defaultSelectContainerPaddingValues` | Padding inside the field. |
 | `leadingContent` | `@Composable () -> Unit?` | `null` | Icon or text shown before the value (e.g. a globe for timezones). |
 | `trailingContent` | `@Composable () -> Unit?` | `null` | Usually the caret: `Icon(PhIcons.Regular.CaretDown, ...)`. |
-| `menuContent` | `@Composable () -> Unit` | — | **Required.** The popup contents — typically a `SelectGroup` of `SelectGroupItem`s. |
-| `content` | `@Composable () -> Unit` | — | **Required.** The collapsed field's contents — the current value. |
+| `menuContent` | `@Composable () -> Unit` | - | **Required.** The popup contents, typically a `SelectGroup` of `SelectGroupItem`s. |
+| `content` | `@Composable () -> Unit` | - | **Required.** The collapsed field's contents: the current value. |
 
 ### Parameters (SelectGroup / SelectGroupItem)
 
@@ -91,8 +89,8 @@ fun SelectBasicSample() {
 | `SelectGroup.shape` | `Shape` | `KoreTheme.shapes.sm` | Menu container radius. |
 | `SelectGroup.containerColor` | `Color` | `colorScheme.surface` | Menu background. |
 | `SelectGroup.border` | `BorderStroke?` | `1.dp` of `backGroundVariant` | Menu outline; `null` removes it. |
-| `SelectGroupItem.selected` | `Boolean` | — | **Required.** Whether the row is the active choice. |
-| `SelectGroupItem.onClick` | `() -> Unit` | — | **Required.** Typically updates the value *and* sets `expanded = false`. |
+| `SelectGroupItem.selected` | `Boolean` | - | **Required.** Whether the row is the active choice. |
+| `SelectGroupItem.onClick` | `() -> Unit` | - | **Required.** Typically updates the value *and* sets `expanded = false`. |
 | `SelectGroupItem.enabled` | `Boolean` | `true` | Disables the row. |
 | `SelectGroupItem.colors` | `SelectItemColors` | `SelectDefaults.defaultSelectItemColors()` | Row colours for the selected/disabled states. |
 | `SelectGroupItem.leadingContent` / `trailingContent` | `@Composable () -> Unit?` | `null` | Icons flanking the label (a check on the trailing edge reads well). |
@@ -139,7 +137,7 @@ fun SelectLeadingIconSample() {
 
 ### Error state
 
-Set `error = true` when validation fails — the border switches to the error palette while keeping the rest of the field intact:
+Set `error = true` when validation fails, the border switches to the error palette while keeping the rest of the field intact:
 
 <ComponentDemo sample="select-error" title="SelectError.kt" height="240px">
 ```kotlin
@@ -185,6 +183,6 @@ fun SelectDisabledSample() {
 
 ## Anatomy
 
-- The field is a `Box` with `defaultMinSize(...)` and `width(IntrinsicSize.Max)` — it grows to its content instead of always filling the row, so pass `Modifier.width(...)` when you want a fixed width.
+- The field is a `Box` with `defaultMinSize(...)` and `width(IntrinsicSize.Max)`, it grows to its content instead of always filling the row, so pass `Modifier.width(...)` when you want a fixed width.
 - Container, content and border colours are each animated from the current `error`/`enabled`/`focused` combination using `KoreTheme.motion.effects.fast()`, so focus and error changes fade rather than flash.
 - Focus is tracked through the field's own `interactionSource`, so keyboard focus (D-pad/Tab) is reflected in the border colour without extra wiring.

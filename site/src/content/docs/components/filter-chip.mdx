@@ -5,8 +5,6 @@ description: Compact toggles for filtering content and multi-select tags.
 
 import ComponentDemo from '../../../components/ComponentDemo.astro';
 
-# Filter Chip
-
 A Filter Chip is a compact, self-contained toggle used to filter content or express an optional choice. Chips sit in wrapping rows: tapping one selects or deselects it, and the surrounding list updates immediately. Selected state is carried on the chip itself, so multiple chips can be active at once.
 
 You can use FilterChip for:
@@ -15,9 +13,9 @@ You can use FilterChip for:
 - Compact settings where a checkbox list would take too much space.
 
 When not to use FilterChip:
-- For mutually exclusive choices — use [Segmented Button](/components/segmented-button) or `Radio`.
-- When choices must stay visible with long labels — a `Select` scales better than a chip row.
-- For an action that happens once (rather than toggling state) — use [Action Chip](/components/action-chip).
+- For mutually exclusive choices, use [Segmented Button](/components/segmented-button) or `Radio`.
+- When choices must stay visible with long labels, a `Select` scales better than a chip row.
+- For an action that happens once (rather than toggling state), use [Action Chip](/components/action-chip).
 
 > For deeper reference check out [Mobbin](https://mobbin.com/glossary/filter-chip) guide on Filter Chip
 
@@ -55,19 +53,19 @@ fun FilterChipBasicSample() {
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `selected` | `Boolean` | — | **Required.** Whether the chip is active — drives the container/content colours. |
-| `onClick` | `() -> Unit` | — | **Required.** Toggle handler; add/remove from your selection set here. |
+| `selected` | `Boolean` | - | **Required.** Whether the chip is active: drives the container/content colours. |
+| `onClick` | `() -> Unit` | - | **Required.** Toggle handler; add/remove from your selection set here. |
 | `enabled` | `Boolean` | `true` | When `false`, the chip ignores taps and uses disabled colours. |
 | `leadingIcon` | `@Composable () -> Unit?` | `null` | Icon before the label (a check on a selected filter reads well). |
 | `trailingIcon` | `@Composable () -> Unit?` | `null` | Icon after the label (e.g. a small "x" for removable chips). |
-| `shape` | `Shape` | `ChipDefaults.defaultActionChipShape` | Clipping shape — the pill radius. |
+| `shape` | `Shape` | `ChipDefaults.defaultActionChipShape` | Clipping shape: the pill radius. |
 | `colors` | `FilterChipColors` | `ChipDefaults.defaultFilterChipColors()` | Container/content colours across selected, unselected and disabled states. |
 | `elevation` | `Dp` | `ChipDefaults.defaultChipElevation` | Shadow height. |
 | `border` | `BorderStroke?` | `null` | Outline drawn around the chip. |
 | `itemSpacing` | `Dp` | `ChipDefaults.defaultChipSpacing` | Gap between the icons and the label. |
 | `paddingValues` | `PaddingValues` | `ChipDefaults.defaultChipPaddingValues` | Padding inside the chip. |
 | `interactionSource` | `MutableInteractionSource?` | `null` | Bring your own press stream. |
-| `label` | `@Composable () -> Unit` | — | **Required.** The chip's text. |
+| `label` | `@Composable () -> Unit` | - | **Required.** The chip's text. |
 
 ### With icons
 
@@ -162,5 +160,5 @@ fun FilterChipRemovableSample() {
 ## Anatomy
 
 - Container and content colours animate toward their target with `animateColorAsState`, so selecting a chip cross-fades through the theme's effect tier rather than snapping.
-- The chip uses `Modifier.selectable(role = Role.Checkbox)` — screen readers announce it as a checkable option, which is correct for filters and wrong for buttons (that's [Action Chip](/components/action-chip)'s `Role.Button`).
+- The chip uses `Modifier.selectable(role = Role.Checkbox)`, screen readers announce it as a checkable option, which is correct for filters and wrong for buttons (that's [Action Chip](/components/action-chip)'s `Role.Button`).
 - The layout is `defaultMinSize(minHeight = ChipDefaults.defaultMinChipHeight)` → `shadow` → `clip` → interaction → label, so every chip shares one comfortable touch target.

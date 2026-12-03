@@ -5,8 +5,6 @@ description: Paged galleries with peeking neighbours and autoplay.
 
 import ComponentDemo from '../../../components/ComponentDemo.astro';
 
-# Carousel
-
 A Carousel horizontally (or vertically) pages through a set of items with snapping, optional peeking neighbours, and an autoplay mode. You manage the count and the content; Kore provides the paging state, the fling behaviour and the loop logic.
 
 You can use Carousel for:
@@ -15,9 +13,9 @@ You can use Carousel for:
 - Auto-rotating banners that advance on a timer.
 
 When not to use Carousel:
-- For long lists — a `LazyColumn`/`LazyRow` is cheaper and supports variable heights.
-- When all content must be visible at once — paging hides items by definition.
-- For a single item — skip the pager entirely.
+- For long lists, a `LazyColumn`/`LazyRow` is cheaper and supports variable heights.
+- When all content must be visible at once, paging hides items by definition.
+- For a single item, skip the pager entirely.
 
 ## Basic Example
 
@@ -104,7 +102,7 @@ fun CarouselAutoplaySample() {
 
 
 - The loop wraps around (`currentPage + 1) % pageCount`).
-- Pauses while `pagerState.isScrollInProgress` is true — your swipe always wins over the timer.
+- Pauses while `pagerState.isScrollInProgress` is true, your swipe always wins over the timer.
 - Does nothing when there's one page or fewer.
 
 ## Styling
@@ -113,25 +111,25 @@ fun CarouselAutoplaySample() {
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `state` | `CarouselState` | — | **Required.** From `rememberCarouselState(initialPage, pageCount)`. |
+| `state` | `CarouselState` | - | **Required.** From `rememberCarouselState(initialPage, pageCount)`. |
 | `carouselContentWidth` | `Dp` | `CarouselDefaults.defaultCarouselItemWidth` (`300.dp`) | Width of each item when `fillContainer = false`. |
 | `autoPlay` | `Boolean` | `false` | Automatically advance pages on a timer. |
 | `autoPLayDuration` | `Float` | `CarouselDefaults.defaultAutoPlayDuration` (`300f`) | Milliseconds between advances (note the capital `P` in the API name). |
 | `fillContainer` | `Boolean` | `true` | Items fill the carousel's width; set `false` for fixed-width peeking cards. |
 | `orientation` | `Orientation` | `Orientation.Horizontal` | `Vertical` pages top-to-bottom instead. |
-| `verticalAlignment` | `Alignment.Vertical` | — | Cross-axis alignment of items (horizontal carousels). |
-| `horizontalAlignment` | `Alignment.Horizontal` | — | Cross-axis alignment of items (vertical carousels). |
+| `verticalAlignment` | `Alignment.Vertical` | - | Cross-axis alignment of items (horizontal carousels). |
+| `horizontalAlignment` | `Alignment.Horizontal` | - | Cross-axis alignment of items (vertical carousels). |
 | `contentPaddingValues` | `PaddingValues` | `CarouselDefaults.defaultCarouselContentPaddingValues` (`8.dp`) | Padding around the whole pager area. |
 | `carouselItemSpacing` | `Dp` | `CarouselDefaults.defaultCarouselItemSpacing` (`KoreTheme.sizes.sm`) | Gap between adjacent items. |
 | `filingBehavior` | `TargetedFlingBehavior` | `PagerDefaults.flingBehavior(state.pagerState)` | Snap strength of the fling. |
-| `carouselItems` | `@Composable PagerScope.(page: Int) -> Unit` | — | **Required.** Renders the content for each page index. |
+| `carouselItems` | `@Composable PagerScope.(page: Int) -> Unit` | - | **Required.** Renders the content for each page index. |
 
 ### Parameters (`rememberCarouselState`)
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `initialPage` | `Int` | — | **Required.** Page shown first. |
-| `pageCount` | `() -> Int` | — | **Required.** Live page count — a lambda so it can change with data. |
+| `initialPage` | `Int` | - | **Required.** Page shown first. |
+| `pageCount` | `() -> Int` | - | **Required.** Live page count: a lambda so it can change with data. |
 
 State is saved/restored via `rememberSaveable`, so configuration changes keep the current page.
 
@@ -201,7 +199,7 @@ Column(horizontalAlignment = Alignment.CenterHorizontally) {
 
 ## Anatomy
 
-- `CarouselGroup` is built on an internal pager (`CarouselPagerState`) exposing Compose's `ScrollableState` — flings, drag and programmatic scrolls all go through it.
+- `CarouselGroup` is built on an internal pager (`CarouselPagerState`) exposing Compose's `ScrollableState`, flings, drag and programmatic scrolls all go through it.
 - The group dispatches to `HorizontalCarouselGroup` / `VerticalCarouselGroup` based on `orientation`.
 - Autoplay runs in a `LaunchedEffect(autoPlay, pageCount)` keyed loop, calling `animateScrollToPage` on the pager's own coroutine scope, so it cancels cleanly when the composable leaves composition.
 - Content colour and spacing follow the theme (`KoreTheme.sizes.sm` gap), so carousels stay aligned with the rest of your layout.
