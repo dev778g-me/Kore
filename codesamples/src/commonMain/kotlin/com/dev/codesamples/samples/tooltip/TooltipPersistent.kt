@@ -13,7 +13,7 @@ import com.dev.kore.components.tooltip.rememberTooltipState
 // <sample id="tooltip-persistent">
 @Composable
 fun TooltipPersistentSample() {
-    // Starts open — handy for first-run coach marks, dismiss it explicitly
+    // Starts open: handy for first-run coach marks, dismiss it explicitly
     val tooltipState = rememberTooltipState(initialIsVisible = true)
 
     Column(

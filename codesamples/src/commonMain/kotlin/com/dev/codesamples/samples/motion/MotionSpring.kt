@@ -49,7 +49,7 @@ fun MotionSpringSample() {
                 color = KoreTheme.colorScheme.onPrimary,
             )
         }
-        Text("Tap the box — movement springs, colours don't", textStyle = KoreTheme.typography.label2)
+        Text("Tap the box: movement springs, colours don't", textStyle = KoreTheme.typography.label2)
     }
 }
 // <sample/>
