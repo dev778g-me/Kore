@@ -117,6 +117,13 @@
     border-radius: 0.375rem;
 }
 
+/* Astro-rendered code blocks ship square (--ec-brdRad: 0px); round them.
+   Code panes inside demo cards are excluded (.not-content) and stay flush
+   with the already-rounded card. */
+.sl-markdown-content .expressive-code pre:not(:where(.not-content *)) {
+    border-radius: calc(0.5rem + var(--ec-brdWd));
+}
+
 .sl-markdown-content hr:not(:where(.not-content *)) {
     border-color: var(--sl-color-gray-5);
 }
