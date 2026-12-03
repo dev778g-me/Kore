@@ -1,0 +1,163 @@
+---
+title: Action Chip
+description: Compact controls that trigger an action instead of toggling.
+---
+
+import ComponentDemo from '../../../components/ComponentDemo.astro';
+
+# Action Chip
+
+An Action Chip is a compact, outlined control that triggers an action — not a choice. Think "Add tag", "Reply", "Today", "Share". It looks like a [Filter Chip](/components/filter-chip) but behaves like a button: one tap, one result, no selected state.
+
+You can use ActionChip for:
+- Inline, low-emphasis actions next to content ("Reply" on a message).
+- Quick-pick actions with an icon ("Today", "Nearby", "Share").
+- Action toolbars where a full button would dominate the row.
+
+When not to use ActionChip:
+- For toggling selection — use [Filter Chip](/components/filter-chip), which carries `selected` state.
+- For the primary action of a screen — use a `PrimaryButton`.
+- When the action is destructive — colour and placement need to make that obvious; a neutral chip hides it.
+
+> For deeper reference check out [Mobbin](https://mobbin.com/glossary/action-chip) guide on Action Chip
+
+## Basic Example
+
+<ComponentDemo sample="actionchip-basic" title="ActionChipBasic.kt" height="160px" eager>
+```kotlin
+@Composable
+fun ActionChipBasicSample() {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ActionChip(onClick = { /* add tag */ }) { Text("Add tag") }
+        ActionChip(onClick = { /* reply */ }) { Text("Reply") }
+    }
+}
+```
+</ComponentDemo>
+
+
+## Styling
+
+### Parameters
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `onClick` | `() -> Unit` | — | **Required.** Called when the chip is tapped. |
+| `leadingIcon` | `@Composable () -> Unit?` | `null` | Icon before the label. |
+| `trailingIcon` | `@Composable () -> Unit?` | `null` | Icon after the label. |
+| `shape` | `Shape` | `ChipDefaults.defaultActionChipShape` (`KoreTheme.shapes.xs`) | Clipping shape. |
+| `colors` | `ActionChipColors` | `ChipDefaults.defaultActionChipColors()` | Container/content/border colours. Defaults: `surface` / `onSurface` / border `backGroundVariant`. |
+| `elevation` | `Dp` | `ChipDefaults.defaultChipElevation` (`2.dp`) | Shadow height. |
+| `borderWidth` | `Dp` | `1.dp` | Outline thickness. |
+| `itemSpacing` | `Dp` | `ChipDefaults.defaultChipSpacing` (`4.dp`) | Gap between icon and label. |
+| `paddingValues` | `PaddingValues` | `ChipDefaults.defaultChipPaddingValues` (`horizontal = KoreTheme.sizes.sm`) | Padding inside the chip. |
+| `interactionSource` | `MutableInteractionSource?` | `null` | Bring your own press stream. |
+| `label` | `@Composable () -> Unit` | — | **Required.** The chip's text. |
+
+### With a leading icon
+
+<ComponentDemo sample="actionchip-icon" title="ActionChipIcon.kt" height="160px">
+```kotlin
+@Composable
+fun ActionChipIconSample() {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ActionChip(
+            onClick = { /* pick date */ },
+            leadingIcon = {
+                Icon(
+                    imageVector = PhIcons.Regular.Calendar,
+                    contentDescription = null,
+                    modifier = Modifier.padding(end = 4.dp),
+                )
+            },
+        ) {
+            Text("Today")
+        }
+
+        ActionChip(
+            onClick = { /* nearby */ },
+            leadingIcon = {
+                Icon(
+                    imageVector = PhIcons.Regular.MapPin,
+                    contentDescription = null,
+                    modifier = Modifier.padding(end = 4.dp),
+                )
+            },
+        ) {
+            Text("Nearby")
+        }
+
+        ActionChip(onClick = { /* sparkle */ }) {
+            Icon(imageVector = PhIcons.Regular.Sparkle, contentDescription = null)
+        }
+    }
+}
+```
+</ComponentDemo>
+
+
+### Icon-only row
+
+```kotlin
+Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    ActionChip(onClick = { reply() }) {
+        Icon(
+            imageVector = PhIcons.Regular.ArrowLeft,
+            contentDescription = "Reply",
+        )
+    }
+    ActionChip(onClick = { share() }) {
+        Icon(
+            imageVector = PhIcons.Regular.ShareNetwork,
+            contentDescription = "Share",
+        )
+    }
+}
+```
+
+### Custom colours
+
+<ComponentDemo sample="actionchip-custom" title="ActionChipCustom.kt" height="160px">
+```kotlin
+@Composable
+fun ActionChipCustomSample() {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        ActionChip(
+            onClick = { /* join */ },
+            colors = ChipDefaults.defaultActionChipColors(
+                containerColor = KoreTheme.colorScheme.primary,
+                contentColor = KoreTheme.colorScheme.onPrimary,
+                borderColor = androidx.compose.ui.graphics.Color.Transparent,
+            ),
+        ) {
+            Text("Join")
+        }
+
+        ActionChip(
+            onClick = { /* disabled-style usage still clickable */ },
+            elevation = 0.dp,
+            borderWidth = 0.dp,
+        ) {
+            Text("Flat")
+        }
+    }
+}
+```
+</ComponentDemo>
+
+
+## Anatomy
+
+- The chip is `defaultMinSize(minHeight = 32.dp)` → `shadow` → `clip` → `clickable(role = Role.Button)` → `background` → `padding`, with the label rendered through `LocalContentColor`.
+- The outline (`borderWidth`) and background are drawn in the same shape token, so the border hugs the corners exactly.
+- Because it declares `Role.Button`, screen readers say "button, Add tag" — correctly distinguishing it from the `Role.Checkbox` used by [Filter Chip](/components/filter-chip).
+- Minimum height is `ChipDefaults.defaultMinChipHeight` (`32.dp`) — visually compact; if it sits in a touch-critical row, add vertical padding around it rather than inflating the chip.

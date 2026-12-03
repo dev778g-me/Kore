@@ -65,6 +65,13 @@ export default defineConfig({
 								{ label: 'Switch', slug: 'components/switch' },
 								{ label: 'Slider', slug: 'components/slider' },
 								{ label: 'Text Field', slug: 'components/text-field' },
+								{ label: 'Select', slug: 'components/select' },
+								{ label: 'Segmented Button', slug: 'components/segmented-button' },
+								{ label: 'Filter Chip', slug: 'components/filter-chip' },
+								{ label: 'Link Text', slug: 'components/link-button' },
+								{ label: 'Floating Action Button', slug: 'components/floating-action-button' },
+								{ label: 'Split Floating Action Button', slug: 'components/split-floating-action-button' },
+								{ label: 'Button Group', slug: 'components/button-group' },
 							],
 						},
 						{
@@ -74,6 +81,11 @@ export default defineConfig({
 								{ label: 'Dialog', slug: 'components/dialog' },
 								{ label: 'Loading Indicator', slug: 'components/loading-indicator' },
 								{ label: 'Progress Indicator', slug: 'components/progress-indicator' },
+								{ label: 'Skeleton', slug: 'components/skeleton' },
+								{ label: 'Shimmer', slug: 'components/shimmer' },
+								{ label: 'Tooltip', slug: 'components/tooltip' },
+								{ label: 'PopOver', slug: 'components/popover' },
+								{ label: 'Snackbar', slug: 'components/snackbar' },
 							],
 						},
 						{
@@ -83,6 +95,9 @@ export default defineConfig({
 								{ label: 'Card', slug: 'components/card' },
 								{ label: 'ListTile', slug: 'components/list-tile' },
 								{ label: 'Stepper', slug: 'components/stepper' },
+								{ label: 'Avatar', slug: 'components/avatar' },
+								{ label: 'Action Chip', slug: 'components/action-chip' },
+								{ label: 'Carousel', slug: 'components/carousel' },
 							],
 						},
 						{
@@ -90,11 +105,16 @@ export default defineConfig({
 							items: [
 								{ label: 'Appbar', slug: 'components/appbar' },
 								{ label: 'Navigation Bar', slug: 'components/navigation-bar' },
+								{ label: 'Page Indicator', slug: 'components/page-indicator' },
 							],
 						},
 						{
 							label: 'Foundation',
 							items: [
+								{ label: 'Shapes', slug: 'components/shapes' },
+								{ label: 'Sizes', slug: 'components/sizes' },
+								{ label: 'Motion', slug: 'components/motion' },
+								{ label: 'Indication', slug: 'components/indication' },
 								{ label: 'Separators', slug: 'components/separator' },
 								{ label: 'Stack', slug: 'components/stack' },
 							],
