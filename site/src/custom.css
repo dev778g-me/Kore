@@ -130,6 +130,32 @@
     border-radius: calc(var(--ec-brdRad) + var(--ec-brdWd));
 }
 
+/* Copy button on code blocks: rounded to match the block, with a solid
+   surface chip and hairline border; hover follows the site's nav palette. */
+.expressive-code .copy button {
+    border-radius: 0.4rem;
+}
+
+.expressive-code .copy button div {
+    background: var(--sl-color-gray-6);
+    opacity: 1;
+}
+
+.expressive-code .copy button:hover div,
+.expressive-code .copy button:focus-visible div {
+    background: var(--sl-color-gray-4);
+    opacity: 1;
+}
+
+.expressive-code .copy button::before {
+    border-color: var(--sl-color-gray-5);
+    opacity: 1;
+}
+
+.expressive-code .copy .feedback {
+    border-radius: 0.5rem;
+}
+
 .sl-markdown-content hr:not(:where(.not-content *)) {
     border-color: var(--sl-color-gray-5);
 }
