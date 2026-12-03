@@ -1,0 +1,119 @@
+---
+title: Shimmer
+description: A sweeping gradient modifier that signals loading.
+---
+
+import ComponentDemo from '../../../components/ComponentDemo.astro';
+
+# Shimmer
+
+Shimmer is a draw modifier that sweeps a soft gradient across a composable on an infinite loop. It's the motion behind every skeleton, and you can apply it to any surface of your own to signal "content is loading here".
+
+You can use `Modifier.shimmer()` for:
+- Animating custom placeholder shapes that aren't covered by the skeleton components.
+- Adding life to a static loading block (images, map previews, media tiles).
+- Matching the sweep of nearby `Skeleton` components exactly (same gradient, same speed).
+
+When not to use shimmer:
+- For content that's already structured — [Skeleton](/components/skeleton) builds text/card/circle layouts for you.
+- For determinate progress — use `ProgressIndicator`.
+- As a permanent effect — shimmer always reads as "loading".
+
+> The modifier lives on the [Modifier Extensions](/components/modifiers) page as part of Kore's utility modifiers.
+
+## Basic Example
+
+<ComponentDemo sample="shimmer-basic" title="ShimmerBasic.kt" height="200px" eager>
+```kotlin
+@Composable
+fun ShimmerBasicSample() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(64.dp)
+            .background(KoreTheme.colorScheme.surface, KoreTheme.shapes.md)
+            .shimmer(shape = KoreTheme.shapes.md),
+    )
+}
+```
+</ComponentDemo>
+
+
+Order matters: put `shimmer()` after your base `background` so the sweep paints on top of it, and give it the same `shape` so the gradient clips to the corners.
+
+## Parameters
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `colors` | `List<Color>?` | `null` (theme default) | The gradient stops that travel across the surface. Defaults to three `backGroundVariant` stops at `0.7 → 0.3 → 0.7` alpha. |
+| `shape` | `Shape?` | `null` → `KoreTheme.shapes.md` | Clips the shimmering gradient to a shape. |
+
+### Custom gradient
+
+Keep the shimmer inside your palette by passing stops from the active color scheme:
+
+<ComponentDemo sample="shimmer-custom" title="ShimmerCustom.kt" height="200px">
+```kotlin
+@Composable
+fun ShimmerCustomSample() {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(64.dp)
+                .shimmer(
+                    colors = listOf(
+                        KoreTheme.colorScheme.surface,
+                        KoreTheme.colorScheme.backGroundVariant,
+                        KoreTheme.colorScheme.surface,
+                    ),
+                    shape = KoreTheme.shapes.sm,
+                ),
+        )
+
+        Box(
+            modifier = Modifier
+                .size(96.dp)
+                .shimmer(shape = CircleShape),
+        )
+
+        Text(
+            "Custom gradient stops and a circular tile",
+            textStyle = KoreTheme.typography.label2,
+            color = KoreTheme.colorScheme.onBackGroundVariant,
+        )
+    }
+}
+```
+</ComponentDemo>
+
+
+### Shimmering a circular tile
+
+```kotlin
+Box(
+    modifier = Modifier
+        .size(96.dp)
+        .shimmer(shape = CircleShape),
+)
+```
+
+## Anatomy
+
+- The modifier is `composed`, so each call site gets its own `rememberInfiniteTransition`.
+- It measures itself (`onGloballyPositioned`) and slides the gradient's start/end offsets from `-2 × width` to `2 × width`, repeating every `2000 ms` with a plain `tween` — the sweep covers the surface and re-enters from the opposite side.
+- The gradient is applied through `Modifier.background(brush, shape)`, which is why the shape clips it and why the shimmer sits *under* any content you draw after it.
+- Colours default to `KoreTheme.colorScheme.backGroundVariant`, so the effect follows your theme automatically — no extra wiring when the palette changes.
+
+## Shimmer vs. Skeleton
+
+| | [Skeleton](/components/skeleton) | `Modifier.shimmer()` |
+|---|---|---|
+| Gives you | Ready-made layouts: box, text lines, circle, card | Just the animated gradient |
+| Shape | Handled for you (delegates to `shimmer(shape)`) | You pass `shape` yourself |
+| Best for | Loading states for typical content | Custom or branded placeholder surfaces |
+
+If you find yourself laying out several `SkeletonBox`es by hand, reach for `SkeletonCard`/`SkeletonText` first and keep `shimmer()` for the cases they don't cover.
