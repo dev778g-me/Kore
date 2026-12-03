@@ -125,6 +125,33 @@ const isChangelog = pathname === "/changelog";
     <ThemeToggle />
 </div>
 
+<script>
+    const KEY = "kore-sidebar-scroll";
+    const pane = () =>
+        document.querySelector<HTMLElement>("#starlight__sidebar");
+
+    // Save the sidebar's scroll offset right before navigating away, so the
+    // next page (a brand-new document) can put it back where you left it.
+    // pagehide covers link clicks, keyboard navigation and back/forward.
+    const save = () => {
+        const el = pane();
+        if (el) sessionStorage.setItem(KEY, String(el.scrollTop));
+    };
+    window.addEventListener("pagehide", save);
+
+    // Restore on arrival. The script runs after the DOM is parsed; re-apply
+    // once the webfont has swapped in, because font metrics can change the
+    // nav's height and clamp an early restore.
+    const restore = () => {
+        const stored = sessionStorage.getItem(KEY);
+        if (!stored) return;
+        const el = pane();
+        if (el) el.scrollTop = Number(stored);
+    };
+    restore();
+    document.fonts?.ready.then(restore);
+</script>
+
 <style>
     .mobile-preferences {
         display: flex;
