@@ -112,6 +112,62 @@ import com.dev.codesamples.samples.textstyleext.SizeSample
 import com.dev.codesamples.samples.textstyleext.StrikethroughSample
 import com.dev.codesamples.samples.textstyleext.TextStyleColorSample
 import com.dev.codesamples.samples.textstyleext.UnderlineSample
+
+import com.dev.codesamples.samples.actionchip.ActionChipBasicSample
+import com.dev.codesamples.samples.actionchip.ActionChipCustomSample
+import com.dev.codesamples.samples.actionchip.ActionChipIconSample
+import com.dev.codesamples.samples.avatar.AvatarBadgeSample
+import com.dev.codesamples.samples.avatar.AvatarBasicSample
+import com.dev.codesamples.samples.avatar.AvatarSizesSample
+import com.dev.codesamples.samples.buttongroup.ButtonGroupActionSample
+import com.dev.codesamples.samples.buttongroup.ButtonGroupCustomSample
+import com.dev.codesamples.samples.buttongroup.ButtonGroupToggleSample
+import com.dev.codesamples.samples.carousel.CarouselAutoplaySample
+import com.dev.codesamples.samples.carousel.CarouselBasicSample
+import com.dev.codesamples.samples.carousel.CarouselPeekingSample
+import com.dev.codesamples.samples.fab.FabBasicSample
+import com.dev.codesamples.samples.fab.FabCustomSample
+import com.dev.codesamples.samples.fab.FabDisabledSample
+import com.dev.codesamples.samples.filterchip.FilterChipBasicSample
+import com.dev.codesamples.samples.filterchip.FilterChipIconSample
+import com.dev.codesamples.samples.filterchip.FilterChipRemovableSample
+import com.dev.codesamples.samples.indication.IndicationCustomSample
+import com.dev.codesamples.samples.indication.IndicationScaleSample
+import com.dev.codesamples.samples.linktext.LinkTextBasicSample
+import com.dev.codesamples.samples.linktext.LinkTextSentenceSample
+import com.dev.codesamples.samples.motion.MotionPresetSample
+import com.dev.codesamples.samples.motion.MotionSpringSample
+import com.dev.codesamples.samples.motion.MotionTransitionsSample
+import com.dev.codesamples.samples.pageindicator.PageIndicatorBasicSample
+import com.dev.codesamples.samples.pageindicator.PageIndicatorCustomSample
+import com.dev.codesamples.samples.pageindicator.PageIndicatorVerticalSample
+import com.dev.codesamples.samples.popover.PopoverBasicSample
+import com.dev.codesamples.samples.popover.PopoverCustomSample
+import com.dev.codesamples.samples.popover.PopoverOptionsSample
+import com.dev.codesamples.samples.segmented.SegmentedCustomSample
+import com.dev.codesamples.samples.segmented.SegmentedMultiSample
+import com.dev.codesamples.samples.segmented.SegmentedSingleSample
+import com.dev.codesamples.samples.select.SelectBasicSample
+import com.dev.codesamples.samples.select.SelectDisabledSample
+import com.dev.codesamples.samples.select.SelectErrorSample
+import com.dev.codesamples.samples.select.SelectLeadingIconSample
+import com.dev.codesamples.samples.shapes.ShapesBasicSample
+import com.dev.codesamples.samples.shapes.ShapesSquircleSample
+import com.dev.codesamples.samples.shimmer.ShimmerBasicSample
+import com.dev.codesamples.samples.shimmer.ShimmerCustomSample
+import com.dev.codesamples.samples.sizes.SizesBasicSample
+import com.dev.codesamples.samples.sizes.SizesOverrideSample
+import com.dev.codesamples.samples.skeleton.SkeletonBasicSample
+import com.dev.codesamples.samples.skeleton.SkeletonLayoutSample
+import com.dev.codesamples.samples.snackbar.SnackbarBasicSample
+import com.dev.codesamples.samples.snackbar.SnackbarIndefiniteSample
+import com.dev.codesamples.samples.snackbar.SnackbarTopSample
+import com.dev.codesamples.samples.snackbar.SnackbarTypesSample
+import com.dev.codesamples.samples.splitfab.SplitFabBasicSample
+import com.dev.codesamples.samples.splitfab.SplitFabCustomSample
+import com.dev.codesamples.samples.tooltip.TooltipBasicSample
+import com.dev.codesamples.samples.tooltip.TooltipCustomSample
+import com.dev.codesamples.samples.tooltip.TooltipPersistentSample
 import com.dev.kore.themes.KoreDefaults.defaultDarkColorScheme
 import com.dev.kore.themes.KoreDefaults.defaultLightColorScheme
 import com.dev.kore.themes.KoreTheme
@@ -289,6 +345,121 @@ val textstyleextSamples: Map<String, @Composable () -> Unit> = mapOf(
     "textstyleext-underline" to { UnderlineSample() },
 )
 
+val actionchipSamples: Map<String, @Composable () -> Unit> = mapOf(
+    "actionchip-basic" to { ActionChipBasicSample() },
+    "actionchip-custom" to { ActionChipCustomSample() },
+    "actionchip-icon" to { ActionChipIconSample() },
+)
+
+val avatarSamples: Map<String, @Composable () -> Unit> = mapOf(
+    "avatar-badge" to { AvatarBadgeSample() },
+    "avatar-basic" to { AvatarBasicSample() },
+    "avatar-sizes" to { AvatarSizesSample() },
+)
+
+val buttongroupSamples: Map<String, @Composable () -> Unit> = mapOf(
+    "buttongroup-actions" to { ButtonGroupActionSample() },
+    "buttongroup-custom" to { ButtonGroupCustomSample() },
+    "buttongroup-toggle" to { ButtonGroupToggleSample() },
+)
+
+val carouselSamples: Map<String, @Composable () -> Unit> = mapOf(
+    "carousel-autoplay" to { CarouselAutoplaySample() },
+    "carousel-basic" to { CarouselBasicSample() },
+    "carousel-peeking" to { CarouselPeekingSample() },
+)
+
+val fabSamples: Map<String, @Composable () -> Unit> = mapOf(
+    "fab-basic" to { FabBasicSample() },
+    "fab-custom" to { FabCustomSample() },
+    "fab-disabled" to { FabDisabledSample() },
+)
+
+val filterchipSamples: Map<String, @Composable () -> Unit> = mapOf(
+    "filterchip-basic" to { FilterChipBasicSample() },
+    "filterchip-icon" to { FilterChipIconSample() },
+    "filterchip-removable" to { FilterChipRemovableSample() },
+)
+
+val indicationSamples: Map<String, @Composable () -> Unit> = mapOf(
+    "indication-custom" to { IndicationCustomSample() },
+    "indication-scale" to { IndicationScaleSample() },
+)
+
+val linktextSamples: Map<String, @Composable () -> Unit> = mapOf(
+    "linktext-basic" to { LinkTextBasicSample() },
+    "linktext-sentence" to { LinkTextSentenceSample() },
+)
+
+val motionSamples: Map<String, @Composable () -> Unit> = mapOf(
+    "motion-preset" to { MotionPresetSample() },
+    "motion-spring" to { MotionSpringSample() },
+    "motion-transitions" to { MotionTransitionsSample() },
+)
+
+val pageindicatorSamples: Map<String, @Composable () -> Unit> = mapOf(
+    "pageindicator-basic" to { PageIndicatorBasicSample() },
+    "pageindicator-custom" to { PageIndicatorCustomSample() },
+    "pageindicator-vertical" to { PageIndicatorVerticalSample() },
+)
+
+val popoverSamples: Map<String, @Composable () -> Unit> = mapOf(
+    "popover-basic" to { PopoverBasicSample() },
+    "popover-custom" to { PopoverCustomSample() },
+    "popover-options" to { PopoverOptionsSample() },
+)
+
+val segmentedSamples: Map<String, @Composable () -> Unit> = mapOf(
+    "segmented-custom" to { SegmentedCustomSample() },
+    "segmented-multi" to { SegmentedMultiSample() },
+    "segmented-single" to { SegmentedSingleSample() },
+)
+
+val selectSamples: Map<String, @Composable () -> Unit> = mapOf(
+    "select-basic" to { SelectBasicSample() },
+    "select-disabled" to { SelectDisabledSample() },
+    "select-error" to { SelectErrorSample() },
+    "select-leading-icon" to { SelectLeadingIconSample() },
+)
+
+val shapesSamples: Map<String, @Composable () -> Unit> = mapOf(
+    "shapes-basic" to { ShapesBasicSample() },
+    "shapes-squircle" to { ShapesSquircleSample() },
+)
+
+val shimmerSamples: Map<String, @Composable () -> Unit> = mapOf(
+    "shimmer-basic" to { ShimmerBasicSample() },
+    "shimmer-custom" to { ShimmerCustomSample() },
+)
+
+val sizesSamples: Map<String, @Composable () -> Unit> = mapOf(
+    "sizes-basic" to { SizesBasicSample() },
+    "sizes-override" to { SizesOverrideSample() },
+)
+
+val skeletonSamples: Map<String, @Composable () -> Unit> = mapOf(
+    "skeleton-basic" to { SkeletonBasicSample() },
+    "skeleton-layout" to { SkeletonLayoutSample() },
+)
+
+val snackbarSamples: Map<String, @Composable () -> Unit> = mapOf(
+    "snackbar-basic" to { SnackbarBasicSample() },
+    "snackbar-indefinite" to { SnackbarIndefiniteSample() },
+    "snackbar-top" to { SnackbarTopSample() },
+    "snackbar-types" to { SnackbarTypesSample() },
+)
+
+val splitfabSamples: Map<String, @Composable () -> Unit> = mapOf(
+    "splitfab-basic" to { SplitFabBasicSample() },
+    "splitfab-custom" to { SplitFabCustomSample() },
+)
+
+val tooltipSamples: Map<String, @Composable () -> Unit> = mapOf(
+    "tooltip-basic" to { TooltipBasicSample() },
+    "tooltip-custom" to { TooltipCustomSample() },
+    "tooltip-persistent" to { TooltipPersistentSample() },
+)
+
 val allSamples: Map<String, @Composable () -> Unit> =
     accordionSamples +
     appbarSamples +
@@ -312,7 +483,27 @@ val allSamples: Map<String, @Composable () -> Unit> =
     stepperSamples +
     switchSamples +
     textfieldSamples +
-    textstyleextSamples
+    textstyleextSamples +
+    actionchipSamples +
+    avatarSamples +
+    buttongroupSamples +
+    carouselSamples +
+    fabSamples +
+    filterchipSamples +
+    indicationSamples +
+    linktextSamples +
+    motionSamples +
+    pageindicatorSamples +
+    popoverSamples +
+    segmentedSamples +
+    selectSamples +
+    shapesSamples +
+    shimmerSamples +
+    sizesSamples +
+    skeletonSamples +
+    snackbarSamples +
+    splitfabSamples +
+    tooltipSamples
 
 @Composable
 fun SingleSampleApp(id: String, isDark: Boolean = false) {
