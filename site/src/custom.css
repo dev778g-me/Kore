@@ -118,10 +118,16 @@
 }
 
 /* Astro-rendered code blocks ship square (--ec-brdRad: 0px); round them.
-   Code panes inside demo cards are excluded (.not-content) and stay flush
-   with the already-rounded card. */
+   Mirrors Starlight's own declaration (same selectors, unlayered) so the
+   override wins in every light/dark combination. Code panes inside demo
+   cards are excluded (.not-content) and stay flush with the rounded card. */
+:root,
+:root:not([data-theme='dark']) .expressive-code[data-theme='dark'] {
+    --ec-brdRad: 0.5rem;
+}
+
 .sl-markdown-content .expressive-code pre:not(:where(.not-content *)) {
-    border-radius: calc(0.5rem + var(--ec-brdWd));
+    border-radius: calc(var(--ec-brdRad) + var(--ec-brdWd));
 }
 
 .sl-markdown-content hr:not(:where(.not-content *)) {
