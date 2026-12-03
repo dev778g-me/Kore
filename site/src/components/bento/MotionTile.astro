@@ -7,20 +7,16 @@
             aria-label="Motion preset"
         >
             <label class="kh-motion-config-option">
-                <input type="radio" name="mconfig" value="balanced" checked />
-                <span>Balanced</span>
+                <input type="radio" name="mconfig" value="expressive" checked />
+                <span>Expressive</span>
             </label>
             <label class="kh-motion-config-option">
-                <input type="radio" name="mconfig" value="lively" />
-                <span>Lively</span>
+                <input type="radio" name="mconfig" value="standard" />
+                <span>Standard</span>
             </label>
             <label class="kh-motion-config-option">
-                <input type="radio" name="mconfig" value="reduced" />
-                <span>Reduced</span>
-            </label>
-            <label class="kh-motion-config-option">
-                <input type="radio" name="mconfig" value="still" />
-                <span>Still</span>
+                <input type="radio" name="mconfig" value="none" />
+                <span>None</span>
             </label>
         </div>
     </div>
@@ -303,11 +299,33 @@
         vector-effect: non-scaling-stroke;
     }
 
-    /* Tiers: four cards that all play at once */
+    /* Tiers: spatial + effects groups that all play at once */
     .kh-motion-tiers {
+        display: grid;
+        gap: 0.65rem;
+    }
+
+    .t-group {
+        display: grid;
+        gap: 0.45rem;
+    }
+
+    .t-group-label {
+        font-size: 0.66rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--kore-on-background-variant);
+    }
+
+    .t-group-grid {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 0.5rem;
+    }
+
+    .t-group[data-group="effects"] .t-group-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
     .kh-motion-tiers button {
@@ -394,7 +412,7 @@
     }
 
     @media (max-width: 42rem) {
-        .kh-motion-tiers {
+        .t-group-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
         .kh-motion-graph {
@@ -434,33 +452,22 @@
             center: 160,
         };
         const ONE_Y = PLOT.bottom - PLOT.height;
-        const STRONG = [0.23, 1, 0.32, 1];
-        const SOFT = [0.22, 1, 0.36, 1];
-        const TIERS = ["snappy", "smooth", "calm", "fluid"];
-
-        function cubicBezier(a, b, c, d) {
-            return (t) => {
-                if (t <= 0) return 0;
-                if (t >= 1) return 1;
-                let lo = 0,
-                    hi = 1,
-                    mid = t;
-                for (let i = 0; i < 20; i++) {
-                    mid = (lo + hi) / 2;
-                    const x =
-                        3 * a * mid * (1 - mid) * (1 - mid) +
-                        3 * c * mid * mid * (1 - mid) +
-                        mid * mid * mid;
-                    if (x < t) lo = mid;
-                    else hi = mid;
-                }
-                return (
-                    3 * b * mid * (1 - mid) * (1 - mid) +
-                    3 * d * mid * mid * (1 - mid) +
-                    mid * mid * mid
-                );
-            };
-        }
+        // Mirrors com.dev.kore.motions.KoreMotion: spatial + effects tokens.
+        const GROUPS = [
+            {
+                group: "spatial",
+                label: "Spatial",
+                keys: ["snappy", "default", "gentle", "gesture"],
+            },
+            {
+                group: "effects",
+                label: "Effects",
+                keys: ["fast", "default", "slow"],
+            },
+        ];
+        const TIERS = GROUPS.flatMap((g) =>
+            g.keys.map((k) => `${g.group}.${k}`),
+        );
 
         function springSolver(damping, stiffness, windowMs) {
             const w = Math.sqrt(stiffness);
@@ -490,21 +497,18 @@
             };
         }
 
-        const tween = (d, b, easingName) => ({
-            d,
-            easingName,
-            text: `cubic-bezier(${b.join(", ")})`,
-            solve: cubicBezier(...b),
-        });
-        const spring = (damping, stiffness) => {
-            const settleMs = Math.round(
-                (6.9 / (damping * Math.sqrt(stiffness))) * 1000,
-            );
+        // SpringToken: stiffness derives from response like motionSchemes.kt,
+        // omega = 2 * PI / response, stiffness = omega^2.
+        const spring = (response, damping) => {
+            const omega = (2 * Math.PI) / response;
+            const stiffness = omega * omega;
+            const settleMs = Math.round((6.9 / (damping * omega)) * 1000);
             return {
                 d: settleMs,
                 spring: true,
+                response,
                 damping,
-                stiffness,
+                stiffness: Math.round(stiffness),
                 settleMs,
                 solve: springSolver(damping, stiffness, settleMs),
             };
@@ -515,36 +519,59 @@
             solve: (t) => (t > 0 ? 1 : 0),
         });
 
-        // Mirrors com.dev.kore.motions.MotionConfig.
-        const configs = {
-            balanced: {
-                snappy: tween(120, STRONG, "Strong"),
-                smooth: tween(220, STRONG, "Strong"),
-                calm: tween(360, SOFT, "Soft"),
-                fluid: spring(0.8, 400),
+        // Mirrors com.dev.kore.motions.KoreMotion: [responseSeconds,
+        // dampingRatio] per token, or null for SnapToken (KoreMotion.None).
+        const TOKENS = {
+            expressive: {
+                spatial: {
+                    snappy: [0.18, 0.8],
+                    default: [0.27, 0.78],
+                    gentle: [0.38, 0.84],
+                    gesture: [0.32, 0.72],
+                },
+                effects: {
+                    fast: [0.11, 1],
+                    default: [0.17, 1],
+                    slow: [0.24, 1],
+                },
             },
-            lively: {
-                snappy: spring(1, 10000),
-                smooth: spring(0.85, 1500),
-                calm: spring(0.8, 400),
-                fluid: spring(0.65, 200),
+            standard: {
+                spatial: {
+                    snappy: [0.15, 0.96],
+                    default: [0.23, 0.95],
+                    gentle: [0.34, 0.96],
+                    gesture: [0.28, 0.86],
+                },
+                effects: {
+                    fast: [0.11, 1],
+                    default: [0.17, 1],
+                    slow: [0.24, 1],
+                },
             },
-            reduced: {
-                snappy: tween(60, STRONG, "Strong"),
-                smooth: tween(100, STRONG, "Strong"),
-                calm: tween(160, STRONG, "Strong"),
-                fluid: tween(100, STRONG, "Strong"),
-            },
-            still: {
-                snappy: snap(),
-                smooth: snap(),
-                calm: snap(),
-                fluid: snap(),
+            none: {
+                spatial: {
+                    snappy: null,
+                    default: null,
+                    gentle: null,
+                    gesture: null,
+                },
+                effects: { fast: null, default: null, slow: null },
             },
         };
+        const configs = {};
+        for (const [preset, groups] of Object.entries(TOKENS)) {
+            configs[preset] = {};
+            for (const [group, tokens] of Object.entries(groups)) {
+                for (const [key, spec] of Object.entries(tokens)) {
+                    configs[preset][`${group}.${key}`] = spec
+                        ? spring(spec[0], spec[1])
+                        : snap();
+                }
+            }
+        }
 
-        let currentConfig = "balanced";
-        let currentTier = "smooth";
+        let currentConfig = "expressive";
+        let currentTier = "spatial.default";
         let start = performance.now();
         let rafId = 0;
         const dots = {};
@@ -612,21 +639,41 @@
 
         function renderTiers() {
             tiers.innerHTML = "";
-            TIERS.forEach((key) => {
-                const p = configs[currentConfig][key];
-                const detail = p.spring
-                    ? `spring ${p.damping}`
-                    : p.snap
-                      ? "instant"
-                      : `${p.d} ms`;
-                const b = document.createElement("button");
-                b.type = "button";
-                b.dataset.preset = key;
-                b.setAttribute("aria-pressed", String(key === currentTier));
-                b.innerHTML = `<span><span class="t-name">${key}</span><small>${detail}</small></span><span class="t-track"><span class="t-dot"></span></span>`;
-                dots[key] = b.querySelector(".t-track");
-                b.addEventListener("click", () => selectTier(key));
-                tiers.appendChild(b);
+            GROUPS.forEach((g) => {
+                const box = document.createElement("div");
+                box.className = "t-group";
+                box.dataset.group = g.group;
+                box.setAttribute("role", "group");
+                box.setAttribute("aria-label", g.label);
+
+                const label = document.createElement("span");
+                label.className = "t-group-label";
+                label.textContent = g.label;
+                box.appendChild(label);
+
+                const grid = document.createElement("div");
+                grid.className = "t-group-grid";
+                g.keys.forEach((name) => {
+                    const key = `${g.group}.${name}`;
+                    const p = configs[currentConfig][key];
+                    const detail = p.snap
+                        ? "instant"
+                        : `${p.response}s · ${p.damping.toFixed(2)}`;
+                    const b = document.createElement("button");
+                    b.type = "button";
+                    b.dataset.preset = key;
+                    b.setAttribute("aria-label", `${g.label} ${name}`);
+                    b.setAttribute(
+                        "aria-pressed",
+                        String(key === currentTier),
+                    );
+                    b.innerHTML = `<span><span class="t-name">${name}</span><small>${detail}</small></span><span class="t-track"><span class="t-dot"></span></span>`;
+                    dots[key] = b.querySelector(".t-track");
+                    b.addEventListener("click", () => selectTier(key));
+                    grid.appendChild(b);
+                });
+                box.appendChild(grid);
+                tiers.appendChild(box);
             });
         }
 
@@ -660,17 +707,14 @@
                 `${curve}L${PLOT.right} ${PLOT.bottom}L${PLOT.left} ${PLOT.bottom}Z`,
             );
             mtend.textContent = p.snap ? "instant" : `${p.d} ms`;
-            mtag.textContent = name;
+            mtag.textContent = name.split(".").join(" · ");
 
             if (p.snap) {
                 mdur.textContent = "Instant";
                 mez.textContent = "No animation. Changes apply immediately.";
-            } else if (p.spring) {
-                mdur.innerHTML = `Spring<small>damping ${p.damping}</small>`;
-                mez.textContent = `Stiffness ${p.stiffness}, settles in about ${p.settleMs} ms`;
             } else {
-                mdur.innerHTML = `${p.d}<small>ms</small>`;
-                mez.textContent = `${p.easingName} easing, ${p.text}`;
+                mdur.innerHTML = `Spring<small>response ${p.response}s</small>`;
+                mez.textContent = `dampingRatio ${p.damping}, stiffness ${p.stiffness}, settles in about ${p.settleMs} ms`;
             }
 
             tiers
@@ -707,10 +751,8 @@
 
         const copyText = (p) =>
             p.snap
-                ? "0ms"
-                : p.spring
-                  ? `spring(damping: ${p.damping}, stiffness: ${p.stiffness})`
-                  : `${p.d}ms ${p.text}`;
+                ? "SnapToken"
+                : `SpringToken(responseSeconds = ${p.response}f, dampingRatio = ${p.damping}f)`;
 
         let copyTimer = 0;
         copyBtn.addEventListener("click", async () => {
