@@ -7,16 +7,16 @@
             aria-label="Motion preset"
         >
             <label class="kh-motion-config-option">
-                <input type="radio" name="mconfig" value="expressive" checked />
+                <input type="radio" name="mconfig" value="fluid" checked />
+                <span>Fluid</span>
+            </label>
+            <label class="kh-motion-config-option">
+                <input type="radio" name="mconfig" value="expressive" />
                 <span>Expressive</span>
             </label>
             <label class="kh-motion-config-option">
-                <input type="radio" name="mconfig" value="standard" />
-                <span>Standard</span>
-            </label>
-            <label class="kh-motion-config-option">
-                <input type="radio" name="mconfig" value="none" />
-                <span>None</span>
+                <input type="radio" name="mconfig" value="still" />
+                <span>Still</span>
             </label>
         </div>
     </div>
@@ -299,7 +299,7 @@
         vector-effect: non-scaling-stroke;
     }
 
-    /* Tiers: spatial + effects groups that all play at once */
+    /* Tiers: the spatial quick / standard / gentle group */
     .kh-motion-tiers {
         display: grid;
         gap: 0.65rem;
@@ -320,12 +320,8 @@
 
     .t-group-grid {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
         gap: 0.5rem;
-    }
-
-    .t-group[data-group="effects"] .t-group-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
     .kh-motion-tiers button {
@@ -412,12 +408,13 @@
     }
 
     @media (max-width: 42rem) {
-        .t-group-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
         .kh-motion-graph {
             min-height: 13rem;
             padding-top: 5.2rem;
+        }
+
+        .t-group-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
 </style>
@@ -452,22 +449,41 @@
             center: 160,
         };
         const ONE_Y = PLOT.bottom - PLOT.height;
-        // Mirrors com.dev.kore.motions.KoreMotion: spatial + effects tokens.
+        // Mirrors com.dev.kore.motions.SpatialMotion: the three spatial tiers.
         const GROUPS = [
             {
                 group: "spatial",
                 label: "Spatial",
-                keys: ["snappy", "default", "gentle", "gesture"],
-            },
-            {
-                group: "effects",
-                label: "Effects",
-                keys: ["fast", "default", "slow"],
+                keys: ["quick", "standard", "gentle"],
             },
         ];
         const TIERS = GROUPS.flatMap((g) =>
             g.keys.map((k) => `${g.group}.${k}`),
         );
+
+        function cubicBezier(a, b, c, d) {
+            return (t) => {
+                if (t <= 0) return 0;
+                if (t >= 1) return 1;
+                let lo = 0,
+                    hi = 1,
+                    mid = t;
+                for (let i = 0; i < 20; i++) {
+                    mid = (lo + hi) / 2;
+                    const x =
+                        3 * a * mid * (1 - mid) * (1 - mid) +
+                        3 * c * mid * mid * (1 - mid) +
+                        mid * mid * mid;
+                    if (x < t) lo = mid;
+                    else hi = mid;
+                }
+                return (
+                    3 * b * mid * (1 - mid) * (1 - mid) +
+                    3 * d * mid * mid * (1 - mid) +
+                    mid * mid * mid
+                );
+            };
+        }
 
         function springSolver(damping, stiffness, windowMs) {
             const w = Math.sqrt(stiffness);
@@ -497,15 +513,17 @@
             };
         }
 
-        // SpringToken: stiffness derives from response like motionSchemes.kt,
-        // omega = 2 * PI / response, stiffness = omega^2.
-        const spring = (response, damping) => {
+        // MotionCurve.Spring / SettledSpring: stiffness derives from response
+        // like motionSchemes.kt, omega = 2 * PI / response, stiffness = omega^2.
+        const OUT_BEZIER = [0.16, 1, 0.3, 1]; // KoreEasing.Out
+        const spring = (response, damping, settled) => {
             const omega = (2 * Math.PI) / response;
             const stiffness = omega * omega;
             const settleMs = Math.round((6.9 / (damping * omega)) * 1000);
             return {
                 d: settleMs,
                 spring: true,
+                settled,
                 response,
                 damping,
                 stiffness: Math.round(stiffness),
@@ -518,44 +536,44 @@
             snap: true,
             solve: (t) => (t > 0 ? 1 : 0),
         });
+        // MotionCurve variants: Spring, SettledSpring, Tween, BoundedTween, Snap.
+        // Built-in presets only use springs and snaps today, but the tween branch
+        // keeps the tile honest to the whole primitive set.
+        const buildCurve = (spec) => {
+            if (!spec || spec.k === "snap") return snap();
+            if (spec.k === "tween")
+                return {
+                    d: spec.duration,
+                    tween: true,
+                    settled: Boolean(spec.settled),
+                    duration: spec.duration,
+                    bezier: OUT_BEZIER,
+                    solve: cubicBezier(...OUT_BEZIER),
+                };
+            return spring(spec.response, spec.damping, spec.k === "settled");
+        };
 
-        // Mirrors com.dev.kore.motions.KoreMotion: [responseSeconds,
-        // dampingRatio] per token, or null for SnapToken (KoreMotion.None).
+        // Curve specs per preset: S = MotionCurve.Spring, E = SettledSpring,
+        // null = Snap. Mirrors the Fluid/Expressive/Still spatial tiers in
+        // motionSchemes.kt.
+        const S = (response, damping) => ({ k: "spring", response, damping });
         const TOKENS = {
+            fluid: {
+                spatial: {
+                    quick: S(0.22, 0.8),
+                    standard: S(0.29, 0.82),
+                    gentle: S(0.4, 0.86),
+                },
+            },
             expressive: {
                 spatial: {
-                    snappy: [0.18, 0.8],
-                    default: [0.27, 0.78],
-                    gentle: [0.38, 0.84],
-                    gesture: [0.32, 0.72],
-                },
-                effects: {
-                    fast: [0.11, 1],
-                    default: [0.17, 1],
-                    slow: [0.24, 1],
+                    quick: S(0.25, 0.65),
+                    standard: S(0.35, 0.7),
+                    gentle: S(0.46, 0.74),
                 },
             },
-            standard: {
-                spatial: {
-                    snappy: [0.15, 0.96],
-                    default: [0.23, 0.95],
-                    gentle: [0.34, 0.96],
-                    gesture: [0.28, 0.86],
-                },
-                effects: {
-                    fast: [0.11, 1],
-                    default: [0.17, 1],
-                    slow: [0.24, 1],
-                },
-            },
-            none: {
-                spatial: {
-                    snappy: null,
-                    default: null,
-                    gentle: null,
-                    gesture: null,
-                },
-                effects: { fast: null, default: null, slow: null },
+            still: {
+                spatial: { quick: null, standard: null, gentle: null },
             },
         };
         const configs = {};
@@ -563,15 +581,13 @@
             configs[preset] = {};
             for (const [group, tokens] of Object.entries(groups)) {
                 for (const [key, spec] of Object.entries(tokens)) {
-                    configs[preset][`${group}.${key}`] = spec
-                        ? spring(spec[0], spec[1])
-                        : snap();
+                    configs[preset][`${group}.${key}`] = buildCurve(spec);
                 }
             }
         }
 
-        let currentConfig = "expressive";
-        let currentTier = "spatial.default";
+        let currentConfig = "fluid";
+        let currentTier = "spatial.standard";
         let start = performance.now();
         let rafId = 0;
         const dots = {};
@@ -658,7 +674,11 @@
                     const p = configs[currentConfig][key];
                     const detail = p.snap
                         ? "instant"
-                        : `${p.response}s · ${p.damping.toFixed(2)}`;
+                        : p.tween
+                          ? `${p.duration} ms`
+                          : p.settled
+                            ? `${p.response}s · settled`
+                            : `${p.response}s · ${p.damping.toFixed(2)}`;
                     const b = document.createElement("button");
                     b.type = "button";
                     b.dataset.preset = key;
@@ -712,9 +732,15 @@
             if (p.snap) {
                 mdur.textContent = "Instant";
                 mez.textContent = "No animation. Changes apply immediately.";
+            } else if (p.tween) {
+                mdur.innerHTML = `${p.duration}<small>ms</small>`;
+                mez.textContent = `${p.settled ? "BoundedTween" : "Tween"}, Out easing, cubic-bezier(${p.bezier.join(", ")})`;
+            } else if (p.settled) {
+                mdur.innerHTML = `Settled<small>response ${p.response}s</small>`;
+                mez.textContent = `EffectCurve, dampingRatio 1, stiffness ${p.stiffness}, zero overshoot, settles in about ${p.settleMs} ms.`;
             } else {
                 mdur.innerHTML = `Spring<small>response ${p.response}s</small>`;
-                mez.textContent = `dampingRatio ${p.damping}, stiffness ${p.stiffness}, settles in about ${p.settleMs} ms`;
+                mez.textContent = `dampingRatio ${p.damping}, stiffness ${p.stiffness}, settles in about ${p.settleMs} ms.`;
             }
 
             tiers
@@ -751,8 +777,14 @@
 
         const copyText = (p) =>
             p.snap
-                ? "SnapToken"
-                : `SpringToken(responseSeconds = ${p.response}f, dampingRatio = ${p.damping}f)`;
+                ? "MotionCurve.Snap()"
+                : p.tween
+                  ? p.settled
+                      ? `MotionCurve.BoundedTween(durationMillis = ${p.duration}, easing = KoreEasing.Out)`
+                      : `MotionCurve.Tween(durationMillis = ${p.duration}, easing = KoreEasing.Out)`
+                  : p.settled
+                    ? `MotionCurve.SettledSpring(response = ${p.response}f)`
+                    : `MotionCurve.Spring(response = ${p.response}f, dampingFraction = ${p.damping}f)`;
 
         let copyTimer = 0;
         copyBtn.addEventListener("click", async () => {
