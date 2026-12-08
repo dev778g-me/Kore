@@ -1,11 +1,23 @@
-<article class="kh-tile kh-tile--motion" data-tile data-motion>
+<article
+    class="kh-tile kh-tile--motion"
+    data-tile
+    data-motion
+    data-preset="fluid"
+>
     <div class="kh-motion-head">
         <span class="kh-eyebrow">Motion</span>
+
         <div
             class="kh-motion-configs"
             role="radiogroup"
             aria-label="Motion preset"
+            data-config-group
         >
+            <span
+                class="kh-m-seg-thumb"
+                data-config-thumb
+                aria-hidden="true"
+            ></span>
             <label class="kh-motion-config-option">
                 <input type="radio" name="mconfig" value="fluid" checked />
                 <span>Fluid</span>
@@ -21,59 +33,503 @@
         </div>
     </div>
 
-    <div class="kh-motion-stage">
-        <div class="kh-motion-read" aria-live="polite">
-            <span class="kh-motion-tag" id="mtag"></span>
-            <span class="kh-motion-big" id="mdur"></span>
-            <span class="kh-motion-sub" id="mez"></span>
-        </div>
-        <button
-            type="button"
-            class="kh-motion-copy"
-            id="mcopy"
-            aria-label="Copy motion value"
-        >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-                <rect x="5.5" y="5.5" width="8" height="8" rx="2" />
-                <path d="M10.5 5.5V4a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5" />
-            </svg>
-            <span id="mcopy-label">Copy</span>
-        </button>
-        <div
-            class="kh-motion-graph"
-            id="graph"
-            title="Click to replay"
-            role="button"
-            tabindex="0"
-            aria-label="Replay motion animation"
-        >
-            <svg
-                id="mg"
-                viewBox="0 0 320 150"
-                role="img"
-                aria-label="Easing curve: progress over time"
-            ></svg>
+    <div class="kh-m-stage">
+        <div class="kh-m-grid">
+            <div class="kh-m-cell kh-m-cell--sheet">
+                <div class="kh-m-screen" data-screen>
+                    <div class="kh-m-screen-body" data-screen-body>
+                        <div class="kh-m-screen-head">
+                            <span class="kh-m-screen-title">Workspace</span>
+                            <span class="kh-m-screen-meta" data-pinned-count>
+                                1 pinned
+                            </span>
+                        </div>
+
+                        <div
+                            class="kh-m-filter"
+                            role="tablist"
+                            aria-label="Filter items"
+                            data-filter-group
+                        >
+                            <span
+                                class="kh-m-filter-thumb"
+                                data-filter-thumb
+                                aria-hidden="true"
+                            ></span>
+                            <button
+                                type="button"
+                                role="tab"
+                                data-filter="all"
+                                aria-selected="true"
+                            >
+                                All
+                            </button>
+                            <button
+                                type="button"
+                                role="tab"
+                                data-filter="pinned"
+                                aria-selected="false"
+                            >
+                                Pinned
+                            </button>
+                            <button
+                                type="button"
+                                role="tab"
+                                data-filter="public"
+                                aria-selected="false"
+                            >
+                                Public
+                            </button>
+                        </div>
+
+                        <div class="kh-m-list" role="list" data-list>
+                            <div
+                                class="kh-m-item"
+                                role="listitem"
+                                data-doc-row="tokens"
+                                data-pinned="true"
+                            >
+                                <button
+                                    type="button"
+                                    class="kh-m-item-open"
+                                    data-open-doc="tokens"
+                                >
+                                    <span class="kh-m-item-head">
+                                        <span
+                                            class="kh-m-pin-dot"
+                                            aria-hidden="true"
+                                        ></span>
+                                        <span class="kh-m-item-name">
+                                            Motion tokens
+                                        </span>
+                                    </span>
+                                    <span
+                                        class="kh-m-item-sub"
+                                        data-doc-sub="tokens"
+                                    >
+                                        Public · Auto sync
+                                    </span>
+                                </button>
+                                <button
+                                    type="button"
+                                    class="kh-m-pin-btn"
+                                    data-toggle-pin="tokens"
+                                    aria-pressed="true"
+                                    aria-label="Pin Motion tokens"
+                                    title="Pin to top"
+                                >
+                                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                                        <path d="M9.8 2.5L13.5 6.2L12.2 7.5L11.2 6.8L8.3 9.7L8.8 11.4L7.7 12.5L5.4 10.2L2.8 12.8L3.2 13.2L5.8 10.6M5.8 10.6L3.5 8.3L4.6 7.2L6.3 7.7L9.2 4.8L8.5 3.8L9.8 2.5Z" />
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <div
+                                class="kh-m-item"
+                                role="listitem"
+                                data-doc-row="surface"
+                                data-pinned="false"
+                            >
+                                <button
+                                    type="button"
+                                    class="kh-m-item-open"
+                                    data-open-doc="surface"
+                                >
+                                    <span class="kh-m-item-head">
+                                        <span
+                                            class="kh-m-pin-dot"
+                                            aria-hidden="true"
+                                        ></span>
+                                        <span class="kh-m-item-name">
+                                            Surface scale
+                                        </span>
+                                    </span>
+                                    <span
+                                        class="kh-m-item-sub"
+                                        data-doc-sub="surface"
+                                    >
+                                        Private · Auto sync
+                                    </span>
+                                </button>
+                                <button
+                                    type="button"
+                                    class="kh-m-pin-btn"
+                                    data-toggle-pin="surface"
+                                    aria-pressed="false"
+                                    aria-label="Pin Surface scale"
+                                    title="Pin to top"
+                                >
+                                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                                        <path d="M9.8 2.5L13.5 6.2L12.2 7.5L11.2 6.8L8.3 9.7L8.8 11.4L7.7 12.5L5.4 10.2L2.8 12.8L3.2 13.2L5.8 10.6M5.8 10.6L3.5 8.3L4.6 7.2L6.3 7.7L9.2 4.8L8.5 3.8L9.8 2.5Z" />
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <div
+                                class="kh-m-item"
+                                role="listitem"
+                                data-doc-row="radius"
+                                data-pinned="false"
+                            >
+                                <button
+                                    type="button"
+                                    class="kh-m-item-open"
+                                    data-open-doc="radius"
+                                >
+                                    <span class="kh-m-item-head">
+                                        <span
+                                            class="kh-m-pin-dot"
+                                            aria-hidden="true"
+                                        ></span>
+                                        <span class="kh-m-item-name">
+                                            Corner radius
+                                        </span>
+                                    </span>
+                                    <span
+                                        class="kh-m-item-sub"
+                                        data-doc-sub="radius"
+                                    >
+                                        Public · Manual
+                                    </span>
+                                </button>
+                                <button
+                                    type="button"
+                                    class="kh-m-pin-btn"
+                                    data-toggle-pin="radius"
+                                    aria-pressed="false"
+                                    aria-label="Pin Corner radius"
+                                    title="Pin to top"
+                                >
+                                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                                        <path d="M9.8 2.5L13.5 6.2L12.2 7.5L11.2 6.8L8.3 9.7L8.8 11.4L7.7 12.5L5.4 10.2L2.8 12.8L3.2 13.2L5.8 10.6M5.8 10.6L3.5 8.3L4.6 7.2L6.3 7.7L9.2 4.8L8.5 3.8L9.8 2.5Z" />
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <div
+                                class="kh-m-empty"
+                                data-empty
+                                aria-hidden="true"
+                            >
+                                No matching items
+                            </div>
+                        </div>
+
+                        <div class="kh-m-screen-foot">
+                            <button
+                                type="button"
+                                class="kh-m-foot-btn"
+                                data-sync-now
+                            >
+                                <svg
+                                    class="kh-m-sync-icon"
+                                    data-sync-icon
+                                    viewBox="0 0 16 16"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M13 8a5 5 0 1 1-1.46-3.54" />
+                                    <path d="M13 3v3h-3" />
+                                </svg>
+                                <span>Sync</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                class="kh-m-foot-btn kh-m-foot-btn--primary"
+                                data-quick-edit
+                            >
+                                <span>Edit sheet</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="kh-m-toast-wrap" aria-live="polite">
+                        <div class="kh-m-toast" data-toast aria-hidden="true">
+                            <span
+                                class="kh-m-toast-dot"
+                                aria-hidden="true"
+                            ></span>
+                            <span data-toast-text>Saved</span>
+                        </div>
+                    </div>
+
+                    <div class="kh-m-scrim" data-scrim aria-hidden="true"></div>
+
+                    <div
+                        class="kh-m-sheet"
+                        data-sheet
+                        role="dialog"
+                        aria-label="Item settings"
+                        aria-hidden="true"
+                    >
+                        <div class="kh-m-sheet-grab" aria-hidden="true">
+                            <span></span>
+                        </div>
+
+                        <div class="kh-m-sheet-head">
+                            <span class="kh-m-sheet-title" data-sheet-title>
+                                Motion tokens
+                            </span>
+                            <button
+                                type="button"
+                                class="kh-m-sheet-close"
+                                data-close-sheet
+                                aria-label="Close settings"
+                            >
+                                <svg viewBox="0 0 14 14" aria-hidden="true">
+                                    <path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div
+                            class="kh-m-seg"
+                            role="group"
+                            aria-label="Visibility"
+                            data-vis-group
+                        >
+                            <span
+                                class="kh-m-seg-pill"
+                                data-vis-thumb
+                                aria-hidden="true"
+                            ></span>
+                            <button
+                                type="button"
+                                data-vis="public"
+                                aria-pressed="true"
+                            >
+                                Public
+                            </button>
+                            <button
+                                type="button"
+                                data-vis="private"
+                                aria-pressed="false"
+                            >
+                                Private
+                            </button>
+                        </div>
+
+                        <div class="kh-m-sheet-rows">
+                            <div class="kh-m-row">
+                                <span class="kh-m-row-label">Pin to top</span>
+                                <button
+                                    type="button"
+                                    class="kh-m-switch"
+                                    role="switch"
+                                    aria-checked="true"
+                                    aria-label="Pin to top"
+                                    data-pin-switch
+                                >
+                                    <span
+                                        class="kh-m-switch-thumb"
+                                        data-pin-thumb
+                                    ></span>
+                                </button>
+                            </div>
+
+                            <div class="kh-m-row">
+                                <span class="kh-m-row-label">Auto sync</span>
+                                <button
+                                    type="button"
+                                    class="kh-m-switch"
+                                    role="switch"
+                                    aria-checked="true"
+                                    aria-label="Auto sync"
+                                    data-sync-switch
+                                >
+                                    <span
+                                        class="kh-m-switch-thumb"
+                                        data-sync-thumb
+                                    ></span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <button type="button" class="kh-m-done" data-done-btn>
+                            Done
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kh-m-cell kh-m-cell--search" data-search-cell>
+                <span class="kh-m-cell-label">Search</span>
+
+                <div
+                    class="kh-m-search"
+                    data-search
+                    data-expanded="false"
+                    data-has-query="false"
+                >
+                    <span
+                        class="kh-m-search-border"
+                        data-search-border
+                        aria-hidden="true"
+                    ></span>
+                    <span
+                        class="kh-m-search-fill"
+                        data-search-fill
+                        aria-hidden="true"
+                    ></span>
+
+                    <button
+                        type="button"
+                        class="kh-m-search-icon-btn"
+                        data-search-trigger
+                        aria-label="Open search"
+                        aria-expanded="false"
+                    >
+                        <svg viewBox="0 0 16 16" aria-hidden="true">
+                            <circle cx="7.2" cy="7.2" r="4.4" />
+                            <path d="M10.6 10.6L13.5 13.5" />
+                        </svg>
+                    </button>
+
+                    <input
+                        type="text"
+                        class="kh-m-search-input"
+                        data-search-input
+                        placeholder="Search tokens..."
+                        aria-label="Search motion tokens"
+                        autocomplete="off"
+                        spellcheck="false"
+                    />
+
+                    <span
+                        class="kh-m-search-count"
+                        data-search-count
+                        aria-live="polite"
+                    ></span>
+
+                    <button
+                        type="button"
+                        class="kh-m-search-clear"
+                        data-search-clear
+                        aria-label="Close search"
+                    >
+                        <svg viewBox="0 0 14 14" aria-hidden="true">
+                            <path d="M3.8 3.8L10.2 10.2M10.2 3.8L3.8 10.2" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="kh-m-cell kh-m-cell--popover" data-popover-cell>
+                <span class="kh-m-cell-label">Popover</span>
+
+                <div class="kh-m-pop-stage" data-pop-stage>
+                    <button
+                        type="button"
+                        class="kh-m-pop-trigger"
+                        data-pop-trigger
+                        aria-expanded="false"
+                        aria-haspopup="menu"
+                    >
+                        <span data-pop-label>Options</span>
+                        <svg
+                            class="kh-m-pop-caret"
+                            data-pop-caret
+                            viewBox="0 0 12 12"
+                            aria-hidden="true"
+                        >
+                            <path d="M3 4.5L6 7.5L9 4.5" />
+                        </svg>
+                    </button>
+
+                    <div
+                        class="kh-m-pop-menu"
+                        data-pop-menu
+                        role="menu"
+                        aria-hidden="true"
+                    >
+                        <button
+                            type="button"
+                            role="menuitem"
+                            data-pop-item="Edit"
+                        >
+                            <svg viewBox="0 0 16 16" aria-hidden="true">
+                                <path d="M11 2.75L13.25 5L5.5 12.75L2.75 13.25L3.25 10.5L11 2.75Z" />
+                            </svg>
+                            <span>Edit</span>
+                        </button>
+                        <button
+                            type="button"
+                            role="menuitem"
+                            data-pop-item="Duplicate"
+                        >
+                            <svg viewBox="0 0 16 16" aria-hidden="true">
+                                <rect
+                                    x="5.5"
+                                    y="5.5"
+                                    width="7.75"
+                                    height="7.75"
+                                    rx="1.5"
+                                />
+                                <path d="M10.5 5.5V4A1.25 1.25 0 0 0 9.25 2.75H4A1.25 1.25 0 0 0 2.75 4V9.25A1.25 1.25 0 0 0 4 10.5H5.5" />
+                            </svg>
+                            <span>Duplicate</span>
+                        </button>
+                        <button
+                            type="button"
+                            role="menuitem"
+                            data-pop-item="Delete"
+                        >
+                            <svg viewBox="0 0 16 16" aria-hidden="true">
+                                <path d="M3 4.5H13M6 4.5V3.25A.75.75 0 0 1 6.75 2.5H9.25A.75.75 0 0 1 10 3.25V4.5M4.75 4.5L5.3 12.5A1 1 0 0 0 6.3 13.5H9.7A1 1 0 0 0 10.7 12.5L11.25 4.5" />
+                            </svg>
+                            <span>Delete</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
     <div
         class="kh-motion-tiers"
-        id="tiers"
+        data-tiers
         role="group"
-        aria-label="Motion tier"
+        aria-label="Spatial motion tier"
     ></div>
 </article>
 
 <style is:global>
     .kh-tile--motion {
-        --mt-tint: color-mix(in srgb, var(--kore-primary) 14%, transparent);
-        --mt-tint-2: color-mix(in srgb, var(--kore-primary) 28%, transparent);
-        display: grid;
-        gap: 0.85rem;
-        align-content: start;
+        --mt-primary: var(--kore-primary);
+        --mt-on-primary: var(--kore-on-primary, var(--kore-background));
+        --mt-tint: color-mix(in srgb, var(--mt-primary) 13%, transparent);
+        --mt-hairline: var(--sl-color-hairline);
+        --mt-ink: var(--kore-on-background);
+        --mt-muted: var(--kore-on-background-variant);
+        --mt-surface: var(--kore-surface);
+        --mt-surface-bright: var(--kore-surface-bright);
+        --mt-bg: var(--kore-background);
+        --mt-ease: var(--ease, cubic-bezier(0.22, 1, 0.36, 1));
+        --mt-mono: var(
+            --sl-font-mono,
+            ui-monospace,
+            SFMono-Regular,
+            Menlo,
+            monospace
+        );
+
+        container-type: inline-size;
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+        height: 100%;
+        min-height: 0;
     }
 
-    .kh-motion-head {
+    .kh-tile--motion[data-preset="still"] *,
+    .kh-tile--motion[data-preset="still"] *::before,
+    .kh-tile--motion[data-preset="still"] *::after {
+        transition-duration: 0ms !important;
+        transition-delay: 0ms !important;
+        animation-duration: 0ms !important;
+    }
+
+    .kh-tile--motion .kh-motion-head {
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -81,44 +537,48 @@
         flex-wrap: wrap;
     }
 
-    /* Presets: compact segmented control in the header */
-    .kh-motion-configs {
+    .kh-tile--motion .kh-motion-configs {
         display: inline-flex;
         gap: 0.15rem;
         padding: 0.2rem;
-        background: var(--kore-background);
         border-radius: 999px;
+        background: var(--mt-bg);
     }
 
-    .kh-motion-config-option {
+    .kh-tile--motion .kh-m-seg-thumb {
+        display: none;
+    }
+
+    .kh-tile--motion .kh-motion-config-option {
         position: relative;
         padding: 0.28rem 0.75rem;
         border-radius: 999px;
         font-size: 0.74rem;
         font-weight: 500;
-        color: var(--kore-on-background-variant);
+        color: var(--mt-muted);
         cursor: pointer;
+        user-select: none;
         transition:
-            background 0.2s,
-            color 0.2s;
+            background 0.2s ease,
+            color 0.2s ease;
     }
 
-    .kh-motion-config-option:hover {
-        color: var(--kore-on-background);
+    .kh-tile--motion .kh-motion-config-option:hover,
+    .kh-tile--motion .kh-motion-config-option:has(input:checked) {
+        color: var(--mt-ink);
     }
 
-    .kh-motion-config-option:has(input:checked) {
-        background: var(--kore-surface-bright);
-        color: var(--kore-on-background);
+    .kh-tile--motion .kh-motion-config-option:has(input:checked) {
+        background: var(--mt-surface-bright);
         font-weight: 600;
     }
 
-    .kh-motion-config-option:has(input:focus-visible) {
-        outline: 2px solid var(--kore-primary);
+    .kh-tile--motion .kh-motion-config-option:has(input:focus-visible) {
+        outline: 2px solid var(--mt-primary);
         outline-offset: 2px;
     }
 
-    .kh-motion-config-option input {
+    .kh-tile--motion .kh-motion-config-option input {
         position: absolute;
         width: 1px;
         height: 1px;
@@ -126,95 +586,292 @@
         margin: 0;
     }
 
-    /* Stage */
-    .kh-motion-stage {
-        position: relative;
-        border-radius: 1.1rem;
-        border: 1px solid var(--sl-color-hairline);
-        background: var(--kore-surface);
+    .kh-tile--motion .kh-m-stage {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        border-radius: 1.05rem;
+        border: 1px solid var(--mt-hairline);
+        background: color-mix(in srgb, var(--mt-bg) 68%, var(--mt-surface));
         overflow: hidden;
     }
 
-    .kh-motion-read {
-        position: absolute;
-        z-index: 1;
-        top: 1rem;
-        left: 1.2rem;
+    .kh-tile--motion .kh-m-grid {
         display: grid;
-        gap: 0.2rem;
-        max-width: 52%;
+        grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+        grid-template-rows: minmax(12rem, 1fr) minmax(15.5rem, 1fr);
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+
+    .kh-tile--motion .kh-m-cell {
+        position: relative;
+        min-width: 0;
+        overflow: hidden;
+        user-select: none;
+        contain: layout style paint;
+    }
+
+    .kh-tile--motion .kh-m-cell-label {
+        position: absolute;
+        top: 0.56rem;
+        left: 0.68rem;
+        font-size: 0.61rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: color-mix(in srgb, var(--mt-muted) 74%, transparent);
         pointer-events: none;
     }
 
-    .kh-motion-tag {
-        justify-self: start;
-        padding: 0.12rem 0.5rem;
-        border-radius: 999px;
-        background: var(--mt-tint);
-        color: var(--kore-primary);
-        font-size: 0.72rem;
+    .kh-tile--motion .kh-m-cell--sheet {
+        grid-column: 1;
+        grid-row: 1 / -1;
+        border-right: 1px solid var(--mt-hairline);
+        padding: 0.95rem;
+        display: grid;
+        place-items: center;
+        background: radial-gradient(
+            110% 80% at 50% 0%,
+            color-mix(in srgb, var(--mt-ink) 3.5%, transparent),
+            transparent 72%
+        );
+        touch-action: none;
+    }
+
+    .kh-tile--motion .kh-m-screen {
+        position: relative;
+        width: 100%;
+        max-width: 24rem;
+        height: 24rem;
+        border-radius: 16px;
+        border: 1px solid
+            color-mix(in srgb, var(--mt-ink) 9%, var(--mt-hairline));
+        background: var(--mt-surface-bright);
+        box-shadow:
+            0 1px 2px rgb(0 0 0 / 0.05),
+            0 14px 32px -16px rgb(0 0 0 / 0.16);
+        overflow: hidden;
+    }
+
+    .kh-tile--motion .kh-m-screen-body {
+        height: 100%;
+        padding: 1.05rem 0.9rem 0.9rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.72rem;
+        transform-origin: 50% 18%;
+        will-change: transform;
+    }
+
+    .kh-tile--motion .kh-m-screen-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding-inline: 0.12rem;
+    }
+
+    .kh-tile--motion .kh-m-screen-title {
+        font-size: 0.84rem;
         font-weight: 600;
-        text-transform: capitalize;
+        letter-spacing: -0.015em;
+        color: var(--mt-ink);
     }
 
-    .kh-motion-big {
-        font-size: clamp(2rem, 5vw, 2.9rem);
-        font-weight: 700;
-        line-height: 1;
-        letter-spacing: -0.035em;
+    .kh-tile--motion .kh-m-screen-meta {
+        font-family: var(--mt-mono);
+        font-size: 0.62rem;
+        color: var(--mt-muted);
         font-variant-numeric: tabular-nums;
-        color: var(--kore-on-background);
     }
 
-    .kh-motion-big small {
-        margin-left: 0.25rem;
-        font-size: 0.9rem;
-        font-weight: 500;
-        letter-spacing: 0;
-        color: var(--kore-on-background-variant);
+    .kh-tile--motion .kh-m-filter {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        padding: 3px;
+        border-radius: 12px;
+        background: var(--mt-bg);
+        border: 1px solid var(--mt-hairline);
     }
 
-    .kh-motion-sub {
-        font-size: 0.72rem;
-        line-height: 1.4;
-        color: var(--kore-on-background-variant);
-        overflow-wrap: anywhere;
-    }
-
-    .kh-motion-copy {
+    .kh-tile--motion .kh-m-filter-thumb {
         position: absolute;
-        z-index: 2;
-        top: 0.8rem;
-        right: 0.8rem;
-        display: inline-flex;
-        align-items: center;
-        gap: 0.3rem;
-        padding: 0.3rem 0.6rem;
-        border: 1px solid var(--sl-color-hairline);
-        border-radius: 999px;
-        background: var(--kore-surface-bright);
-        color: var(--kore-on-background-variant);
-        font: inherit;
-        font-size: 0.7rem;
-        font-weight: 500;
-        cursor: pointer;
-        transition:
-            color 0.2s,
-            border-color 0.2s;
+        top: 3px;
+        left: 0;
+        height: calc(100% - 6px);
+        border-radius: 8px;
+        background: var(--mt-surface-bright);
+        box-shadow:
+            0 1px 2px rgb(0 0 0 / 0.09),
+            inset 0 0 0 1px color-mix(in srgb, var(--mt-ink) 5%, transparent);
+        pointer-events: none;
+        will-change: transform;
     }
 
-    .kh-motion-copy:hover {
-        color: var(--kore-on-background);
-        border-color: var(--kore-primary);
+    .kh-tile--motion .kh-m-filter button {
+        position: relative;
+        z-index: 1;
+        padding: 0.28rem 0.25rem;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        font: inherit;
+        font-size: 0.66rem;
+        font-weight: 500;
+        color: var(--mt-muted);
+        cursor: pointer;
+        transition: color 0.15s ease;
     }
-    .kh-motion-copy:focus-visible {
-        outline: 2px solid var(--kore-primary);
+
+    .kh-tile--motion .kh-m-filter button[aria-selected="true"] {
+        color: var(--mt-ink);
+        font-weight: 600;
+    }
+
+    .kh-tile--motion .kh-m-filter button:focus-visible {
+        outline: 2px solid var(--mt-primary);
+        outline-offset: -2px;
+    }
+
+    .kh-tile--motion .kh-m-list {
+        position: relative;
+        height: 190px;
+    }
+
+    .kh-tile--motion .kh-m-item {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 58px;
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0 0.45rem 0 0.72rem;
+        border-radius: 15px;
+        border: 1px solid var(--mt-hairline);
+        background: var(--mt-surface);
+        transform-origin: 50% 50%;
+        will-change: transform, opacity;
+        transition:
+            background 0.16s ease,
+            border-color 0.16s ease;
+    }
+
+    .kh-tile--motion .kh-m-item:hover {
+        background: color-mix(in srgb, var(--mt-ink) 4%, var(--mt-surface));
+        border-color: color-mix(in srgb, var(--mt-ink) 16%, var(--mt-hairline));
+    }
+
+    .kh-tile--motion .kh-m-item-open {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--mt-ink);
+        font: inherit;
+        text-align: left;
+        display: grid;
+        align-content: center;
+        gap: 0.12rem;
+        cursor: pointer;
+    }
+
+    .kh-tile--motion .kh-m-item-open:focus-visible {
+        outline: 2px solid var(--mt-primary);
+        outline-offset: 2px;
+        border-radius: 8px;
+    }
+
+    .kh-tile--motion .kh-m-item-head {
+        display: flex;
+        align-items: center;
+        gap: 0.36rem;
+        min-width: 0;
+    }
+
+    .kh-tile--motion .kh-m-pin-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--mt-primary);
+        flex-shrink: 0;
+        transform: scale(0);
+        opacity: 0;
+        margin-right: -0.36rem;
+        transition:
+            transform 0.2s var(--mt-ease),
+            opacity 0.18s ease,
+            margin-right 0.2s var(--mt-ease);
+    }
+
+    .kh-tile--motion .kh-m-item[data-pinned="true"] .kh-m-pin-dot {
+        transform: scale(1);
+        opacity: 1;
+        margin-right: 0;
+    }
+
+    .kh-tile--motion .kh-m-item-name {
+        font-size: 0.74rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: var(--mt-ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .kh-tile--motion .kh-m-item-sub {
+        font-family: var(--mt-mono);
+        font-size: 0.6rem;
+        color: var(--mt-muted);
+    }
+
+    .kh-tile--motion .kh-m-pin-btn {
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        border: 0;
+        border-radius: 9px;
+        background: transparent;
+        color: var(--mt-muted);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition:
+            background 0.15s ease,
+            color 0.15s ease,
+            transform 0.14s var(--mt-ease);
+    }
+
+    .kh-tile--motion .kh-m-pin-btn:hover {
+        background: color-mix(in srgb, var(--mt-ink) 8%, transparent);
+        color: var(--mt-ink);
+    }
+
+    .kh-tile--motion .kh-m-pin-btn[aria-pressed="true"] {
+        background: var(--mt-tint);
+        color: var(--mt-primary);
+    }
+
+    .kh-tile--motion .kh-m-pin-btn:active {
+        transform: scale(0.9);
+    }
+
+    .kh-tile--motion .kh-m-pin-btn:focus-visible {
+        outline: 2px solid var(--mt-primary);
         outline-offset: 2px;
     }
 
-    .kh-motion-copy svg {
-        width: 0.8rem;
-        height: 0.8rem;
+    .kh-tile--motion .kh-m-pin-btn svg {
+        width: 13px;
+        height: 13px;
         fill: none;
         stroke: currentColor;
         stroke-width: 1.5;
@@ -222,630 +879,2137 @@
         stroke-linejoin: round;
     }
 
-    .kh-motion-graph {
+    .kh-tile--motion .kh-m-pin-btn[aria-pressed="true"] svg {
+        fill: currentColor;
+    }
+
+    .kh-tile--motion .kh-m-empty {
+        position: absolute;
+        inset: 0;
         display: grid;
-        place-items: end center;
-        box-sizing: border-box;
-        width: 100%;
-        min-height: 15rem;
-        padding: 5rem 0.8rem 0.3rem;
-        padding-top: 8rem;
-        cursor: pointer;
-    }
-
-    .kh-motion-graph:focus-visible {
-        outline: 2px solid var(--kore-primary);
-        outline-offset: -4px;
-        border-radius: 1.1rem;
-    }
-
-    .kh-motion-graph svg {
-        display: block;
-        width: 100%;
-        height: auto;
-        overflow: visible;
-    }
-
-    .kh-motion-axis {
-        stroke: var(--sl-color-hairline);
-        stroke-width: 1.5;
-    }
-
-    .kh-motion-graph path {
-        fill: none;
-        stroke: var(--kore-on-background-variant);
-        opacity: 0.22;
-        stroke-width: 3;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        vector-effect: non-scaling-stroke;
-    }
-
-    .kh-motion-graph path.g-a {
-        fill: none;
-        stroke: none;
+        place-items: center;
+        font-size: 0.7rem;
+        color: var(--mt-muted);
         opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.18s ease;
     }
 
-    .kh-motion-graph path.g-d {
-        stroke: var(--kore-primary);
+    .kh-tile--motion .kh-m-empty[data-visible="true"] {
         opacity: 1;
-        stroke-width: 4;
     }
 
-    .kh-motion-graph .g-t {
-        font-family: var(--sl-font);
-        font-weight: 500;
-        font-size: var(--g-font, 10px);
-        fill: var(--kore-on-background-variant);
-    }
-
-    .kh-motion-graph .g-tg {
-        stroke: var(--kore-on-background-variant);
-        stroke-width: 1;
-        stroke-dasharray: 2 4;
-        opacity: 0.3;
-        vector-effect: non-scaling-stroke;
-    }
-
-    .kh-motion-halo {
-        fill: var(--mt-tint-2);
-    }
-
-    .kh-motion-dot {
-        fill: var(--kore-primary);
-        stroke: var(--kore-surface-bright);
-        stroke-width: 2;
-        vector-effect: non-scaling-stroke;
-    }
-
-    /* Tiers: the spatial quick / standard / gentle group */
-    .kh-motion-tiers {
+    .kh-tile--motion .kh-m-screen-foot {
+        margin-top: auto;
         display: grid;
-        gap: 0.65rem;
-    }
-
-    .t-group {
-        display: grid;
+        grid-template-columns: 1fr 1fr;
         gap: 0.45rem;
     }
 
-    .t-group-label {
-        font-size: 0.66rem;
-        font-weight: 600;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--kore-on-background-variant);
-    }
-
-    .t-group-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
-        gap: 0.5rem;
-    }
-
-    .kh-motion-tiers button {
-        display: grid;
-        gap: 0.55rem;
-        padding: 0.7rem 0.75rem 0.8rem;
-        border-radius: 0.9rem;
-        background: var(--kore-surface);
-        border: 1px solid var(--sl-color-hairline);
-        text-align: left;
+    .kh-tile--motion .kh-m-foot-btn {
+        width: 100%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.36rem;
+        padding: 0.52rem 0.65rem;
+        border-radius: 13px;
+        border: 1px solid var(--mt-hairline);
+        background: var(--mt-surface);
+        color: var(--mt-ink);
         font: inherit;
-        color: var(--kore-on-background);
+        font-size: 0.69rem;
+        font-weight: 600;
         cursor: pointer;
         transition:
-            background 0.2s,
-            border-color 0.2s,
-            box-shadow 0.2s;
+            background 0.15s ease,
+            border-color 0.15s ease,
+            transform 0.14s var(--mt-ease);
     }
 
-    .kh-motion-tiers button:hover {
-        background: var(--kore-surface-bright);
+    .kh-tile--motion .kh-m-foot-btn:hover {
+        background: color-mix(in srgb, var(--mt-ink) 5%, var(--mt-surface));
+        border-color: color-mix(in srgb, var(--mt-ink) 18%, var(--mt-hairline));
     }
-    .kh-motion-tiers button:focus-visible {
-        outline: 2px solid var(--kore-primary);
+
+    .kh-tile--motion .kh-m-foot-btn--primary {
+        border-color: transparent;
+        background: var(--mt-ink);
+        color: var(--mt-surface-bright);
+    }
+
+    .kh-tile--motion .kh-m-foot-btn--primary:hover {
+        background: var(--mt-ink);
+        opacity: 0.9;
+    }
+
+    .kh-tile--motion .kh-m-foot-btn:active {
+        transform: scale(0.975);
+    }
+
+    .kh-tile--motion .kh-m-foot-btn:focus-visible {
+        outline: 2px solid var(--mt-primary);
         outline-offset: 2px;
     }
 
-    .kh-motion-tiers button[aria-pressed="true"] {
-        background: var(--kore-surface-bright);
-        border-color: var(--kore-primary);
-        box-shadow: 0 0 0 1px var(--kore-primary);
+    .kh-tile--motion .kh-m-sync-icon {
+        width: 13px;
+        height: 13px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
     }
 
-    .kh-motion-tiers .t-name {
-        display: block;
-        font-size: 0.85rem;
-        font-weight: 600;
-        text-transform: capitalize;
+    .kh-tile--motion .kh-m-toast-wrap {
+        position: absolute;
+        z-index: 2;
+        left: 0;
+        right: 0;
+        bottom: 58px;
+        display: flex;
+        justify-content: center;
+        pointer-events: none;
     }
 
-    .kh-motion-tiers small {
-        display: block;
-        margin-top: 0.05rem;
-        font-size: 0.7rem;
-        font-weight: 500;
-        color: var(--kore-on-background-variant);
-        font-variant-numeric: tabular-nums;
-    }
-
-    .t-track {
-        --p: 0;
-        position: relative;
-        height: 0.9rem;
+    .kh-tile--motion .kh-m-toast {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.36rem;
+        padding: 0.3rem 0.68rem;
         border-radius: 999px;
+        background: var(--mt-ink);
+        color: var(--mt-surface-bright);
+        font-size: 0.66rem;
+        font-weight: 600;
+        box-shadow: 0 8px 20px -6px rgb(0 0 0 / 0.28);
+        opacity: 0;
+        transform: translateY(10px) scale(0.92);
+    }
+
+    .kh-tile--motion .kh-m-toast-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--mt-primary);
+    }
+
+    .kh-tile--motion .kh-m-scrim {
+        position: absolute;
+        z-index: 3;
+        inset: 0;
+        background: rgb(0 0 0 / 0.28);
+        opacity: 0;
+        pointer-events: none;
+        will-change: opacity;
+    }
+
+    .kh-tile--motion .kh-m-scrim[data-interactive="true"] {
+        pointer-events: auto;
+        cursor: pointer;
+    }
+
+    .kh-tile--motion .kh-m-sheet {
+        position: absolute;
+        z-index: 4;
+        left: 8px;
+        right: 8px;
+        bottom: 8px;
+        padding: 0.42rem 0.85rem 0.85rem;
+        border-radius: 18px;
+        border: 1px solid
+            color-mix(in srgb, var(--mt-ink) 12%, var(--mt-hairline));
+        background: var(--mt-surface-bright);
+        box-shadow:
+            0 1px 2px rgb(0 0 0 / 0.06),
+            0 18px 36px -10px rgb(0 0 0 / 0.28);
+        display: grid;
+        gap: 0.66rem;
+        transform: translate3d(0, 140%, 0);
+        will-change: transform;
+        cursor: grab;
+        touch-action: none;
+    }
+
+    .kh-tile--motion .kh-m-sheet[aria-hidden="true"] {
+        pointer-events: none;
+    }
+
+    .kh-tile--motion .kh-m-sheet[data-dragging="true"] {
+        cursor: grabbing;
+    }
+
+    .kh-tile--motion .kh-m-sheet-grab {
+        display: grid;
+        place-items: center;
+        padding: 0.1rem 0 0.02rem;
+    }
+
+    .kh-tile--motion .kh-m-sheet-grab span {
+        width: 30px;
+        height: 3.5px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--mt-muted) 38%, transparent);
+        transition:
+            transform 0.22s var(--mt-ease),
+            background 0.2s ease;
+    }
+
+    .kh-tile--motion .kh-m-sheet[data-dragging="true"] .kh-m-sheet-grab span {
+        transform: scaleX(1.22);
+        background: color-mix(in srgb, var(--mt-ink) 52%, transparent);
+    }
+
+    .kh-tile--motion .kh-m-sheet-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+    }
+
+    .kh-tile--motion .kh-m-sheet-title {
+        font-size: 0.77rem;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+        color: var(--mt-ink);
+    }
+
+    .kh-tile--motion .kh-m-sheet-close {
+        width: 22px;
+        height: 22px;
+        padding: 0;
+        border: 0;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--mt-ink) 7%, transparent);
+        color: var(--mt-muted);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition:
+            background 0.15s ease,
+            color 0.15s ease;
+    }
+
+    .kh-tile--motion .kh-m-sheet-close:hover {
+        background: color-mix(in srgb, var(--mt-ink) 13%, transparent);
+        color: var(--mt-ink);
+    }
+
+    .kh-tile--motion .kh-m-sheet-close:focus-visible {
+        outline: 2px solid var(--mt-primary);
+        outline-offset: 2px;
+    }
+
+    .kh-tile--motion .kh-m-sheet-close svg {
+        width: 10px;
+        height: 10px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+    }
+
+    .kh-tile--motion .kh-m-seg {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        padding: 3px;
+        border-radius: 10px;
+        background: var(--mt-bg);
+        border: 1px solid var(--mt-hairline);
+    }
+
+    .kh-tile--motion .kh-m-seg-pill {
+        position: absolute;
+        top: 3px;
+        left: 0;
+        height: calc(100% - 6px);
+        border-radius: 7px;
+        background: var(--mt-surface-bright);
+        box-shadow:
+            0 1px 2px rgb(0 0 0 / 0.1),
+            inset 0 0 0 1px color-mix(in srgb, var(--mt-ink) 5%, transparent);
+        pointer-events: none;
+        will-change: transform;
+    }
+
+    .kh-tile--motion .kh-m-seg button {
+        position: relative;
+        z-index: 1;
+        padding: 0.28rem 0.35rem;
+        border: 0;
+        background: transparent;
+        font: inherit;
+        font-size: 0.67rem;
+        font-weight: 500;
+        color: var(--mt-muted);
+        cursor: pointer;
+        transition: color 0.15s ease;
+    }
+
+    .kh-tile--motion .kh-m-seg button[aria-pressed="true"] {
+        color: var(--mt-ink);
+        font-weight: 600;
+    }
+
+    .kh-tile--motion .kh-m-sheet-rows {
+        display: grid;
+        gap: 0.52rem;
+    }
+
+    .kh-tile--motion .kh-m-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+    }
+
+    .kh-tile--motion .kh-m-row-label {
+        font-size: 0.69rem;
+        font-weight: 500;
+        color: var(--mt-ink);
+    }
+
+    .kh-tile--motion .kh-m-switch {
+        position: relative;
+        width: 36px;
+        height: 20px;
+        padding: 0;
+        border: 0;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--mt-muted) 28%, transparent);
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background 0.18s ease;
+    }
+
+    .kh-tile--motion .kh-m-switch[aria-checked="true"] {
+        background: var(--mt-primary);
+    }
+
+    .kh-tile--motion .kh-m-switch:focus-visible {
+        outline: 2px solid var(--mt-primary);
+        outline-offset: 2px;
+    }
+
+    .kh-tile--motion .kh-m-switch-thumb {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--mt-on-primary);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.22);
+        pointer-events: none;
+        will-change: transform;
+    }
+
+    .kh-tile--motion .kh-m-done {
+        width: 100%;
+        padding: 0.48rem 0.72rem;
+        border: 0;
+        border-radius: 10px;
+        background: var(--mt-primary);
+        color: var(--mt-on-primary);
+        font: inherit;
+        font-size: 0.7rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+            transform 0.14s var(--mt-ease),
+            opacity 0.15s ease;
+    }
+
+    .kh-tile--motion .kh-m-done:hover {
+        opacity: 0.92;
+    }
+
+    .kh-tile--motion .kh-m-done:active {
+        transform: scale(0.98);
+    }
+
+    .kh-tile--motion .kh-m-done:focus-visible {
+        outline: 2px solid var(--mt-primary);
+        outline-offset: 2px;
+    }
+
+    .kh-tile--motion .kh-m-cell--search {
+        grid-column: 2;
+        grid-row: 1;
+        border-bottom: 1px solid var(--mt-hairline);
+        display: grid;
+        place-items: center;
+        padding: 1.5rem 0.75rem 0.85rem;
+    }
+
+    .kh-tile--motion .kh-m-search {
+        --search-box-w: 212px;
+        --s-edge: 10px;
+        position: relative;
+        width: var(--search-box-w);
+        height: 44px;
+        display: flex;
+        align-items: center;
+        filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.08));
+    }
+
+    .kh-tile--motion .kh-m-search-border,
+    .kh-tile--motion .kh-m-search-fill {
+        position: absolute;
+        inset: 0;
+        border-radius: 999px;
+        pointer-events: none;
+        will-change: clip-path;
+    }
+
+    .kh-tile--motion .kh-m-search-border {
+        background: color-mix(in srgb, var(--mt-ink) 16%, var(--mt-hairline));
+        transition: background 0.18s ease;
+    }
+
+    .kh-tile--motion .kh-m-search[data-expanded="true"] .kh-m-search-border {
         background: color-mix(
             in srgb,
-            var(--kore-on-background-variant) 14%,
-            transparent
+            var(--mt-primary) 42%,
+            var(--mt-hairline)
         );
     }
 
-    .t-dot {
-        position: absolute;
-        top: 0;
-        left: calc(var(--p) * (100% - 0.9rem));
-        width: 0.9rem;
-        height: 0.9rem;
-        border-radius: 50%;
-        background: var(--kore-on-background-variant);
-        will-change: left;
+    .kh-tile--motion .kh-m-search-fill {
+        background: var(--mt-surface-bright);
     }
 
-    .kh-motion-tiers button[aria-pressed="true"] .t-dot {
-        background: var(--kore-primary);
+    .kh-tile--motion .kh-m-search-icon-btn {
+        position: absolute;
+        z-index: 2;
+        top: 50%;
+        left: 0;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--mt-ink);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        transform: translate3d(0, -50%, 0);
+        will-change: transform;
+    }
+
+    .kh-tile--motion .kh-m-search-icon-btn:focus-visible {
+        outline: 2px solid var(--mt-primary);
+        outline-offset: 2px;
+    }
+
+    .kh-tile--motion .kh-m-search-icon-btn svg {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .kh-tile--motion .kh-m-search-input {
+        position: relative;
+        z-index: 1;
+        box-sizing: border-box;
+        width: 100%;
+        height: 38px;
+        padding: 0 calc(var(--s-edge) + 34px) 0 calc(var(--s-edge) + 36px);
+        border: 0;
+        background: transparent;
+        color: var(--mt-ink);
+        font: inherit;
+        font-size: 0.72rem;
+        line-height: 38px;
+        outline: none;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .kh-tile--motion .kh-m-search[data-has-query="true"] .kh-m-search-input {
+        padding-right: calc(var(--s-edge) + 56px);
+    }
+
+    .kh-tile--motion .kh-m-search-input::placeholder {
+        color: var(--mt-muted);
+    }
+
+    .kh-tile--motion .kh-m-search[data-expanded="true"] .kh-m-search-input {
+        pointer-events: auto;
+    }
+
+    .kh-tile--motion .kh-m-search-count {
+        position: absolute;
+        z-index: 2;
+        right: calc(var(--s-edge) + 34px);
+        top: 50%;
+        transform: translateY(-50%);
+        padding: 0.08rem 0.34rem;
+        border-radius: 999px;
+        background: var(--mt-tint);
+        color: var(--mt-primary);
+        font-family: var(--mt-mono);
+        font-size: 0.58rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.16s ease;
+    }
+
+    .kh-tile--motion .kh-m-search-count[data-visible="true"] {
+        opacity: 1;
+    }
+
+    .kh-tile--motion .kh-m-search-clear {
+        position: absolute;
+        z-index: 2;
+        top: 50%;
+        right: calc(var(--s-edge) + 8px);
+        width: 22px;
+        height: 22px;
+        padding: 0;
+        border: 0;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--mt-ink) 8%, transparent);
+        color: var(--mt-muted);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(-50%) scale(0.72);
+        transition:
+            background 0.14s ease,
+            color 0.14s ease;
+    }
+
+    .kh-tile--motion .kh-m-search-clear:hover {
+        background: color-mix(in srgb, var(--mt-ink) 14%, transparent);
+        color: var(--mt-ink);
+    }
+
+    .kh-tile--motion .kh-m-search-clear:focus-visible {
+        outline: 2px solid var(--mt-primary);
+        outline-offset: 2px;
+    }
+
+    .kh-tile--motion .kh-m-search[data-expanded="true"] .kh-m-search-clear {
+        pointer-events: auto;
+    }
+
+    .kh-tile--motion .kh-m-search-clear svg {
+        width: 10px;
+        height: 10px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+    }
+
+    .kh-tile--motion .kh-m-cell--popover {
+        grid-column: 2;
+        grid-row: 2;
+        display: grid;
+        place-items: center;
+        padding: 1.5rem 0.75rem 0.9rem;
+    }
+
+    .kh-tile--motion .kh-m-pop-stage {
+        position: relative;
+        display: grid;
+        place-items: center;
+    }
+
+    .kh-tile--motion .kh-m-pop-trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.36rem;
+        padding: 0.38rem 0.74rem;
+        border-radius: 10px;
+        border: 1px solid
+            color-mix(in srgb, var(--mt-ink) 12%, var(--mt-hairline));
+        background: var(--mt-surface-bright);
+        color: var(--mt-ink);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+        font: inherit;
+        font-size: 0.72rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+            border-color 0.16s ease,
+            background 0.16s ease,
+            transform 0.12s var(--mt-ease);
+    }
+
+    .kh-tile--motion .kh-m-pop-trigger:hover {
+        border-color: color-mix(in srgb, var(--mt-ink) 26%, var(--mt-hairline));
+    }
+
+    .kh-tile--motion .kh-m-pop-trigger[aria-expanded="true"] {
+        border-color: color-mix(
+            in srgb,
+            var(--mt-primary) 44%,
+            var(--mt-hairline)
+        );
+    }
+
+    .kh-tile--motion .kh-m-pop-trigger:active {
+        transform: scale(0.97);
+    }
+
+    .kh-tile--motion .kh-m-pop-trigger:focus-visible {
+        outline: 2px solid var(--mt-primary);
+        outline-offset: 2px;
+    }
+
+    .kh-tile--motion .kh-m-pop-caret {
+        width: 11px;
+        height: 11px;
+        fill: none;
+        stroke: var(--mt-muted);
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        transition: stroke 0.18s ease;
+    }
+
+    .kh-tile--motion .kh-m-pop-trigger[aria-expanded="true"] .kh-m-pop-caret {
+        stroke: var(--mt-primary);
+    }
+
+    .kh-tile--motion .kh-m-pop-menu {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: calc(50% - 74px);
+        width: 148px;
+        padding: 4px;
+        border-radius: 12px;
+        border: 1px solid
+            color-mix(in srgb, var(--mt-ink) 12%, var(--mt-hairline));
+        background: var(--mt-surface-bright);
+        box-shadow:
+            0 2px 4px rgb(0 0 0 / 0.06),
+            0 14px 28px -8px rgb(0 0 0 / 0.22);
+        display: grid;
+        gap: 1px;
+        transform-origin: 50% 0%;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .kh-tile--motion .kh-m-pop-menu[data-open="true"] {
+        pointer-events: auto;
+    }
+
+    .kh-tile--motion .kh-m-pop-menu button {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        width: 100%;
+        padding: 0.36rem 0.52rem;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--mt-ink);
+        font: inherit;
+        font-size: 0.7rem;
+        font-weight: 500;
+        text-align: left;
+        cursor: pointer;
+        transition:
+            background 0.14s ease,
+            color 0.14s ease;
+    }
+
+    .kh-tile--motion .kh-m-pop-menu button svg {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: var(--mt-muted);
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        shape-rendering: geometricPrecision;
+        flex-shrink: 0;
+        transition: stroke 0.14s ease;
+    }
+
+    .kh-tile--motion .kh-m-pop-menu button:hover {
+        background: color-mix(in srgb, var(--mt-ink) 7%, transparent);
+    }
+
+    .kh-tile--motion .kh-m-pop-menu button:hover svg {
+        stroke: var(--mt-ink);
+    }
+
+    .kh-tile--motion .kh-m-pop-menu button[data-picked="true"] {
+        background: var(--mt-tint);
+        color: var(--mt-primary);
+    }
+
+    .kh-tile--motion .kh-m-pop-menu button[data-picked="true"] svg {
+        stroke: var(--mt-primary);
+    }
+
+    .kh-tile--motion .kh-m-pop-menu button:focus-visible {
+        outline: 2px solid var(--mt-primary);
+        outline-offset: -2px;
+    }
+
+    .kh-tile--motion .kh-motion-tiers {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.48rem;
+    }
+
+    .kh-tile--motion .kh-m-tier-btn {
+        display: grid;
+        gap: 0.48rem;
+        padding: 0.56rem 0.66rem 0.64rem;
+        border-radius: 0.82rem;
+        background: var(--mt-surface);
+        border: 1px solid var(--mt-hairline);
+        text-align: left;
+        font: inherit;
+        color: var(--mt-ink);
+        cursor: pointer;
+        transition:
+            background 0.16s ease,
+            border-color 0.16s ease,
+            box-shadow 0.16s ease;
+    }
+
+    .kh-tile--motion .kh-m-tier-btn:hover {
+        background: var(--mt-surface-bright);
+    }
+
+    .kh-tile--motion .kh-m-tier-btn:focus-visible {
+        outline: 2px solid var(--mt-primary);
+        outline-offset: 2px;
+    }
+
+    .kh-tile--motion .kh-m-tier-btn[aria-pressed="true"] {
+        background: var(--mt-surface-bright);
+        border-color: var(--mt-primary);
+        box-shadow: 0 0 0 1px var(--mt-primary);
+    }
+
+    .kh-tile--motion .kh-m-tier-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.35rem;
+    }
+
+    .kh-tile--motion .kh-m-tier-name {
+        font-size: 0.77rem;
+        font-weight: 600;
+        text-transform: capitalize;
+        line-height: 1.2;
+    }
+
+    .kh-tile--motion .kh-m-tier-meta {
+        font-family: var(--mt-mono);
+        font-size: 0.61rem;
+        color: var(--mt-muted);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .kh-tile--motion .kh-m-rail {
+        position: relative;
+        height: 4px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--mt-muted) 16%, transparent);
+    }
+
+    .kh-tile--motion .kh-m-rail-tick {
+        position: absolute;
+        top: -2px;
+        bottom: -2px;
+        left: 84%;
+        width: 1px;
+        background: color-mix(in srgb, var(--mt-muted) 42%, transparent);
+        pointer-events: none;
+    }
+
+    .kh-tile--motion .kh-m-rail-dot {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        width: 7px;
+        height: 7px;
+        margin-left: -3.5px;
+        border-radius: 50%;
+        transform: translate3d(0, -50%, 0);
+        background: var(--mt-muted);
+        will-change: transform;
+    }
+
+    .kh-tile--motion .kh-m-tier-btn[aria-pressed="true"] .kh-m-rail-dot {
+        background: var(--mt-primary);
         box-shadow: 0 0 0 3px var(--mt-tint);
     }
 
-    @media (prefers-reduced-motion: reduce) {
-        .kh-motion-tiers button,
-        .kh-motion-config-option,
-        .kh-motion-copy {
-            transition: none;
+    @container (max-width: 539px) {
+        .kh-tile--motion .kh-m-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-rows: auto minmax(12.5rem, auto);
+        }
+
+        .kh-tile--motion .kh-m-cell--sheet {
+            grid-column: 1 / -1;
+            grid-row: 1;
+            border-right: 0;
+            border-bottom: 1px solid var(--mt-hairline);
+        }
+
+        .kh-tile--motion .kh-m-cell--search {
+            grid-column: 1;
+            grid-row: 2;
+            border-bottom: 0;
+            border-right: 1px solid var(--mt-hairline);
+        }
+
+        .kh-tile--motion .kh-m-cell--popover {
+            grid-column: 2;
+            grid-row: 2;
         }
     }
 
-    @media (max-width: 42rem) {
-        .kh-motion-graph {
-            min-height: 13rem;
-            padding-top: 5.2rem;
+    @container (max-width: 400px) {
+        .kh-tile--motion .kh-m-tier-head {
+            flex-direction: column;
+            gap: 0.08rem;
+        }
+    }
+
+    @container (max-width: 360px) {
+        .kh-tile--motion .kh-m-grid {
+            grid-template-columns: 1fr;
+            grid-template-rows: auto 9rem 12.5rem;
         }
 
-        .t-group-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+        .kh-tile--motion .kh-m-cell--search {
+            grid-column: 1;
+            grid-row: 2;
+            border-right: 0;
+            border-bottom: 1px solid var(--mt-hairline);
+        }
+
+        .kh-tile--motion .kh-m-cell--popover {
+            grid-column: 1;
+            grid-row: 3;
+        }
+
+        .kh-tile--motion .kh-motion-tiers {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .kh-tile--motion * {
+            transition: none !important;
+            animation: none !important;
         }
     }
 </style>
 
 <script>
-    (() => {
-        const tile = document.querySelector("[data-motion]");
-        if (!tile) return;
+    function initKoreMotionTile(tile) {
+        if (!tile || tile.dataset.motionBound === "true") return;
+        tile.dataset.motionBound = "true";
 
         const $ = (sel) => tile.querySelector(sel);
         const reduce = window.matchMedia(
             "(prefers-reduced-motion: reduce)",
         ).matches;
-        const HOLD_MS = 900;
 
-        const graph = $("#graph"),
-            mg = $("#mg"),
-            tiers = $("#tiers");
-        const mdur = $("#mdur"),
-            mez = $("#mez"),
-            mtag = $("#mtag");
-        const copyBtn = $("#mcopy"),
-            copyLabel = $("#mcopy-label");
+        const configThumb = $("[data-config-thumb]");
+        const screenBody = $("[data-screen-body]");
+        const pinnedCountEl = $("[data-pinned-count]");
+        const filterThumb = $("[data-filter-thumb]");
+        const filterBtns = [...tile.querySelectorAll("[data-filter]")];
+        const emptyEl = $("[data-empty]");
+        const syncNowBtn = $("[data-sync-now]");
+        const syncIcon = $("[data-sync-icon]");
+        const quickEditBtn = $("[data-quick-edit]");
+        const toastEl = $("[data-toast]");
+        const toastText = $("[data-toast-text]");
 
-        const PLOT = {
-            left: 20,
-            right: 300,
-            top: 14,
-            bottom: 124,
-            width: 280,
-            height: 88,
-            center: 160,
-        };
-        const ONE_Y = PLOT.bottom - PLOT.height;
-        // Mirrors com.dev.kore.motions.SpatialMotion: the three spatial tiers.
-        const GROUPS = [
-            {
-                group: "spatial",
-                label: "Spatial",
-                keys: ["quick", "standard", "gentle"],
+        const scrim = $("[data-scrim]");
+        const sheet = $("[data-sheet]");
+        const sheetTitle = $("[data-sheet-title]");
+        const closeSheetBtn = $("[data-close-sheet]");
+        const visThumb = $("[data-vis-thumb]");
+        const visBtns = [...tile.querySelectorAll("[data-vis]")];
+        const pinSwitch = $("[data-pin-switch]");
+        const pinThumb = $("[data-pin-thumb]");
+        const syncSwitch = $("[data-sync-switch]");
+        const syncThumb = $("[data-sync-thumb]");
+        const doneBtn = $("[data-done-btn]");
+
+        const searchCell = $("[data-search-cell]");
+        const searchRoot = $("[data-search]");
+        const searchBorder = $("[data-search-border]");
+        const searchFill = $("[data-search-fill]");
+        const searchTrigger = $("[data-search-trigger]");
+        const searchInput = $("[data-search-input]");
+        const searchCount = $("[data-search-count]");
+        const searchClear = $("[data-search-clear]");
+
+        const popStage = $("[data-pop-stage]");
+        const popTrigger = $("[data-pop-trigger]");
+        const popLabel = $("[data-pop-label]");
+        const popCaret = $("[data-pop-caret]");
+        const popMenu = $("[data-pop-menu]");
+        const popItems = [...tile.querySelectorAll("[data-pop-item]")];
+        const tiersEl = $("[data-tiers]");
+
+        const TIER_KEYS = ["quick", "standard", "gentle"];
+        const DOC_ORDER = ["tokens", "surface", "radius"];
+        const ROW_STRIDE = 66;
+        const S = (response, damping) => ({ snap: false, response, damping });
+        const SNAP = () => ({ snap: true, response: 0, damping: 1 });
+
+        const RAW_TOKENS = {
+            fluid: {
+                quick: S(0.22, 0.8),
+                standard: S(0.29, 0.82),
+                gentle: S(0.4, 0.86),
             },
+            expressive: {
+                quick: S(0.25, 0.65),
+                standard: S(0.35, 0.7),
+                gentle: S(0.46, 0.74),
+            },
+            still: {
+                quick: SNAP(),
+                standard: SNAP(),
+                gentle: SNAP(),
+            },
+        };
+
+        const SEARCH_INDEX = [
+            "spatial.quick",
+            "spatial.standard",
+            "spatial.gentle",
+            "effects.quick",
+            "effects.standard",
+            "fluid",
+            "expressive",
+            "still",
+            "rubberBand",
+            "spring",
+            "sheet",
+            "popover",
+            "search",
+            "surface",
+            "radius",
         ];
-        const TIERS = GROUPS.flatMap((g) =>
-            g.keys.map((k) => `${g.group}.${k}`),
-        );
 
-        function cubicBezier(a, b, c, d) {
-            return (t) => {
-                if (t <= 0) return 0;
-                if (t >= 1) return 1;
-                let lo = 0,
-                    hi = 1,
-                    mid = t;
-                for (let i = 0; i < 20; i++) {
-                    mid = (lo + hi) / 2;
-                    const x =
-                        3 * a * mid * (1 - mid) * (1 - mid) +
-                        3 * c * mid * mid * (1 - mid) +
-                        mid * mid * mid;
-                    if (x < t) lo = mid;
-                    else hi = mid;
-                }
-                return (
-                    3 * b * mid * (1 - mid) * (1 - mid) +
-                    3 * d * mid * mid * (1 - mid) +
-                    mid * mid * mid
-                );
-            };
-        }
+        const DOCS = {
+            tokens: {
+                title: "Motion tokens",
+                vis: "public",
+                pinned: true,
+                sync: true,
+            },
+            surface: {
+                title: "Surface scale",
+                vis: "private",
+                pinned: false,
+                sync: true,
+            },
+            radius: {
+                title: "Corner radius",
+                vis: "public",
+                pinned: false,
+                sync: false,
+            },
+        };
 
-        function springSolver(damping, stiffness, windowMs) {
+        const rowEls = {};
+        const pinBtns = {};
+        const subEls = {};
+        DOC_ORDER.forEach((id) => {
+            rowEls[id] = tile.querySelector(`[data-doc-row="${id}"]`);
+            pinBtns[id] = tile.querySelector(`[data-toggle-pin="${id}"]`);
+            subEls[id] = tile.querySelector(`[data-doc-sub="${id}"]`);
+        });
+
+        function analyticalSpring(damping, stiffness, windowMs) {
             const w = Math.sqrt(stiffness);
             return (t) => {
                 if (t <= 0) return 0;
                 if (t >= 1) return 1;
-                const time = (t * windowMs) / 1000;
-                if (Math.abs(damping - 1) < 1e-4)
-                    return 1 - Math.exp(-w * time) * (1 + w * time);
+                const sec = (t * windowMs) / 1000;
+                if (Math.abs(damping - 1) < 1e-4) {
+                    return 1 - Math.exp(-w * sec) * (1 + w * sec);
+                }
                 if (damping < 1) {
                     const wd = w * Math.sqrt(1 - damping * damping);
                     return (
                         1 -
-                        Math.exp(-damping * w * time) *
-                            (Math.cos(wd * time) +
-                                ((damping * w) / wd) * Math.sin(wd * time))
+                        Math.exp(-damping * w * sec) *
+                            (Math.cos(wd * sec) +
+                                ((damping * w) / wd) * Math.sin(wd * sec))
                     );
                 }
                 const s = Math.sqrt(damping * damping - 1);
-                const r1 = -damping * w + w * s,
-                    r2 = -damping * w - w * s;
+                const r1 = -damping * w + w * s;
+                const r2 = -damping * w - w * s;
                 return (
                     1 +
-                    (r2 * Math.exp(r1 * time) - r1 * Math.exp(r2 * time)) /
+                    (r2 * Math.exp(r1 * sec) - r1 * Math.exp(r2 * sec)) /
                         (r1 - r2)
                 );
             };
         }
 
-        // MotionCurve.Spring / SettledSpring: stiffness derives from response
-        // like motionSchemes.kt, omega = 2 * PI / response, stiffness = omega^2.
-        const OUT_BEZIER = [0.16, 1, 0.3, 1]; // KoreEasing.Out
-        const spring = (response, damping, settled) => {
-            const omega = (2 * Math.PI) / response;
-            const stiffness = omega * omega;
-            const settleMs = Math.round((6.9 / (damping * omega)) * 1000);
-            return {
-                d: settleMs,
-                spring: true,
-                settled,
-                response,
-                damping,
-                stiffness: Math.round(stiffness),
-                settleMs,
-                solve: springSolver(damping, stiffness, settleMs),
-            };
-        };
-        const snap = () => ({
-            d: 1,
-            snap: true,
-            solve: (t) => (t > 0 ? 1 : 0),
-        });
-        // MotionCurve variants: Spring, SettledSpring, Tween, BoundedTween, Snap.
-        // Built-in presets only use springs and snaps today, but the tween branch
-        // keeps the tile honest to the whole primitive set.
-        const buildCurve = (spec) => {
-            if (!spec || spec.k === "snap") return snap();
-            if (spec.k === "tween")
+        function compileSpec(raw) {
+            if (raw.snap) {
                 return {
-                    d: spec.duration,
-                    tween: true,
-                    settled: Boolean(spec.settled),
-                    duration: spec.duration,
-                    bezier: OUT_BEZIER,
-                    solve: cubicBezier(...OUT_BEZIER),
+                    snap: true,
+                    response: 0,
+                    damping: 1,
+                    stiffness: 0,
+                    c: 0,
+                    settleMs: 1,
+                    solve: (t) => (t > 0 ? 1 : 0),
                 };
-            return spring(spec.response, spec.damping, spec.k === "settled");
+            }
+            const omega = (2 * Math.PI) / raw.response;
+            const stiffness = omega * omega;
+            const c = 2 * raw.damping * omega;
+            const settleMs = Math.round((6.9 / (raw.damping * omega)) * 1000);
+            return {
+                snap: false,
+                response: raw.response,
+                damping: raw.damping,
+                stiffness,
+                c,
+                settleMs,
+                solve: analyticalSpring(raw.damping, stiffness, settleMs),
+            };
+        }
+
+        const CONFIGS = {};
+        for (const [preset, group] of Object.entries(RAW_TOKENS)) {
+            CONFIGS[preset] = {};
+            for (const [tier, raw] of Object.entries(group)) {
+                CONFIGS[preset][tier] = compileSpec(raw);
+            }
+        }
+
+        function createSpring(initial = 0) {
+            return { x: initial, v: 0, target: initial };
+        }
+
+        function isSpringSettled(s) {
+            return Math.abs(s.target - s.x) < 1e-4 && Math.abs(s.v) < 1e-3;
+        }
+
+        function stepSpring(state, spec, dtSec) {
+            if (spec.snap || reduce) {
+                const changed = state.x !== state.target || state.v !== 0;
+                state.x = state.target;
+                state.v = 0;
+                return changed;
+            }
+            if (isSpringSettled(state)) {
+                state.x = state.target;
+                state.v = 0;
+                return false;
+            }
+
+            const k = spec.stiffness;
+            const c = spec.c;
+            const target = state.target;
+            const steps = Math.max(1, Math.ceil(dtSec / (1 / 240)));
+            const h = dtSec / steps;
+
+            for (let i = 0; i < steps; i++) {
+                const x = state.x;
+                const v = state.v;
+                const a1 = k * (target - x) - c * v;
+
+                const x2 = x + 0.5 * h * v;
+                const v2 = v + 0.5 * h * a1;
+                const a2 = k * (target - x2) - c * v2;
+
+                const x3 = x + 0.5 * h * v2;
+                const v3 = v + 0.5 * h * a2;
+                const a3 = k * (target - x3) - c * v3;
+
+                const x4 = x + h * v3;
+                const v4 = v + h * a3;
+                const a4 = k * (target - x4) - c * v4;
+
+                state.x = x + (h / 6) * (v + 2 * v2 + 2 * v3 + v4);
+                state.v = v + (h / 6) * (a1 + 2 * a2 + 2 * a3 + a4);
+            }
+
+            if (isSpringSettled(state)) {
+                state.x = target;
+                state.v = 0;
+            }
+            return true;
+        }
+
+        function rubberBand(offset, limit, c = 0.55) {
+            if (limit <= 0) return 0;
+            const abs = Math.abs(offset);
+            return (
+                Math.sign(offset) * (1 - 1 / ((abs * c) / limit + 1)) * limit
+            );
+        }
+
+        const metrics = {
+            sheetTravel: 245,
+            searchBoxW: 212,
+            searchBoxH: 44,
+            searchCircle: 38,
+            searchExpandedW: 192,
+            searchExpandedH: 38,
+            searchEdge: 10,
+            configOffsets: { fluid: 3, expressive: 60, still: 120 },
+            configWidths: { fluid: 58, expressive: 78, still: 43 },
+            configW: 58,
+            filterOffsets: { all: 3, pinned: 90, public: 180 },
+            filterW: 84,
+            visOffsets: { public: 3, private: 100 },
+            visW: 96,
+            railWidths: { quick: 100, standard: 100, gentle: 100 },
         };
 
-        // Curve specs per preset: S = MotionCurve.Spring, E = SettledSpring,
-        // null = Snap. Mirrors the Fluid/Expressive/Still spatial tiers in
-        // motionSchemes.kt.
-        const S = (response, damping) => ({ k: "spring", response, damping });
-        const TOKENS = {
-            fluid: {
-                spatial: {
-                    quick: S(0.22, 0.8),
-                    standard: S(0.29, 0.82),
-                    gentle: S(0.4, 0.86),
-                },
-            },
-            expressive: {
-                spatial: {
-                    quick: S(0.25, 0.65),
-                    standard: S(0.35, 0.7),
-                    gentle: S(0.46, 0.74),
-                },
-            },
-            still: {
-                spatial: { quick: null, standard: null, gentle: null },
-            },
-        };
-        const configs = {};
-        for (const [preset, groups] of Object.entries(TOKENS)) {
-            configs[preset] = {};
-            for (const [group, tokens] of Object.entries(groups)) {
-                for (const [key, spec] of Object.entries(tokens)) {
-                    configs[preset][`${group}.${key}`] = buildCurve(spec);
-                }
+        const railDots = {};
+        const railTracks = {};
+
+        function measure(snapThumbs = false) {
+            const shH = sheet.offsetHeight || 226;
+            metrics.sheetTravel = Math.max(shH + 24, 190);
+
+            const sCellW = searchCell.clientWidth || 236;
+            const expandedW = Math.min(200, Math.max(152, sCellW - 36));
+            const boxW = Math.min(sCellW - 14, expandedW + 20);
+            const finalBoxW = Math.max(expandedW + 12, boxW);
+            const edge = Math.max(6, Math.round((finalBoxW - expandedW) * 0.5));
+            metrics.searchBoxW = finalBoxW;
+            metrics.searchExpandedW = finalBoxW - edge * 2;
+            metrics.searchEdge = edge;
+            searchRoot.style.setProperty("--search-box-w", `${finalBoxW}px`);
+            searchRoot.style.setProperty("--s-edge", `${edge}px`);
+
+            tile.querySelectorAll('input[name="mconfig"]').forEach((input) => {
+                const label = input.closest("label");
+                if (!label) return;
+                metrics.configOffsets[input.value] = label.offsetLeft;
+                metrics.configWidths[input.value] = label.offsetWidth;
+                metrics.configW = label.offsetWidth;
+            });
+            const cfgW =
+                metrics.configWidths[currentConfig] ?? metrics.configW;
+            configThumb.style.width = `${cfgW}px`;
+
+            filterBtns.forEach((btn) => {
+                metrics.filterOffsets[btn.dataset.filter] = btn.offsetLeft;
+                metrics.filterW = btn.offsetWidth;
+            });
+            filterThumb.style.width = `${metrics.filterW}px`;
+
+            visBtns.forEach((btn) => {
+                metrics.visOffsets[btn.dataset.vis] = btn.offsetLeft;
+                metrics.visW = btn.offsetWidth;
+            });
+            visThumb.style.width = `${metrics.visW}px`;
+
+            TIER_KEYS.forEach((k) => {
+                const track = railTracks[k];
+                if (track) metrics.railWidths[k] = track.clientWidth || 100;
+            });
+
+            if (snapThumbs) {
+                const cfgX = metrics.configOffsets[currentConfig] ?? 3;
+                configThumbX.x = cfgX;
+                configThumbX.target = cfgX;
+                configThumbX.v = 0;
+
+                const fX = metrics.filterOffsets[currentFilter] ?? 3;
+                filterSpring.x = fX;
+                filterSpring.target = fX;
+                filterSpring.v = 0;
+
+                const curVis = DOCS[activeDocId].vis;
+                const vX = metrics.visOffsets[curVis] ?? 3;
+                visSpring.x = vX;
+                visSpring.target = vX;
+                visSpring.v = 0;
             }
         }
 
         let currentConfig = "fluid";
-        let currentTier = "spatial.standard";
-        let start = performance.now();
-        let rafId = 0;
-        const dots = {};
-        const active = () => configs[currentConfig][currentTier];
+        let currentTier = "standard";
+        let autoPlay = !reduce;
+        let visible = true;
 
-        function sampleCurve(solve, x0, y0, w, h, steps = 120) {
-            let path = "";
-            for (let i = 0; i <= steps; i++) {
-                const t = i / steps;
-                path += `${i === 0 ? "M" : "L"}${(x0 + t * w).toFixed(2)} ${(y0 - solve(t) * h).toFixed(2)}`;
-            }
-            return path;
+        let currentFilter = "all";
+        let activeDocId = "tokens";
+        let sheetOpen = false;
+        let searchExpanded = false;
+        let popoverOpen = false;
+
+        let raceStart = performance.now();
+        let raceActive = false;
+        let autoStep = 0;
+        let autoNextAt = 0;
+        let sideNextAt = 0;
+        let sideFlip = 0;
+        let toastTimer = 0;
+
+        const sheetSpring = createSpring(0);
+        const filterSpring = createSpring(3);
+        const visSpring = createSpring(3);
+        const pinSpring = createSpring(1);
+        const syncSpring = createSpring(1);
+        const toastSpring = createSpring(0);
+        const syncSpinSpring = createSpring(0);
+        const configThumbX = createSpring(3);
+        const searchSpring = createSpring(0);
+        const popoverSpring = createSpring(0);
+
+        const rowSprings = {};
+        DOC_ORDER.forEach((id, idx) => {
+            rowSprings[id] = {
+                y: createSpring(idx * ROW_STRIDE),
+                vis: createSpring(1),
+            };
+        });
+
+        const activeSpec = () => CONFIGS[currentConfig][currentTier];
+
+        function enterManual() {
+            if (!autoPlay) return;
+            autoPlay = false;
+            autoNextAt = 0;
+            sideNextAt = 0;
         }
 
-        const CLIP_ID = `kh-motion-clip-${Math.random().toString(36).slice(2, 8)}`;
-        mg.innerHTML = `
-            <defs>
-                <clipPath id="${CLIP_ID}" clipPathUnits="userSpaceOnUse"><rect id="mreveal" x="${PLOT.left}" y="0" width="0" height="150"/></clipPath>
-            </defs>
-            <line class="kh-motion-axis" x1="${PLOT.left}" y1="${PLOT.bottom}" x2="${PLOT.right}" y2="${PLOT.bottom}"/>
-            <line class="kh-motion-axis" x1="${PLOT.left}" y1="${PLOT.top}" x2="${PLOT.left}" y2="${PLOT.bottom}"/>
-            <line class="g-tg" x1="${PLOT.left}" y1="${ONE_Y}" x2="${PLOT.right}" y2="${ONE_Y}"/>
-            <text class="g-t" x="14" y="${PLOT.bottom + 3}" text-anchor="end">0</text>
-            <text class="g-t" x="14" y="${ONE_Y + 3}" text-anchor="end">1</text>
-            <text class="g-t" id="mtend" x="${PLOT.right}" y="143" text-anchor="end"></text>
-            <text class="g-t" x="${PLOT.center}" y="143" text-anchor="middle">time</text>
-            <path class="g-c" id="mc"/>
-            <path class="g-a" id="ma" clip-path="url(#${CLIP_ID})"/>
-            <path class="g-d" id="md" clip-path="url(#${CLIP_ID})"/>
-            <line class="g-tg" id="mcur" y1="${PLOT.top}" y2="${PLOT.bottom}"/>
-            <circle class="kh-motion-halo" id="mhalo" r="10"/>
-            <circle class="kh-motion-dot" id="mdot" r="5"/>`;
-
-        const mc = $("#mc"),
-            ma = $("#ma"),
-            md = $("#md"),
-            mdot = $("#mdot"),
-            mhalo = $("#mhalo");
-        const mcur = $("#mcur"),
-            mtend = $("#mtend"),
-            reveal = $("#mreveal");
-
-        function setPosition(t, progress) {
-            const safeT = Math.max(0, Math.min(t, 1));
-            const x = PLOT.left + safeT * PLOT.width;
-            const y = PLOT.bottom - progress * PLOT.height;
-            for (const el of [mdot, mhalo]) {
-                el.setAttribute("cx", x);
-                el.setAttribute("cy", y);
-            }
-            mcur.setAttribute("x1", x);
-            mcur.setAttribute("x2", x);
-            reveal.setAttribute("width", safeT * PLOT.width);
+        function showToast(message) {
+            toastText.textContent = message;
+            toastEl.setAttribute("aria-hidden", "false");
+            toastSpring.target = 1;
+            wake();
+            clearTimeout(toastTimer);
+            toastTimer = window.setTimeout(() => {
+                toastSpring.target = 0;
+                toastEl.setAttribute("aria-hidden", "true");
+                wake();
+            }, 1450);
         }
 
-        // Put every tier card at the same moment in the cycle.
-        function setCards(elapsed) {
-            const cfg = configs[currentConfig];
-            TIERS.forEach((k) => {
-                const p = cfg[k];
-                const t = p.snap ? 1 : Math.min(elapsed / Math.max(p.d, 1), 1);
-                dots[k].style.setProperty("--p", p.solve(t).toFixed(4));
+        function updateWorkspaceRows(instant = false) {
+            let pinnedCount = 0;
+            DOC_ORDER.forEach((id) => {
+                const doc = DOCS[id];
+                if (doc.pinned) pinnedCount += 1;
+                const row = rowEls[id];
+                const pinBtn = pinBtns[id];
+                const sub = subEls[id];
+                if (row) row.dataset.pinned = String(doc.pinned);
+                if (pinBtn)
+                    pinBtn.setAttribute("aria-pressed", String(doc.pinned));
+                if (sub) {
+                    const visLabel =
+                        doc.vis === "public" ? "Public" : "Private";
+                    const syncLabel = doc.sync ? "Auto sync" : "Manual";
+                    sub.textContent = `${visLabel} · ${syncLabel}`;
+                }
             });
+            pinnedCountEl.textContent = `${pinnedCount} pinned`;
+
+            const ordered = [
+                ...DOC_ORDER.filter((id) => DOCS[id].pinned),
+                ...DOC_ORDER.filter((id) => !DOCS[id].pinned),
+            ];
+
+            let slot = 0;
+            ordered.forEach((id) => {
+                const doc = DOCS[id];
+                const matches =
+                    currentFilter === "all" ||
+                    (currentFilter === "pinned" && doc.pinned) ||
+                    (currentFilter === "public" && doc.vis === "public");
+
+                const s = rowSprings[id];
+                const row = rowEls[id];
+
+                if (matches) {
+                    s.y.target = slot * ROW_STRIDE;
+                    s.vis.target = 1;
+                    if (row) {
+                        row.inert = false;
+                        row.style.zIndex = doc.pinned ? "2" : "1";
+                    }
+                    slot += 1;
+                } else {
+                    s.vis.target = 0;
+                    if (row) {
+                        row.inert = true;
+                        row.style.zIndex = "0";
+                    }
+                }
+
+                if (instant || reduce) {
+                    s.y.x = s.y.target;
+                    s.y.v = 0;
+                    s.vis.x = s.vis.target;
+                    s.vis.v = 0;
+                }
+            });
+
+            const empty = slot === 0;
+            emptyEl.dataset.visible = String(empty);
+            emptyEl.setAttribute("aria-hidden", String(!empty));
+            wake();
+        }
+
+        function setFilter(nextFilter, race = true) {
+            currentFilter = nextFilter;
+            filterBtns.forEach((btn) =>
+                btn.setAttribute(
+                    "aria-selected",
+                    String(btn.dataset.filter === nextFilter),
+                ),
+            );
+            filterSpring.target = metrics.filterOffsets[nextFilter] ?? 3;
+            updateWorkspaceRows(false);
+            if (race) triggerRace();
+            wake();
+        }
+
+        function loadDocIntoSheet(id, instant = false) {
+            activeDocId = id;
+            const doc = DOCS[id];
+            sheetTitle.textContent = doc.title;
+
+            visBtns.forEach((b) =>
+                b.setAttribute(
+                    "aria-pressed",
+                    String(b.dataset.vis === doc.vis),
+                ),
+            );
+            const visTarget = metrics.visOffsets[doc.vis] ?? 3;
+            visSpring.target = visTarget;
+
+            pinSwitch.setAttribute("aria-checked", String(doc.pinned));
+            pinSpring.target = doc.pinned ? 1 : 0;
+
+            syncSwitch.setAttribute("aria-checked", String(doc.sync));
+            syncSpring.target = doc.sync ? 1 : 0;
+
+            if (instant || reduce) {
+                visSpring.x = visTarget;
+                visSpring.v = 0;
+                pinSpring.x = pinSpring.target;
+                pinSpring.v = 0;
+                syncSpring.x = syncSpring.target;
+                syncSpring.v = 0;
+            }
+            wake();
         }
 
         function renderTiers() {
-            tiers.innerHTML = "";
-            GROUPS.forEach((g) => {
-                const box = document.createElement("div");
-                box.className = "t-group";
-                box.dataset.group = g.group;
-                box.setAttribute("role", "group");
-                box.setAttribute("aria-label", g.label);
+            tiersEl.innerHTML = "";
+            const cfg = CONFIGS[currentConfig];
 
-                const label = document.createElement("span");
-                label.className = "t-group-label";
-                label.textContent = g.label;
-                box.appendChild(label);
+            TIER_KEYS.forEach((tier) => {
+                const spec = cfg[tier];
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "kh-m-tier-btn";
+                btn.dataset.tier = tier;
+                btn.setAttribute("aria-pressed", String(tier === currentTier));
+                const meta = spec.snap
+                    ? "instant"
+                    : `${spec.response.toFixed(2)}s · ${spec.damping.toFixed(2)}`;
 
-                const grid = document.createElement("div");
-                grid.className = "t-group-grid";
-                g.keys.forEach((name) => {
-                    const key = `${g.group}.${name}`;
-                    const p = configs[currentConfig][key];
-                    const detail = p.snap
-                        ? "instant"
-                        : p.tween
-                          ? `${p.duration} ms`
-                          : p.settled
-                            ? `${p.response}s · settled`
-                            : `${p.response}s · ${p.damping.toFixed(2)}`;
-                    const b = document.createElement("button");
-                    b.type = "button";
-                    b.dataset.preset = key;
-                    b.setAttribute("aria-label", `${g.label} ${name}`);
-                    b.setAttribute(
-                        "aria-pressed",
-                        String(key === currentTier),
-                    );
-                    b.innerHTML = `<span><span class="t-name">${name}</span><small>${detail}</small></span><span class="t-track"><span class="t-dot"></span></span>`;
-                    dots[key] = b.querySelector(".t-track");
-                    b.addEventListener("click", () => selectTier(key));
-                    grid.appendChild(b);
+                btn.innerHTML = `
+                    <span class="kh-m-tier-head">
+                        <span class="kh-m-tier-name">${tier}</span>
+                        <span class="kh-m-tier-meta">${meta}</span>
+                    </span>
+                    <span class="kh-m-rail">
+                        <span class="kh-m-rail-tick" aria-hidden="true"></span>
+                        <span class="kh-m-rail-dot"></span>
+                    </span>
+                `;
+
+                railTracks[tier] = btn.querySelector(".kh-m-rail");
+                railDots[tier] = btn.querySelector(".kh-m-rail-dot");
+                btn.addEventListener("click", () => {
+                    selectTier(tier);
+                    pulseAllPrimitives();
                 });
-                box.appendChild(grid);
-                tiers.appendChild(box);
+                tiersEl.appendChild(btn);
             });
         }
 
-        function restart() {
-            start = performance.now();
-            const p = active();
-            if (reduce || p.snap) {
-                setPosition(1, p.solve(1));
-                setCards(1e9);
+        function paintRailDot(tier, progress) {
+            const dot = railDots[tier];
+            if (!dot) return;
+            const w = metrics.railWidths[tier] || 100;
+            const px = Math.max(0, Math.min(1.18, progress)) * (w * 0.84);
+            dot.style.transform = `translate3d(${px.toFixed(2)}px, -50%, 0)`;
+        }
+
+        function triggerRace() {
+            raceStart = performance.now();
+            if (reduce || activeSpec().snap) {
+                raceActive = false;
+                TIER_KEYS.forEach((k) => paintRailDot(k, 1));
             } else {
-                setPosition(0, 0);
-                setCards(0);
+                raceActive = true;
+                wake();
             }
         }
 
-        function selectTier(name) {
-            currentTier = name;
-            const p = active();
-            const curve = sampleCurve(
-                p.solve,
-                PLOT.left,
-                PLOT.bottom,
-                PLOT.width,
-                PLOT.height,
-                180,
-            );
-            mc.setAttribute("d", curve);
-            md.setAttribute("d", curve);
-            ma.setAttribute(
-                "d",
-                `${curve}L${PLOT.right} ${PLOT.bottom}L${PLOT.left} ${PLOT.bottom}Z`,
-            );
-            mtend.textContent = p.snap ? "instant" : `${p.d} ms`;
-            mtag.textContent = name.split(".").join(" · ");
+        function setSheetOpen(open, race = true) {
+            sheetOpen = open;
+            sheetSpring.target = open ? 1 : 0;
+            sheet.setAttribute("aria-hidden", String(!open));
+            sheet.inert = !open;
+            scrim.dataset.interactive = String(open);
+            if (race) triggerRace();
+            wake();
+        }
 
-            if (p.snap) {
-                mdur.textContent = "Instant";
-                mez.textContent = "No animation. Changes apply immediately.";
-            } else if (p.tween) {
-                mdur.innerHTML = `${p.duration}<small>ms</small>`;
-                mez.textContent = `${p.settled ? "BoundedTween" : "Tween"}, Out easing, cubic-bezier(${p.bezier.join(", ")})`;
-            } else if (p.settled) {
-                mdur.innerHTML = `Settled<small>response ${p.response}s</small>`;
-                mez.textContent = `EffectCurve, dampingRatio 1, stiffness ${p.stiffness}, zero overshoot, settles in about ${p.settleMs} ms.`;
-            } else {
-                mdur.innerHTML = `Spring<small>response ${p.response}s</small>`;
-                mez.textContent = `dampingRatio ${p.damping}, stiffness ${p.stiffness}, settles in about ${p.settleMs} ms.`;
+        function updateSearchMatches() {
+            const q = searchInput.value.trim().toLowerCase();
+            searchRoot.dataset.hasQuery = String(Boolean(q));
+            if (!q) {
+                searchCount.textContent = "";
+                searchCount.dataset.visible = "false";
+                return;
             }
+            const matches = SEARCH_INDEX.filter((item) =>
+                item.toLowerCase().includes(q),
+            ).length;
+            searchCount.textContent = String(matches);
+            searchCount.dataset.visible = "true";
+        }
 
-            tiers
-                .querySelectorAll("[data-preset]")
-                .forEach((b) =>
-                    b.setAttribute(
+        function setSearchExpanded(expanded, focusInput = false, race = true) {
+            searchExpanded = expanded;
+            searchSpring.target = expanded ? 1 : 0;
+            searchRoot.dataset.expanded = String(expanded);
+            searchTrigger.setAttribute("aria-expanded", String(expanded));
+            searchInput.tabIndex = expanded ? 0 : -1;
+            searchClear.tabIndex = expanded ? 0 : -1;
+            if (!expanded) {
+                searchInput.blur();
+                searchInput.value = "";
+                updateSearchMatches();
+            } else if (focusInput) {
+                searchInput.focus({ preventScroll: true });
+            }
+            if (race) triggerRace();
+            wake();
+        }
+
+        function setPopoverOpen(open, race = true) {
+            popoverOpen = open;
+            popoverSpring.target = open ? 1 : 0;
+            popTrigger.setAttribute("aria-expanded", String(open));
+            popMenu.setAttribute("aria-hidden", String(!open));
+            popMenu.dataset.open = String(open);
+            popMenu.inert = !open;
+            if (race) triggerRace();
+            wake();
+        }
+
+        function pulseAllPrimitives() {
+            if (!sheetOpen) {
+                setFilter(currentFilter === "all" ? "pinned" : "all", false);
+            } else {
+                setSheetOpen(false, false);
+            }
+            setSearchExpanded(!searchExpanded, false, false);
+            setPopoverOpen(!popoverOpen, false);
+            triggerRace();
+            wake();
+        }
+
+        function selectTier(tier) {
+            currentTier = tier;
+            tiersEl
+                .querySelectorAll("[data-tier]")
+                .forEach((btn) =>
+                    btn.setAttribute(
                         "aria-pressed",
-                        String(b.dataset.preset === name),
+                        String(btn.dataset.tier === tier),
                     ),
                 );
-            restart();
+            triggerRace();
+            wake();
         }
 
-        function selectConfig(key) {
-            currentConfig = key;
+        function selectConfig(preset) {
+            currentConfig = preset;
+            tile.dataset.preset = preset;
             renderTiers();
-            selectTier(currentTier);
+            measure(false);
+            configThumbX.target = metrics.configOffsets[preset] ?? 3;
+            pulseAllPrimitives();
+            wake();
         }
 
-        tile.querySelectorAll('input[name="mconfig"]').forEach((input) =>
-            input.addEventListener(
-                "change",
-                () => input.checked && selectConfig(input.value),
-            ),
-        );
+        tile.querySelectorAll('input[name="mconfig"]').forEach((input) => {
+            input.addEventListener("change", () => {
+                if (input.checked) selectConfig(input.value);
+            });
+        });
 
-        graph.addEventListener("click", restart);
-        graph.addEventListener("keydown", (e) => {
-            if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                restart();
+        filterBtns.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                enterManual();
+                setFilter(btn.dataset.filter, true);
+            });
+        });
+
+        tile.querySelectorAll("[data-open-doc]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                enterManual();
+                loadDocIntoSheet(btn.dataset.openDoc, true);
+                setSheetOpen(true);
+            });
+        });
+
+        tile.querySelectorAll("[data-toggle-pin]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                enterManual();
+                const id = btn.dataset.togglePin;
+                const next = !DOCS[id].pinned;
+                DOCS[id].pinned = next;
+                if (activeDocId === id) {
+                    pinSwitch.setAttribute("aria-checked", String(next));
+                    pinSpring.target = next ? 1 : 0;
+                }
+                updateWorkspaceRows(false);
+                showToast(
+                    next
+                        ? `Pinned ${DOCS[id].title}`
+                        : `Unpinned ${DOCS[id].title}`,
+                );
+                triggerRace();
+            });
+        });
+
+        syncNowBtn.addEventListener("click", () => {
+            enterManual();
+            syncSpinSpring.target += 1;
+            showToast("Workspace synced");
+            triggerRace();
+        });
+
+        quickEditBtn.addEventListener("click", () => {
+            enterManual();
+            loadDocIntoSheet(activeDocId, true);
+            setSheetOpen(true);
+        });
+
+        closeSheetBtn.addEventListener("click", () => {
+            enterManual();
+            setSheetOpen(false);
+        });
+
+        doneBtn.addEventListener("click", () => {
+            enterManual();
+            setSheetOpen(false);
+            showToast(`Saved ${DOCS[activeDocId].title}`);
+        });
+
+        scrim.addEventListener("click", () => {
+            enterManual();
+            setSheetOpen(false);
+        });
+
+        visBtns.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                enterManual();
+                const nextVis = btn.dataset.vis;
+                DOCS[activeDocId].vis = nextVis;
+                visBtns.forEach((b) =>
+                    b.setAttribute(
+                        "aria-pressed",
+                        String(b.dataset.vis === nextVis),
+                    ),
+                );
+                visSpring.target = metrics.visOffsets[nextVis] ?? 3;
+                updateWorkspaceRows(false);
+                wake();
+            });
+        });
+
+        pinSwitch.addEventListener("click", () => {
+            enterManual();
+            const next = !DOCS[activeDocId].pinned;
+            DOCS[activeDocId].pinned = next;
+            pinSwitch.setAttribute("aria-checked", String(next));
+            pinSpring.target = next ? 1 : 0;
+            updateWorkspaceRows(false);
+            wake();
+        });
+
+        syncSwitch.addEventListener("click", () => {
+            enterManual();
+            const next = !DOCS[activeDocId].sync;
+            DOCS[activeDocId].sync = next;
+            syncSwitch.setAttribute("aria-checked", String(next));
+            syncSpring.target = next ? 1 : 0;
+            updateWorkspaceRows(false);
+            wake();
+        });
+
+        searchTrigger.addEventListener("click", () => {
+            enterManual();
+            if (!searchExpanded) {
+                setSearchExpanded(true, true);
+            } else {
+                searchInput.focus({ preventScroll: true });
             }
         });
 
-        const copyText = (p) =>
-            p.snap
-                ? "MotionCurve.Snap()"
-                : p.tween
-                  ? p.settled
-                      ? `MotionCurve.BoundedTween(durationMillis = ${p.duration}, easing = KoreEasing.Out)`
-                      : `MotionCurve.Tween(durationMillis = ${p.duration}, easing = KoreEasing.Out)`
-                  : p.settled
-                    ? `MotionCurve.SettledSpring(response = ${p.response}f)`
-                    : `MotionCurve.Spring(response = ${p.response}f, dampingFraction = ${p.damping}f)`;
-
-        let copyTimer = 0;
-        copyBtn.addEventListener("click", async () => {
-            try {
-                await navigator.clipboard.writeText(copyText(active()));
-                copyLabel.textContent = "Copied";
-            } catch {
-                copyLabel.textContent = "Failed";
-            }
-            clearTimeout(copyTimer);
-            copyTimer = setTimeout(
-                () => (copyLabel.textContent = "Copy"),
-                1400,
-            );
+        searchInput.addEventListener("focus", () => {
+            enterManual();
+            if (!searchExpanded) setSearchExpanded(true, false);
         });
 
-        function frame(now) {
-            const cfg = configs[currentConfig];
-            const cycle = Math.max(...TIERS.map((k) => cfg[k].d)) + HOLD_MS;
-            if (now - start > cycle) start = now;
-            const elapsed = now - start;
+        searchInput.addEventListener("input", () => {
+            enterManual();
+            updateSearchMatches();
+        });
 
-            setCards(elapsed);
-            const p = active();
-            const t = p.snap ? 1 : Math.min(elapsed / Math.max(p.d, 1), 1);
-            setPosition(t, p.solve(t));
-            rafId = requestAnimationFrame(frame);
-        }
+        searchInput.addEventListener("keydown", (e) => {
+            if (e.key !== "Escape") return;
+            enterManual();
+            if (searchInput.value) {
+                searchInput.value = "";
+                updateSearchMatches();
+            } else {
+                setSearchExpanded(false);
+                searchTrigger.focus();
+            }
+        });
 
-        const play = () => {
-            if (!reduce && !rafId) {
-                start = performance.now();
-                rafId = requestAnimationFrame(frame);
+        searchClear.addEventListener("click", () => {
+            enterManual();
+            if (searchInput.value) {
+                searchInput.value = "";
+                updateSearchMatches();
+                searchInput.focus({ preventScroll: true });
+            } else {
+                setSearchExpanded(false);
+                searchTrigger.focus();
+            }
+        });
+
+        let popLabelTimer = 0;
+        popTrigger.addEventListener("click", () => {
+            enterManual();
+            setPopoverOpen(!popoverOpen);
+        });
+
+        popTrigger.addEventListener("keydown", (e) => {
+            if (e.key !== "ArrowDown" || popoverOpen) return;
+            e.preventDefault();
+            enterManual();
+            setPopoverOpen(true);
+            requestAnimationFrame(() => popItems[0]?.focus());
+        });
+
+        popMenu.addEventListener("keydown", (e) => {
+            const key = e.key;
+            if (
+                key !== "ArrowDown" &&
+                key !== "ArrowUp" &&
+                key !== "Home" &&
+                key !== "End"
+            )
+                return;
+            e.preventDefault();
+            enterManual();
+            const current = popItems.indexOf(document.activeElement);
+            let next = 0;
+            if (key === "ArrowDown") next = (current + 1) % popItems.length;
+            else if (key === "ArrowUp")
+                next = (current - 1 + popItems.length) % popItems.length;
+            else if (key === "End") next = popItems.length - 1;
+            popItems[next]?.focus();
+        });
+
+        tile.addEventListener("keydown", (e) => {
+            if (e.key !== "Escape") return;
+            if (sheetOpen) {
+                enterManual();
+                setSheetOpen(false);
+            } else if (popoverOpen) {
+                enterManual();
+                setPopoverOpen(false);
+                popTrigger.focus();
+            }
+        });
+
+        const onDocPointerDown = (e) => {
+            if (autoPlay) return;
+            if (popoverOpen && !e.target.closest("[data-popover-cell]")) {
+                setPopoverOpen(false);
+            }
+            if (
+                searchExpanded &&
+                !searchInput.value &&
+                !e.target.closest("[data-search-cell]")
+            ) {
+                setSearchExpanded(false);
             }
         };
-        const pause = () => {
+        document.addEventListener("pointerdown", onDocPointerDown);
+
+        popItems.forEach((item) => {
+            item.addEventListener("click", () => {
+                enterManual();
+                popLabel.textContent = item.dataset.popItem || "Options";
+                item.dataset.picked = "true";
+                window.setTimeout(() => delete item.dataset.picked, 400);
+                window.setTimeout(
+                    () => {
+                        setPopoverOpen(false);
+                        popTrigger.focus();
+                    },
+                    reduce || currentConfig === "still" ? 0 : 90,
+                );
+                clearTimeout(popLabelTimer);
+                popLabelTimer = window.setTimeout(
+                    () => (popLabel.textContent = "Options"),
+                    1200,
+                );
+            });
+        });
+
+        let dragActive = false;
+        let dragStartY = 0;
+        let dragStartP = 1;
+        let lastDragY = 0;
+        let lastDragTime = 0;
+        let dragVelP = 0;
+
+        sheet.addEventListener("pointerdown", (e) => {
+            if (e.target.closest("button")) return;
+            enterManual();
+            dragActive = true;
+            sheet.dataset.dragging = "true";
+            try {
+                sheet.setPointerCapture(e.pointerId);
+            } catch {}
+            dragStartY = e.clientY;
+            dragStartP = sheetSpring.x;
+            lastDragY = e.clientY;
+            lastDragTime = performance.now();
+            dragVelP = 0;
+            wake();
+        });
+
+        sheet.addEventListener("pointermove", (e) => {
+            if (!dragActive) return;
+            const travel = metrics.sheetTravel;
+            const dy = e.clientY - dragStartY;
+            let rawP = dragStartP - dy / travel;
+
+            if (rawP > 1) {
+                rawP = 1 + rubberBand((rawP - 1) * travel, 26) / travel;
+            } else if (rawP < 0) {
+                rawP = rubberBand(rawP * travel, 24) / travel;
+            }
+
+            const now = performance.now();
+            const dt = Math.max((now - lastDragTime) / 1000, 0.004);
+            const instVel = -((e.clientY - lastDragY) / travel) / dt;
+            dragVelP = dragVelP * 0.45 + instVel * 0.55;
+
+            lastDragY = e.clientY;
+            lastDragTime = now;
+            sheetSpring.x = rawP;
+            sheetSpring.v = 0;
+            wake();
+        });
+
+        function endSheetDrag() {
+            if (!dragActive) return;
+            dragActive = false;
+            sheet.dataset.dragging = "false";
+            const shouldOpen = sheetSpring.x + dragVelP * 0.12 > 0.48;
+            sheetSpring.v = Math.max(-14, Math.min(14, dragVelP));
+            setSheetOpen(shouldOpen);
+        }
+
+        sheet.addEventListener("pointerup", endSheetDrag);
+        sheet.addEventListener("pointercancel", endSheetDrag);
+
+        const SCREEN_STEPS = [
+            {
+                wait: 1350,
+                run: () => {
+                    DOCS.radius.pinned = !DOCS.radius.pinned;
+                    updateWorkspaceRows(false);
+                    showToast(
+                        DOCS.radius.pinned
+                            ? "Pinned Corner radius"
+                            : "Unpinned Corner radius",
+                    );
+                    triggerRace();
+                },
+            },
+            {
+                wait: 1350,
+                run: () => setFilter("pinned", true),
+            },
+            {
+                wait: 1250,
+                run: () => setFilter("all", true),
+            },
+            {
+                wait: 1250,
+                run: () => {
+                    loadDocIntoSheet("tokens", true);
+                    setSheetOpen(true, true);
+                },
+            },
+            {
+                wait: 1100,
+                run: () => {
+                    DOCS.tokens.vis =
+                        DOCS.tokens.vis === "public" ? "private" : "public";
+                    loadDocIntoSheet("tokens", false);
+                    updateWorkspaceRows(false);
+                },
+            },
+            {
+                wait: 1350,
+                run: () => {
+                    setSheetOpen(false, true);
+                    showToast("Saved Motion tokens");
+                },
+            },
+        ];
+
+        function paint() {
+            const p = sheetSpring.x;
+            const clampedP = Math.max(0, Math.min(1.12, p));
+            const bodyScale = 1 - clampedP * 0.036;
+            const bodyY = -clampedP * 3;
+            screenBody.style.transform =
+                clampedP < 0.001
+                    ? "none"
+                    : `translate3d(0, ${bodyY.toFixed(2)}px, 0) scale(${bodyScale.toFixed(4)})`;
+
+            scrim.style.opacity = Math.max(0, Math.min(1, p)).toFixed(3);
+            const sY = (1 - p) * metrics.sheetTravel;
+            sheet.style.transform = `translate3d(0, ${sY.toFixed(2)}px, 0)`;
+
+            filterThumb.style.transform = `translate3d(${filterSpring.x.toFixed(2)}px, 0, 0)`;
+            visThumb.style.transform = `translate3d(${visSpring.x.toFixed(2)}px, 0, 0)`;
+            pinThumb.style.transform = `translate3d(${(pinSpring.x * 16).toFixed(2)}px, 0, 0)`;
+            syncThumb.style.transform = `translate3d(${(syncSpring.x * 16).toFixed(2)}px, 0, 0)`;
+            configThumb.style.transform = `translate3d(${configThumbX.x.toFixed(2)}px, 0, 0)`;
+
+            DOC_ORDER.forEach((id) => {
+                const row = rowEls[id];
+                const s = rowSprings[id];
+                if (!row) return;
+                const v = Math.max(0, Math.min(1.06, s.vis.x));
+                const settledVis = isSpringSettled(s.vis) && v > 0.99;
+                const yVal = isSpringSettled(s.y)
+                    ? Math.round(s.y.x)
+                    : Number(s.y.x.toFixed(2));
+                row.style.opacity = Math.max(0, Math.min(1, s.vis.x)).toFixed(
+                    3,
+                );
+                if (settledVis) {
+                    row.style.transform = `translate3d(0, ${yVal}px, 0)`;
+                } else {
+                    const sc = 0.92 + 0.08 * v;
+                    row.style.transform = `translate3d(0, ${yVal}px, 0) scale(${sc.toFixed(4)})`;
+                }
+            });
+
+            const tp = toastSpring.x;
+            const tpClamp = Math.max(0, Math.min(1.08, tp));
+            toastEl.style.opacity = Math.max(0, Math.min(1, tp * 1.4)).toFixed(
+                3,
+            );
+            if (isSpringSettled(toastSpring) && tp > 0.99) {
+                toastEl.style.transform = "none";
+            } else {
+                const tY = (1 - tpClamp) * 10;
+                const tS = 0.92 + 0.08 * tpClamp;
+                toastEl.style.transform = `translateY(${tY.toFixed(2)}px) scale(${tS.toFixed(4)})`;
+            }
+
+            const spinDeg = syncSpinSpring.x * 360;
+            syncIcon.style.transform =
+                Math.abs(spinDeg) < 0.1
+                    ? "none"
+                    : `rotate(${spinDeg.toFixed(1)}deg)`;
+
+            const sp = searchSpring.x;
+            const spT = Math.max(-0.08, Math.min(1.12, sp));
+            const spClamp = Math.max(0, Math.min(1, sp));
+
+            const curW = Math.max(
+                34,
+                Math.min(
+                    metrics.searchBoxW,
+                    metrics.searchCircle +
+                        (metrics.searchExpandedW - metrics.searchCircle) * spT,
+                ),
+            );
+            const curH = metrics.searchExpandedH;
+            const hInset = Math.max(0, (metrics.searchBoxW - curW) * 0.5);
+            const vInset = Math.max(0, (metrics.searchBoxH - curH) * 0.5);
+
+            searchBorder.style.clipPath = `inset(${vInset.toFixed(2)}px ${hInset.toFixed(2)}px round 999px)`;
+            searchFill.style.clipPath = `inset(${(vInset + 1).toFixed(2)}px ${(hInset + 1).toFixed(2)}px round 999px)`;
+
+            const iconCollapsedX = (metrics.searchBoxW - 30) * 0.5;
+            const iconExpandedX = metrics.searchEdge + 5;
+            const iconX =
+                iconCollapsedX + (iconExpandedX - iconCollapsedX) * spT;
+            searchTrigger.style.transform = `translate3d(${iconX.toFixed(2)}px, -50%, 0)`;
+
+            const inputAlpha = Math.max(0, Math.min(1, (sp - 0.35) * 1.9));
+            searchInput.style.opacity = inputAlpha.toFixed(3);
+
+            const clearAlpha = Math.max(0, Math.min(1, (sp - 0.45) * 2.1));
+            const clearScale = 0.72 + spClamp * 0.28;
+            searchClear.style.opacity = clearAlpha.toFixed(3);
+            searchClear.style.transform = `translateY(-50%) scale(${clearScale.toFixed(3)})`;
+
+            const po = popoverSpring.x;
+            const poSettled = isSpringSettled(popoverSpring);
+            const poClamp = Math.max(-0.06, Math.min(1.12, po));
+
+            const stageY = -50 * Math.max(0, poClamp);
+            if (poSettled && !popoverOpen) {
+                popStage.style.transform = "none";
+            } else if (poSettled && popoverOpen) {
+                popStage.style.transform = `translateY(${Math.round(stageY)}px)`;
+            } else {
+                popStage.style.transform = `translateY(${stageY.toFixed(2)}px)`;
+            }
+
+            if (poSettled && popoverOpen) {
+                popMenu.style.transform = "none";
+                popMenu.style.opacity = "1";
+                popItems.forEach((item) => {
+                    item.style.opacity = "1";
+                    item.style.transform = "none";
+                });
+            } else {
+                const popScale = Math.max(0.78, 0.86 + 0.14 * poClamp);
+                const popY = (1 - poClamp) * -6;
+                const popAlpha = Math.max(0, Math.min(1, po * 1.55));
+                popMenu.style.transform = `translateY(${popY.toFixed(2)}px) scale(${popScale.toFixed(4)})`;
+                popMenu.style.opacity = popAlpha.toFixed(3);
+
+                popItems.forEach((item, i) => {
+                    const itemT = Math.max(
+                        0,
+                        Math.min(1, (poClamp - 0.14 - i * 0.08) / 0.58),
+                    );
+                    item.style.opacity = itemT.toFixed(3);
+                    item.style.transform =
+                        itemT >= 0.999
+                            ? "none"
+                            : `translateY(${((1 - itemT) * 5).toFixed(2)}px)`;
+                });
+            }
+
+            const caretDeg = Math.max(0, poClamp) * 180;
+            popCaret.style.transform =
+                caretDeg < 0.2 ? "none" : `rotate(${caretDeg.toFixed(1)}deg)`;
+        }
+
+        let rafId = 0;
+        let lastFrame = performance.now();
+
+        function wake() {
+            if (!visible || document.hidden || rafId) return;
+            lastFrame = performance.now();
+            rafId = requestAnimationFrame(tick);
+        }
+
+        function stopLoop() {
             cancelAnimationFrame(rafId);
             rafId = 0;
-        };
-
-        new IntersectionObserver(
-            ([e]) => (e.isIntersecting ? play() : pause()),
-            { threshold: 0.1 },
-        ).observe(tile);
-        document.addEventListener("visibilitychange", () =>
-            document.hidden ? pause() : play(),
-        );
-
-        function updateScale() {
-            const ctm = mg.getScreenCTM();
-            if (!ctm) return;
-            const scale = ctm.a || 1;
-            const narrow = graph.clientWidth < 420;
-            mg.style.setProperty("--g-font", `${(narrow ? 9 : 10) / scale}px`);
-            mdot.setAttribute("r", ((narrow ? 4.5 : 5.5) / scale).toFixed(2));
-            mhalo.setAttribute("r", ((narrow ? 9 : 11) / scale).toFixed(2));
         }
-        new ResizeObserver(updateScale).observe(graph);
-        requestAnimationFrame(updateScale);
+
+        function tick(now) {
+            rafId = 0;
+            const dt = Math.min(
+                Math.max((now - lastFrame) / 1000, 0.001),
+                0.033,
+            );
+            lastFrame = now;
+
+            const spec = activeSpec();
+            const quickSpec = CONFIGS[currentConfig].quick;
+            let active = false;
+
+            if (!dragActive) {
+                active = stepSpring(sheetSpring, spec, dt) || active;
+            } else {
+                active = true;
+            }
+
+            DOC_ORDER.forEach((id) => {
+                const s = rowSprings[id];
+                active = stepSpring(s.y, spec, dt) || active;
+                active = stepSpring(s.vis, quickSpec, dt) || active;
+            });
+
+            active = stepSpring(filterSpring, quickSpec, dt) || active;
+            active = stepSpring(toastSpring, spec, dt) || active;
+            active = stepSpring(syncSpinSpring, spec, dt) || active;
+            active = stepSpring(searchSpring, spec, dt) || active;
+            active = stepSpring(popoverSpring, spec, dt) || active;
+            active = stepSpring(visSpring, quickSpec, dt) || active;
+            active = stepSpring(pinSpring, quickSpec, dt) || active;
+            active = stepSpring(syncSpring, quickSpec, dt) || active;
+            active = stepSpring(configThumbX, quickSpec, dt) || active;
+
+            if (raceActive) {
+                const cfg = CONFIGS[currentConfig];
+                const elapsed = now - raceStart;
+                let anyRailRunning = false;
+                TIER_KEYS.forEach((k) => {
+                    const sp = cfg[k];
+                    const t = sp.snap
+                        ? 1
+                        : Math.min(elapsed / Math.max(sp.settleMs, 1), 1);
+                    if (t < 1) anyRailRunning = true;
+                    paintRailDot(k, sp.solve(t));
+                });
+                raceActive = anyRailRunning;
+                if (raceActive) active = true;
+            }
+
+            if (autoPlay && !reduce) {
+                active = true;
+
+                if (!autoNextAt) {
+                    autoNextAt = now + 900;
+                } else if (now >= autoNextAt) {
+                    const step = SCREEN_STEPS[autoStep % SCREEN_STEPS.length];
+                    step.run();
+                    autoStep += 1;
+                    autoNextAt = now + step.wait;
+                }
+
+                if (!sideNextAt) {
+                    sideNextAt = now + 1800;
+                } else if (now >= sideNextAt) {
+                    if (sideFlip % 2 === 0) {
+                        setSearchExpanded(!searchExpanded, false, false);
+                    } else {
+                        setPopoverOpen(!popoverOpen, false);
+                    }
+                    sideFlip += 1;
+                    sideNextAt = now + 2300;
+                }
+            }
+
+            paint();
+
+            if (active && visible && !document.hidden) {
+                rafId = requestAnimationFrame(tick);
+            }
+        }
+
+        const ro = new ResizeObserver(() => {
+            measure(true);
+            TIER_KEYS.forEach((k) => paintRailDot(k, 1));
+            paint();
+        });
+        ro.observe(tile);
+
+        const io = new IntersectionObserver(
+            ([entry]) => {
+                visible = entry.isIntersecting;
+                if (visible) wake();
+                else stopLoop();
+            },
+            { threshold: 0.1 },
+        );
+        io.observe(tile);
+
+        const onVisChange = () => {
+            if (document.hidden) stopLoop();
+            else wake();
+        };
+        document.addEventListener("visibilitychange", onVisChange);
+
+        const cleanup = () => {
+            stopLoop();
+            clearTimeout(toastTimer);
+            ro.disconnect();
+            io.disconnect();
+            document.removeEventListener("visibilitychange", onVisChange);
+            document.removeEventListener("pointerdown", onDocPointerDown);
+            document.removeEventListener("astro:before-swap", cleanup);
+        };
+        document.addEventListener("astro:before-swap", cleanup);
 
         renderTiers();
-        selectTier(currentTier);
-    })();
+        sheet.inert = true;
+        popMenu.inert = true;
+        searchInput.tabIndex = -1;
+        searchClear.tabIndex = -1;
+
+        requestAnimationFrame(() => {
+            measure(true);
+            loadDocIntoSheet("tokens", true);
+            updateWorkspaceRows(true);
+            TIER_KEYS.forEach((k) => paintRailDot(k, 1));
+            if (!autoPlay) {
+                setSheetOpen(true, false);
+                sheetSpring.x = 1;
+                setSearchExpanded(true, false, false);
+                searchSpring.x = 1;
+                setPopoverOpen(true, false);
+                popoverSpring.x = 1;
+            }
+            paint();
+            wake();
+        });
+
+        document.fonts?.ready?.then(() => {
+            measure(true);
+            paint();
+        });
+    }
+
+    const boot = () =>
+        document.querySelectorAll("[data-motion]").forEach(initKoreMotionTile);
+
+    boot();
+    document.addEventListener("astro:page-load", boot);
 </script>
