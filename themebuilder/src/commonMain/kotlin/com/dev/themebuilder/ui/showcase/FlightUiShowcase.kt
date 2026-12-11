@@ -49,6 +49,7 @@ fun FlightUIShowCase(
     var selectedTabIndex by rememberSaveable(){ mutableStateOf(0) }
 
     val isReturn = selectedTabIndex ==1
+    val motion = KoreTheme.motion
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -100,11 +101,11 @@ fun FlightUIShowCase(
                         transitionSpec = {
 
                             if (targetState > initialState) {
-                                (slideInHorizontally { it / 2 } + fadeIn()) togetherWith
-                                        (slideOutHorizontally { -it / 2 } + fadeOut())
+                                (slideInHorizontally(animationSpec = motion.spatial.standard.spec()) { it / 2 } + fadeIn(animationSpec = motion.effects.quick.spec())) togetherWith
+                                        (slideOutHorizontally(animationSpec = motion.spatial.standard.scaled(motion.exitSpeedMultiplier).spec()) { -it / 2 } + fadeOut(animationSpec = motion.effects.quick.scaled(motion.exitSpeedMultiplier).spec()))
                             } else {
-                                (slideInHorizontally { -it / 2 } + fadeIn()) togetherWith
-                                        (slideOutHorizontally { it / 2 } + fadeOut())
+                                (slideInHorizontally(animationSpec = motion.spatial.standard.spec()) { -it / 2 } + fadeIn(animationSpec = motion.effects.quick.spec())) togetherWith
+                                        (slideOutHorizontally(animationSpec = motion.spatial.standard.scaled(motion.exitSpeedMultiplier).spec()) { it / 2 } + fadeOut(animationSpec = motion.effects.quick.scaled(motion.exitSpeedMultiplier).spec()))
                             }
                         }
                     ) {
@@ -130,7 +131,7 @@ fun FlightUIShowCase(
                     content = {
                         AnimatedContent(
                             transitionSpec = {
-                                (fadeIn() + scaleIn(initialScale = 0.92f)) togetherWith fadeOut()
+                                (fadeIn(animationSpec = motion.effects.quick.spec()) + scaleIn(initialScale = motion.enterScale, animationSpec = motion.spatial.quick.spec())) togetherWith fadeOut(animationSpec = motion.effects.quick.scaled(motion.exitSpeedMultiplier).spec())
                             },
                             targetState = isReturn
                         ){
@@ -152,11 +153,11 @@ fun FlightUIShowCase(
                         transitionSpec = {
 
                             if (targetState > initialState) {
-                                (slideInHorizontally { it / 2 } + fadeIn()) togetherWith
-                                        (slideOutHorizontally { -it / 2 } + fadeOut())
+                                (slideInHorizontally(animationSpec = motion.spatial.standard.spec()) { it / 2 } + fadeIn(animationSpec = motion.effects.quick.spec())) togetherWith
+                                        (slideOutHorizontally(animationSpec = motion.spatial.standard.scaled(motion.exitSpeedMultiplier).spec()) { -it / 2 } + fadeOut(animationSpec = motion.effects.quick.scaled(motion.exitSpeedMultiplier).spec()))
                             } else {
-                                (slideInHorizontally { -it / 2 } + fadeIn()) togetherWith
-                                        (slideOutHorizontally { it / 2 } + fadeOut())
+                                (slideInHorizontally(animationSpec = motion.spatial.standard.spec()) { -it / 2 } + fadeIn(animationSpec = motion.effects.quick.spec())) togetherWith
+                                        (slideOutHorizontally(animationSpec = motion.spatial.standard.scaled(motion.exitSpeedMultiplier).spec()) { it / 2 } + fadeOut(animationSpec = motion.effects.quick.scaled(motion.exitSpeedMultiplier).spec()))
                             }
                         }
                     ){
@@ -188,8 +189,8 @@ fun FlightUIShowCase(
                     AnimatedContent(
                         targetState = isReturn,
                         transitionSpec = {
-                            slideInVertically { it } + fadeIn() togetherWith
-                                    slideOutVertically { -it } + fadeOut()
+                            slideInVertically(animationSpec = motion.spatial.standard.spec()) { it } + fadeIn(animationSpec = motion.effects.quick.spec()) togetherWith
+                                    slideOutVertically(animationSpec = motion.spatial.standard.scaled(motion.exitSpeedMultiplier).spec()) { -it } + fadeOut(animationSpec = motion.effects.quick.scaled(motion.exitSpeedMultiplier).spec())
                         }
                     ){
                         if (it){
@@ -225,8 +226,8 @@ fun FlightUIShowCase(
                    AnimatedContent(
                        targetState = isReturn,
                        transitionSpec = {
-                           slideInVertically { it } + fadeIn() togetherWith
-                                   slideOutVertically { -it } + fadeOut()
+                           slideInVertically(animationSpec = motion.spatial.standard.spec()) { it } + fadeIn(animationSpec = motion.effects.quick.spec()) togetherWith
+                                   slideOutVertically(animationSpec = motion.spatial.standard.scaled(motion.exitSpeedMultiplier).spec()) { -it } + fadeOut(animationSpec = motion.effects.quick.scaled(motion.exitSpeedMultiplier).spec())
                        }
                    ){
                        if (it){
@@ -272,8 +273,9 @@ fun FlightUIShowCase(
                            targetState = isReturn,
                            transitionSpec = {
                                slideInVertically(
-                               ) { it/2} + fadeIn() togetherWith
-                                       slideOutVertically { -it } + fadeOut()
+                                   animationSpec = motion.spatial.standard.spec()
+                               ) { it/2} + fadeIn(animationSpec = motion.effects.quick.spec()) togetherWith
+                                       slideOutVertically(animationSpec = motion.spatial.standard.scaled(motion.exitSpeedMultiplier).spec()) { -it } + fadeOut(animationSpec = motion.effects.quick.scaled(motion.exitSpeedMultiplier).spec())
                            }
                        ){
                            if (it){
@@ -315,8 +317,8 @@ fun FlightUIShowCase(
                         AnimatedContent(
                             targetState = isReturn,
                             transitionSpec = {
-                                slideInVertically { it } + fadeIn() togetherWith
-                                        slideOutVertically { -it } + fadeOut()
+                                slideInVertically(animationSpec = motion.spatial.standard.spec()) { it } + fadeIn(animationSpec = motion.effects.quick.spec()) togetherWith
+                                        slideOutVertically(animationSpec = motion.spatial.standard.scaled(motion.exitSpeedMultiplier).spec()) { -it } + fadeOut(animationSpec = motion.effects.quick.scaled(motion.exitSpeedMultiplier).spec())
                             }
                         ){
                             if (it){
@@ -358,8 +360,8 @@ fun FlightUIShowCase(
                         AnimatedContent(
                             targetState = isReturn,
                             transitionSpec = {
-                                slideInVertically { it } + fadeIn() togetherWith
-                                        slideOutVertically { -it } + fadeOut()
+                                slideInVertically(animationSpec = motion.spatial.standard.spec()) { it } + fadeIn(animationSpec = motion.effects.quick.spec()) togetherWith
+                                        slideOutVertically(animationSpec = motion.spatial.standard.scaled(motion.exitSpeedMultiplier).spec()) { -it } + fadeOut(animationSpec = motion.effects.quick.scaled(motion.exitSpeedMultiplier).spec())
                             }
                         ){
                             if (it){

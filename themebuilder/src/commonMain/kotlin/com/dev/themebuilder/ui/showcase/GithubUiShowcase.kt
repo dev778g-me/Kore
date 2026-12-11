@@ -7,11 +7,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -63,14 +64,14 @@ fun GithubUIShowcase(
         )
 
     )
-    val githubUsers = rememberSaveable {
+    val githubUsers = remember {
         mutableStateListOf(
-            "dev@kore.com",
-            "krishna@kore.com"
+            TextFieldState("dev@kore.com"),
+            TextFieldState("krishna@kore.com"),
         )
     }
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
-    var newMembers by rememberSaveable { mutableStateOf("") }
+    val newMembers = remember { TextFieldState("") }
 
     Card(
 
@@ -143,8 +144,7 @@ fun GithubUIShowcase(
 
             )
 
-            githubUsers.forEachIndexed { index, value ->
-
+            githubUsers.forEach { user ->
                 HorizontalStack {
                     OutlinedTextField(
                         description = {
@@ -155,13 +155,8 @@ fun GithubUIShowcase(
                             )
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        value = value,
-                        onValueChange = {
-                            githubUsers[index] = it
-                        }
+                        state = user,
                     )
-
-
                 }
             }
 
@@ -180,17 +175,15 @@ fun GithubUIShowcase(
                 placeholder = {
                     Text("Enter Email Address")
                 },
-                value = newMembers,
-                onValueChange = {
-                    newMembers = it
-                }
+                state = newMembers,
             )
 
             PrimaryButton(
                 modifier = Modifier.fillMaxWidth(),
                 onClick = {
-                    if (newMembers.isNotEmpty() && newMembers.isNotBlank()) {
-                        githubUsers.add(newMembers)
+                    val email = newMembers.text.toString()
+                    if (email.isNotBlank()) {
+                        githubUsers.add(TextFieldState(email))
                     }
                 },
 

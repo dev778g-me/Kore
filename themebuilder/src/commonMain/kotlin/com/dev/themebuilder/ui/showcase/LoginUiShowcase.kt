@@ -7,11 +7,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,9 +42,8 @@ import org.jetbrains.compose.resources.painterResource
 fun LoginUiShowcase(
     modifier: Modifier = Modifier
 ){
-    var emailText by rememberSaveable(){ mutableStateOf("") }
-    var passwordText by rememberSaveable(){mutableStateOf("")}
-    var showPassWord by rememberSaveable(){mutableStateOf(false)}
+    val emailText = remember { TextFieldState("") }
+    val passwordText = remember { TextFieldState("") }
     Card {
         VerticalStack(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -87,10 +84,7 @@ fun LoginUiShowcase(
 
             OutlinedTextField(
                 modifier = Modifier.fillMaxWidth(),
-                value = emailText,
-                onValueChange = {
-                    emailText = it
-                },
+                state = emailText,
                 placeholder = {
                     Text(
                         "Enter email here "
@@ -112,10 +106,7 @@ fun LoginUiShowcase(
 
             OutlinedTextField(
                 modifier = Modifier.fillMaxWidth(),
-                value = passwordText,
-                onValueChange = {
-                    passwordText = it
-                },
+                state = passwordText,
                 placeholder = {
                     Text(
                         "Enter password here"

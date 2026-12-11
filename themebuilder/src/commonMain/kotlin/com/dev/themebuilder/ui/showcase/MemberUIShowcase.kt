@@ -2,11 +2,11 @@ package com.dev.themebuilder.ui.showcase
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.Checkbox
-import androidx.compose.material.TextField
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -26,9 +26,7 @@ fun MemberUiShowCase(
     modifier: Modifier = Modifier
 ){
 
-    var tag by rememberSaveable(){
-        mutableStateOf("")
-    }
+    val tag = remember { TextFieldState("") }
 
     var displayChecked by rememberSaveable {mutableStateOf(false)}
     var disableComments by rememberSaveable {mutableStateOf(false)}
@@ -42,10 +40,7 @@ fun MemberUiShowCase(
 
         OutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
-            value = tag,
-            onValueChange = {
-                tag = it
-            }
+            state = tag,
         )
 
         Text("Member with access")

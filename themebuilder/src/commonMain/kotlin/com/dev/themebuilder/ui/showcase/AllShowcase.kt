@@ -1,18 +1,14 @@
 package com.dev.themebuilder.ui.showcase
 
-import androidx.compose.material.ButtonDefaults
-import androidx.compose.material.Text
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.dev.kore.components.buttons.PrimaryButton
-import com.dev.kore.components.stack.VerticalStack
-import com.dev.kore.themes.KoreTheme
 
 @Composable
 fun AllShowCase(
     modifier: Modifier = Modifier
 ){
-    ShowCase {
+    ShowCase(modifier = modifier.fillMaxSize()) {
 
         item {
             ColorsShowCase()
