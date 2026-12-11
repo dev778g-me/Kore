@@ -19,6 +19,8 @@ fun BuilderTheme(
     val provideSizes by viewModel.provideSizes.collectAsStateWithLifecycle()
     val builderLightScheme by viewModel.currentLightColorScheme.collectAsStateWithLifecycle()
     val builderDarkScheme by viewModel.currentDarkColorScheme.collectAsStateWithLifecycle()
+    val motionPreset by viewModel.currentMotionPreset.collectAsStateWithLifecycle()
+    val indicationType by viewModel.currentIndicationType.collectAsStateWithLifecycle()
 
     val shape by viewModel.currentShape.collectAsStateWithLifecycle()
 
@@ -26,7 +28,9 @@ fun BuilderTheme(
         shapes = shape,
         sizes = provideSizes,
         content = content,
-        colorScheme = if (isDark) builderDarkScheme else builderLightScheme
+        colorScheme = if (isDark) builderDarkScheme else builderLightScheme,
+        motion = motionPreset.toConfig(),
+        indicationType = indicationType,
     )
 
 }

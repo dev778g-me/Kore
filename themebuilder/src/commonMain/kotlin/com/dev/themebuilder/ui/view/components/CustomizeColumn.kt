@@ -6,14 +6,18 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
@@ -26,6 +30,8 @@ import com.dev.kore.components.icon.Icon
 import com.dev.kore.components.listtile.ListTileDefaults
 import com.dev.kore.components.stack.VerticalStack
 import com.dev.kore.components.text.Text
+import com.dev.kore.motions.MotionPreset
+import com.dev.kore.themes.IndicationType
 import com.dev.kore.themes.KoreTheme
 import com.dev.kore.utilities.extensions.color
 import com.dev.themebuilder.ui.models.PrimaryColorSource
@@ -38,6 +44,8 @@ import com.dev.themebuilder.ui.models.tailWindPrimaryColorsList
 import com.dev.themebuilder.ui.view.components.logo.RadixLogo
 import com.dev.themebuilder.ui.view.components.logo.TailwindCss
 import com.dev.themebuilder.ui.viewmodel.ThemeViewModel
+import com.phosphor.icons.PhIcons
+import com.phosphor.icons.regular.CaretDown
 
 @Composable
 fun CustomizeColumn(
@@ -53,10 +61,14 @@ fun CustomizeColumn(
     val sizes by viewModel.currentSize.collectAsStateWithLifecycle()
     val shapeType by viewModel.provideShapeType .collectAsStateWithLifecycle()
     val shapeRadius by viewModel.shaprRadius.collectAsStateWithLifecycle()
+    val motionPreset by viewModel.currentMotionPreset.collectAsStateWithLifecycle()
+    val indicationType by viewModel.currentIndicationType.collectAsStateWithLifecycle()
 
     var showShapeType by remember { mutableStateOf(false) }
     var showShapeRadius by remember { mutableStateOf(false) }
     var showSizes by remember { mutableStateOf(false) }
+    var showMotion by remember { mutableStateOf(false) }
+    var showIndication by remember { mutableStateOf(false) }
     var showPrimary by remember { mutableStateOf(false) }
     var showPrimarySource by remember { mutableStateOf(false) }
     var showNeutralColors by remember { mutableStateOf(false) }
@@ -66,9 +78,13 @@ fun CustomizeColumn(
     val isTailwind = primarySource == PrimaryColorSource.Tailwind
 
     VerticalStack(
-        modifier = modifier.sizeIn(
-            maxWidth = 200.dp
-        )
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        spacing = KoreTheme.sizes.sm,
+        verticalAlignment = Alignment.Top,
+        horizontalAlignment = Alignment.Start,
     ) {
         Text(
            text = "Customize",
@@ -76,7 +92,7 @@ fun CustomizeColumn(
         )
 
         CustomizeColumnItem(
-            overlineText = "Primary Color",
+            overlineText = "Primary color",
             titleText = if (isTailwind) tailWindPrimary.name else primary.name,
             onClick = { showPrimary = true },
             trailing = {
@@ -150,7 +166,7 @@ fun CustomizeColumn(
         )
 
         CustomizeColumnItem(
-            overlineText = "Primary Color Source",
+            overlineText = "Color source",
             titleText = primarySource.name,
             onClick = {
                 showPrimarySource = true
@@ -255,7 +271,7 @@ fun CustomizeColumn(
                 if (primary == complementary) {
                     primary.complementaryName!!
                 } else {
-                    complementary.name!!
+                    complementary.name
                 }
             },
             onClick = { showComplementaryColors = true },
@@ -322,7 +338,7 @@ fun CustomizeColumn(
         )
 
         CustomizeColumnItem(
-            overlineText = "Neutral Colors",
+            overlineText = "Neutral color",
             titleText = neutral.name,
             onClick = {
                 showNeutralColors = true
@@ -369,12 +385,17 @@ fun CustomizeColumn(
 
         CustomizeColumnItem(
             enabled = !isRectSelected,
-            overlineText = "ShapeType",
+            overlineText = "Shape type",
             titleText = shapeType.name,
             onClick = {
                 showShapeType = true
             },
             trailing = {
+                Icon(
+                    imageVector = PhIcons.Regular.CaretDown,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp)
+                )
                 DropDown(
                     borderStroke = BorderStroke(
                         width = 2.dp,
@@ -413,12 +434,17 @@ fun CustomizeColumn(
 
         CustomizeColumnItem(
 
-            overlineText = "ShapeRadius",
+            overlineText = "Shape radius",
             titleText = "$shapeRadius",
             onClick = {
                 showShapeRadius = true
             },
             trailing = {
+                Icon(
+                    imageVector = PhIcons.Regular.CaretDown,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp)
+                )
                 DropDown(
                     borderStroke = BorderStroke(
                         width = 2.dp,
@@ -451,6 +477,11 @@ fun CustomizeColumn(
                 showSizes = true
             },
             trailing = {
+                Icon(
+                    imageVector = PhIcons.Regular.CaretDown,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp)
+                )
                 DropDown(
                     borderStroke = BorderStroke(
                         width = 2.dp,
@@ -481,7 +512,81 @@ fun CustomizeColumn(
             }
         )
 
+        CustomizeColumnItem(
+            overlineText = "Motion",
+            titleText = motionPreset.name,
+            onClick = {
+                showMotion = true
+            },
+            trailing = {
+                Icon(
+                    imageVector = PhIcons.Regular.CaretDown,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp)
+                )
+                DropDown(
+                    borderStroke = BorderStroke(
+                        width = 2.dp,
+                        color = KoreTheme.colorScheme.backGroundVariant
+                    ),
+                    expanded = showMotion,
+                    onDismissRequest = {
+                        showMotion = false
+                    },
+                    content = {
+                        MotionPreset.entries.forEach {
+                            ClickableItem(
+                                onClick = {
+                                    showMotion = false
+                                    viewModel.changeMotionPreset(it)
+                                },
+                                title = {
+                                    Text(it.name)
+                                }
+                            )
+                        }
+                    }
+                )
+            }
+        )
 
+        CustomizeColumnItem(
+            overlineText = "Indication",
+            titleText = indicationType.name,
+            onClick = {
+                showIndication = true
+            },
+            trailing = {
+                Icon(
+                    imageVector = PhIcons.Regular.CaretDown,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp)
+                )
+                DropDown(
+                    borderStroke = BorderStroke(
+                        width = 2.dp,
+                        color = KoreTheme.colorScheme.backGroundVariant
+                    ),
+                    expanded = showIndication,
+                    onDismissRequest = {
+                        showIndication = false
+                    },
+                    content = {
+                        IndicationType.entries.forEach {
+                            ClickableItem(
+                                onClick = {
+                                    showIndication = false
+                                    viewModel.changeIndicationType(it)
+                                },
+                                title = {
+                                    Text(it.name)
+                                }
+                            )
+                        }
+                    }
+                )
+            }
+        )
 
     }
 }

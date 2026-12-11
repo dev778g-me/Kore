@@ -2,6 +2,8 @@ package com.dev.themebuilder.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import co.touchlab.kermit.Logger
+import com.dev.kore.motions.MotionPreset
+import com.dev.kore.themes.IndicationType
 import com.dev.kore.themes.KoreColorScheme
 import com.dev.kore.themes.KoreDefaults
 import com.dev.kore.themes.KoreShapes
@@ -472,6 +474,20 @@ fun provideLightComplementaryColors(
 
     private var _provideSizes = MutableStateFlow(balancedSizes)
     val provideSizes : StateFlow<KoreSizes> = _provideSizes
+
+    private var _currentMotionPreset = MutableStateFlow(MotionPreset.Expressive)
+    val currentMotionPreset: StateFlow<MotionPreset> = _currentMotionPreset
+
+    fun changeMotionPreset(motionPreset: MotionPreset) {
+        _currentMotionPreset.value = motionPreset
+    }
+
+    private var _currentIndicationType = MutableStateFlow(KoreDefaults.defaultIndicationType)
+    val currentIndicationType: StateFlow<IndicationType> = _currentIndicationType
+
+    fun changeIndicationType(indicationType: IndicationType) {
+        _currentIndicationType.value = indicationType
+    }
 
 
     /**

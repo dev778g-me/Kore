@@ -6,6 +6,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -16,6 +18,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dev.kore.components.appbar.Appbar
 import com.dev.kore.components.buttons.GhostIconButton
 import com.dev.kore.components.buttons.PrimaryButton
+import com.dev.kore.components.buttons.PrimaryIconButton
 import com.dev.kore.components.icon.Icon
 import com.dev.kore.components.scaffold.Scaffold
 import com.dev.kore.components.stack.HorizontalStack
@@ -41,55 +44,73 @@ fun BuilderScaffold(
     val currentSizes by viewModel.provideSizes.collectAsStateWithLifecycle()
     val currentShapes by viewModel.currentShape.collectAsStateWithLifecycle()
     val currentSource by viewModel.currentPrimaryColorSource.collectAsStateWithLifecycle()
+    val motionPreset by viewModel.currentMotionPreset.collectAsStateWithLifecycle()
+    val indicationType by viewModel.currentIndicationType.collectAsStateWithLifecycle()
+
+    val exportTheme = {
+        val themeCode = ExportUtils.exportTheme(
+            darkColorScheme = darkColorScheme,
+            lightColorScheme = lightColorScheme,
+            currentSizes = currentSizes,
+            currentShapes = currentShapes,
+            colorSource = currentSource,
+            motionPreset = motionPreset,
+            indicationType = indicationType
+        )
+        saveThemeFile(themeCode, "theme.kt")
+    }
 
     Scaffold(
         appBar = {
-            Appbar(
-                elevation = 0.dp,
-                title = {
-                    Text("Create",)
-                },
-                appBarAction = {
-                    GhostIconButton(
-                        modifier = Modifier.padding(end = 8.dp),
-                        onClick = onThemeChange
-                    ) {
-                        AnimatedContent(
-                            targetState = isDark,
-                            transitionSpec = {
-                                scaleIn() + fadeIn() togetherWith scaleOut() + fadeOut()
-                            }
-                        ) {
-                            Icon(
-                                imageVector = if (it) PhIcons.Regular.Moon else PhIcons.Regular.Sun,
-                                contentDescription = ""
-                            )
-                        }
-                    }
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val compact = maxWidth < 520.dp
 
-                    PrimaryButton(
-                        onClick = {
-                            val themeCode = ExportUtils.exportTheme(
-                                darkColorScheme = darkColorScheme,
-                                lightColorScheme = lightColorScheme,
-                                currentSizes = currentSizes,
-                                currentShapes = currentShapes,
-                                colorSource = currentSource
-                            )
-                            saveThemeFile(themeCode, "theme.kt")
+                Appbar(
+                    elevation = 0.dp,
+                    title = {
+                        Text("Create")
+                    },
+                    appBarAction = {
+                        GhostIconButton(
+                            modifier = Modifier.padding(end = 8.dp),
+                            onClick = onThemeChange
+                        ) {
+                            AnimatedContent(
+                                targetState = isDark,
+                                transitionSpec = {
+                                    scaleIn() + fadeIn() togetherWith scaleOut() + fadeOut()
+                                }
+                            ) {
+                                Icon(
+                                    imageVector = if (it) PhIcons.Regular.Moon else PhIcons.Regular.Sun,
+                                    contentDescription = ""
+                                )
+                            }
                         }
-                    ) {
-                        HorizontalStack(spacing = 4.dp) {
-                            Icon(
-                                imageVector = PhIcons.Regular.FloppyDisk,
-                                contentDescription = "Save",
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Text("Export")
+
+                        if (compact) {
+                            PrimaryIconButton(onClick = exportTheme) {
+                                Icon(
+                                    imageVector = PhIcons.Regular.FloppyDisk,
+                                    contentDescription = "Export theme",
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        } else {
+                            PrimaryButton(onClick = exportTheme) {
+                                HorizontalStack(spacing = 4.dp) {
+                                    Icon(
+                                        imageVector = PhIcons.Regular.FloppyDisk,
+                                        contentDescription = "Save",
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Text("Export")
+                                }
+                            }
                         }
                     }
-                }
-            )
+                )
+            }
         }
     ) { paddingValues ->
         ThemeCreationScreen(

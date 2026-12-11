@@ -8,6 +8,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Density
+import com.dev.kore.motions.MotionPreset
+import com.dev.kore.themes.IndicationType
 import com.dev.kore.themes.KoreColorScheme
 import com.dev.kore.themes.KoreShapes
 import com.dev.kore.themes.KoreSizes
@@ -24,6 +26,8 @@ object ExportUtils {
       colorSource: PrimaryColorSource,
       currentSizes: KoreSizes,
       currentShapes: KoreShapes,
+      motionPreset: MotionPreset,
+      indicationType: IndicationType,
    ): String {
 
 
@@ -43,6 +47,8 @@ object ExportUtils {
         import com.dev.kore.themes.KoreSizes
         import com.dev.kore.themes.KoreTheme
         import com.dev.kore.themes.KoreTypography
+        import com.dev.kore.themes.IndicationType
+        import com.dev.kore.motions.MotionPreset
         import com.dev.kore.themes.colors.TailwindColors
         import com.dev.kore.themes.colors.RadixColors
         import androidx.compose.ui.graphics.Color
@@ -121,6 +127,8 @@ object ExportUtils {
             darkTheme: Boolean = isSystemInDarkTheme(),
             shape: KoreShapes = shapes,
             size: KoreSizes = sizes,
+            motion: MotionPreset = MotionPreset.$${motionPreset.name},
+            indication: IndicationType = IndicationType.$${indicationType.name},
             content: @Composable () -> Unit
         ) {
             val colorScheme = if(darkTheme) darkColorScheme else lightColorScheme
@@ -129,6 +137,8 @@ object ExportUtils {
                shapes = shape,
                sizes = size,
                colorScheme = colorScheme,
+               motion = motion.toConfig(),
+               indicationType = indication,
             ) {
                 content()
             }
