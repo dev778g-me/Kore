@@ -661,8 +661,6 @@
         display: flex;
         flex-direction: column;
         gap: 0.72rem;
-        transform-origin: 50% 18%;
-        will-change: transform;
     }
 
     .kh-tile--motion .kh-m-screen-head {
@@ -1735,7 +1733,6 @@
         ).matches;
 
         const configThumb = $("[data-config-thumb]");
-        const screenBody = $("[data-screen-body]");
         const pinnedCountEl = $("[data-pinned-count]");
         const filterThumb = $("[data-filter-thumb]");
         const filterBtns = [...tile.querySelectorAll("[data-filter]")];
@@ -2713,13 +2710,6 @@
 
         function paint() {
             const p = sheetSpring.x;
-            const clampedP = Math.max(0, Math.min(1.12, p));
-            const bodyScale = 1 - clampedP * 0.036;
-            const bodyY = -clampedP * 3;
-            screenBody.style.transform =
-                clampedP < 0.001
-                    ? "none"
-                    : `translate3d(0, ${bodyY.toFixed(2)}px, 0) scale(${bodyScale.toFixed(4)})`;
 
             scrim.style.opacity = Math.max(0, Math.min(1, p)).toFixed(3);
             const sY = (1 - p) * metrics.sheetTravel;

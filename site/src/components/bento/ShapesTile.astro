@@ -19,7 +19,7 @@
     </div>
 
     <div class="ks-grid">
-        <div class="ks-stage">
+        <div class="ks-stage" data-zoomed="false">
             <svg
                 id="sg"
                 viewBox="0 0 400 400"
@@ -41,7 +41,8 @@
 
 <style is:global>
     .kh-tile--shapes {
-        --ks-tint: color-mix(in srgb, var(--kore-primary) 14%, transparent);
+        --ks-tint: color-mix(in srgb, var(--kore-primary) 13%, transparent);
+        --ks-delta: color-mix(in srgb, var(--kore-primary) 22%, transparent);
         display: grid;
         gap: 0.85rem;
         align-content: start;
@@ -63,7 +64,6 @@
         align-items: start;
     }
 
-    /* Plot */
     .ks-stage {
         position: relative;
         border-radius: 1.1rem;
@@ -71,6 +71,12 @@
         background: var(--kore-surface);
         padding: 0.9rem;
         overflow: hidden;
+        user-select: none;
+        touch-action: none;
+    }
+
+    .ks-stage[data-zoomed="true"] {
+        cursor: zoom-out;
     }
 
     #sg {
@@ -84,67 +90,151 @@
 
     #sg .grid {
         stroke: var(--kore-on-background-variant);
-        stroke-opacity: 0.16;
+        stroke-opacity: 0.14;
         stroke-width: 1;
+        vector-effect: non-scaling-stroke;
     }
+
     #sg .frame {
         stroke: var(--kore-on-background-variant);
-        stroke-opacity: 0.3;
+        stroke-opacity: 0.28;
         stroke-width: 1;
         fill: var(--kore-surface);
         fill-opacity: 0.7;
+        vector-effect: non-scaling-stroke;
     }
-    #sg .axis {
-        stroke: var(--kore-on-background-variant);
-        stroke-opacity: 0.6;
-        stroke-width: 1;
-    }
+
+    #sg .axis,
     #sg .tick {
         stroke: var(--kore-on-background-variant);
-        stroke-opacity: 0.6;
+        stroke-opacity: 0.5;
         stroke-width: 1;
+        vector-effect: non-scaling-stroke;
     }
+
     #sg text {
         font-family: var(--sl-font);
         font-size: 10px;
         fill: var(--kore-on-background-variant);
-        fill-opacity: 0.8;
+        fill-opacity: 0.78;
+        pointer-events: none;
     }
-    #sg .mark {
-        fill: var(--kore-surface-bright);
+
+    #sg .guide {
         stroke: var(--kore-primary);
-        stroke-width: 2;
+        stroke-opacity: 0;
+        stroke-width: 1.25;
+        stroke-dasharray: 3 3;
         vector-effect: non-scaling-stroke;
+        transition: stroke-opacity 0.2s;
+        pointer-events: none;
+    }
+
+    #sg .guide.is-visible {
+        stroke-opacity: 0.55;
+    }
+
+    #sg .bracket {
+        fill: none;
+        stroke: var(--kore-primary);
+        stroke-width: 1.6;
+        stroke-linejoin: round;
+        stroke-opacity: 0;
+        vector-effect: non-scaling-stroke;
+        transition: stroke-opacity 0.18s;
+        pointer-events: none;
+    }
+
+    #sg .bracket.is-visible {
+        stroke-opacity: 0.75;
+    }
+
+    #sg .corner-hit {
+        fill: transparent;
+        pointer-events: all;
+        cursor: zoom-in;
+    }
+
+    .ks-stage[data-zoomed="true"] #sg .corner-hit {
+        cursor: zoom-out;
+    }
+
+    #sg .delta {
+        fill: var(--ks-delta);
+        fill-rule: evenodd;
+        opacity: 0;
+        transition: opacity 0.2s;
+        pointer-events: none;
+    }
+
+    #sg .delta.is-visible {
+        opacity: 1;
+    }
+
+    #sg .preview {
+        fill: none;
+        stroke: var(--kore-primary);
+        stroke-width: 1.75;
+        stroke-opacity: 0;
+        stroke-dasharray: 4 4;
+        vector-effect: non-scaling-stroke;
+        transition: stroke-opacity 0.18s;
+        pointer-events: none;
+    }
+
+    #sg .preview.is-visible {
+        stroke-opacity: 0.45;
     }
 
     #sg .shape {
         fill: none;
         stroke-linejoin: round;
         vector-effect: non-scaling-stroke;
+        pointer-events: none;
         transition:
-            stroke 0.25s,
-            fill 0.25s,
-            stroke-width 0.25s,
-            stroke-opacity 0.25s;
+            stroke 0.22s,
+            fill 0.22s,
+            stroke-width 0.22s,
+            stroke-opacity 0.22s;
     }
 
     #sg .shape.is-ghost {
         stroke: var(--kore-on-background-variant);
-        stroke-opacity: 0.7;
-        stroke-width: 2;
+        stroke-opacity: 0.55;
+        stroke-width: 1.75;
         stroke-dasharray: 5 5;
     }
 
     #sg .shape.is-active {
         stroke: var(--kore-primary);
-        stroke-width: 3.5;
+        stroke-width: 3.25;
         fill: var(--ks-tint);
     }
 
-    /* Switch */
-    .ks-side {
-        display: grid;
-        gap: 0.75rem;
+    #sg .mark-hit {
+        fill: transparent;
+        cursor: grab;
+    }
+
+    #sg .mark-hit.is-dragging {
+        cursor: grabbing;
+    }
+
+    #sg .mark {
+        fill: var(--kore-surface-bright);
+        stroke: var(--kore-primary);
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+        pointer-events: none;
+        transition:
+            fill 0.16s,
+            stroke-width 0.16s;
+    }
+
+    #sg .mark.is-lit,
+    #sg .mark.is-dragging {
+        fill: var(--kore-primary);
+        stroke-width: 2.5;
     }
 
     .ks-switch {
@@ -164,22 +254,25 @@
         color: var(--kore-on-background-variant);
         cursor: pointer;
         transition:
-            background 0.2s,
-            color 0.2s;
+            background 0.2s ease,
+            color 0.2s ease;
     }
 
     .ks-switch-opt:hover {
         color: var(--kore-on-background);
     }
+
     .ks-switch-opt:has(input:checked) {
         background: var(--kore-surface-bright);
         color: var(--kore-on-background);
         font-weight: 600;
     }
+
     .ks-switch-opt:has(input:focus-visible) {
         outline: 2px solid var(--kore-primary);
         outline-offset: 2px;
     }
+
     .ks-switch-opt input {
         position: absolute;
         width: 1px;
@@ -188,13 +281,19 @@
         margin: 0;
     }
 
-    /* Tokens: each card wears its own corner radius */
+    /* Token cards */
+    .ks-side {
+        display: grid;
+        gap: 0.75rem;
+    }
+
     .ks-tokens {
         display: grid;
         gap: 0.5rem;
     }
 
     .ks-tokens button {
+        position: relative;
         display: flex;
         align-items: center;
         gap: 0.75rem;
@@ -211,6 +310,7 @@
             background 0.2s,
             border-color 0.2s,
             box-shadow 0.2s,
+            transform 0.16s,
             border-radius 0.25s;
     }
 
@@ -223,6 +323,11 @@
     .ks-tokens button:hover {
         background: var(--kore-surface-bright);
     }
+
+    .ks-tokens button:active {
+        transform: scale(0.985);
+    }
+
     .ks-tokens button:focus-visible {
         outline: 2px solid var(--kore-primary);
         outline-offset: 2px;
@@ -232,6 +337,24 @@
         background: var(--kore-surface-bright);
         border-color: var(--kore-primary);
         box-shadow: 0 0 0 1px var(--kore-primary);
+    }
+
+    .ks-tokens .t-dot {
+        margin-left: auto;
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: var(--kore-primary);
+        opacity: 0;
+        transform: scale(0.4);
+        transition:
+            opacity 0.2s,
+            transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ks-tokens button[aria-pressed="true"] .t-dot {
+        opacity: 1;
+        transform: scale(1);
     }
 
     .ks-tokens .t-name {
@@ -259,6 +382,7 @@
         stroke-linecap: round;
         stroke-linejoin: round;
         overflow: visible;
+        transition: stroke 0.2s;
     }
 
     .ks-tokens button[aria-pressed="true"] .t-glyph {
@@ -267,8 +391,14 @@
 
     @media (prefers-reduced-motion: reduce) {
         #sg .shape,
+        #sg .guide,
+        #sg .bracket,
+        #sg .delta,
+        #sg .preview,
+        #sg .mark,
+        .ks-switch-opt,
         .ks-tokens button,
-        .ks-switch-opt {
+        .ks-tokens .t-dot {
             transition: none;
         }
     }
@@ -296,42 +426,76 @@
             "(prefers-reduced-motion: reduce)",
         ).matches;
 
-        const sg = $("#sg"),
-            stokens = $("#stokens");
+        const stage = $(".ks-stage");
+        const sg = $("#sg");
+        const stokens = $("#stokens");
 
-        // Shape tokens in dp. The plot represents a square with a half-extent of HALF dp.
         const HALF = 34;
         const TOKENS = { xs: 8, sm: 12, md: 16, lg: 24, xl: 34 };
+        const TOKEN_KEYS = Object.keys(TOKENS);
+        const N_ROUNDED = 2;
+        const N_SQUIRCLE = 4;
+        const SMOOTH = 1.3;
 
-        const N_ROUNDED = 2; // circular corner
-        const N_SQUIRCLE = 4; // superellipse exponent
-        const SMOOTH = 1.3; // squircle corner reaches further along each edge
-
-        // Plot geometry: unit square -> 300px, centred in a 400 viewBox.
         const C = 200,
             U = 150;
         const X = (x) => C + U * x;
         const Y = (y) => C - U * y;
+        const invX = (px) => (px - C) / U;
+        const invY = (py) => (C - py) / U;
+
+        const CORNERS = [
+            { id: "tr", sx: 1, sy: 1, marks: [0, 7], vb: [195, 25, 180, 180] },
+            { id: "tl", sx: -1, sy: 1, marks: [1, 2], vb: [25, 25, 180, 180] },
+            {
+                id: "bl",
+                sx: -1,
+                sy: -1,
+                marks: [3, 4],
+                vb: [25, 195, 180, 180],
+            },
+            {
+                id: "br",
+                sx: 1,
+                sy: -1,
+                marks: [5, 6],
+                vb: [195, 195, 180, 180],
+            },
+        ];
+        const FULL_VB = [0, 0, 400, 400];
 
         let mode = "squircle";
         let token = "md";
         const norm = (k) => TOKENS[k] / HALF;
+
         let rCur = norm(token),
             rFrom = rCur,
             rTo = rCur,
-            t0 = 0,
-            raf = 0;
+            rT0 = 0;
+        let mCur = 1,
+            mFrom = 1,
+            mTo = 1,
+            mT0 = 0; // 0 = rounded, 1 = squircle
+        let vbCur = [...FULL_VB],
+            vbFrom = [...FULL_VB],
+            vbTo = [...FULL_VB],
+            vbT0 = 0;
 
-        // Closed outline of a rounded square (half-extent 1). Every corner is the arc
-        // |x/rho|^n + |y/rho|^n = 1 inside a rho x rho box: n = 2 is a circle, n = 4 a squircle.
+        let zoomedCorner = null;
+        let hoveredCorner = null;
+        let draggingMark = -1;
+        let raf = 0;
+
+        const ease = (t) => 1 - Math.pow(1 - t, 4);
+
         function outline(n, rho, steps = 28) {
             const p = 2 / n;
             const pts = [];
             const corners = [
-                (c, s) => [1 - rho + rho * c, 1 - rho + rho * s], // top right
-                (c, s) => [-(1 - rho) - rho * s, 1 - rho + rho * c], // top left
-                (c, s) => [-(1 - rho) - rho * c, -(1 - rho) - rho * s], // bottom left
-                (c, s) => [1 - rho + rho * s, -(1 - rho) - rho * c], // bottom right
+                (c, s) => [1 - rho + rho * c, 1 - rho + rho * s],
+                (c, s) => [-(1 - rho) - rho * s, 1 - rho + rho * c],
+                (c, s) => [-(1 - rho) - rho * c, -(1 - rho) - rho * s],
+                (c, s) => [1 - rho + rho * s, -(1 - rho) - rho * c],
             ];
             for (const f of corners) {
                 for (let i = 0; i <= steps; i++) {
@@ -345,7 +509,6 @@
             return "M" + pts.join("L") + "Z";
         }
 
-        // Static plot furniture
         let furniture = `<rect class="frame" x="${X(-1)}" y="${Y(1)}" width="${2 * U}" height="${2 * U}"/>`;
         for (const v of [-0.5, 0.5]) {
             furniture += `<line class="grid" x1="${X(v)}" y1="${Y(1)}" x2="${X(v)}" y2="${Y(-1)}"/>`;
@@ -365,27 +528,64 @@
         }
         furniture += `<text x="${X(1) + 8}" y="${Y(0) - 8}">x</text><text x="${X(0) + 8}" y="${Y(1) - 8}">y</text>`;
 
+        let guides = "",
+            brackets = "",
+            hits = "";
+        CORNERS.forEach((c) => {
+            guides += `<line class="guide" data-guide="${c.id}-x"/><line class="guide" data-guide="${c.id}-y"/>`;
+            const bx = c.sx > 0 ? X(1) + 12 : X(-1) - 36;
+            const by = c.sy > 0 ? Y(1) - 36 : Y(-1) + 36;
+            const x0 = c.sx > 0 ? bx : bx + 24;
+            const h = c.sx > 0 ? "h24" : "h-24";
+            const v = c.sy > 0 ? "v24" : "v-24";
+            brackets += `<path class="bracket" data-bracket="${c.id}" d="M${x0} ${by}${h}${v}"/>`;
+            const rx = c.sx > 0 ? C : X(-1) - 24;
+            const ry = c.sy > 0 ? Y(1) - 24 : C;
+            hits += `<rect class="corner-hit" data-corner="${c.id}" x="${rx}" y="${ry}" width="${U + 24}" height="${U + 24}"/>`;
+        });
+
         let marks = "";
-        for (let i = 0; i < 8; i++) marks += `<circle class="mark" r="4.5"/>`;
+        for (let i = 0; i < 8; i++) {
+            marks += `<circle class="mark" data-mark="${i}" r="4.5"/><circle class="mark-hit" data-mark-hit="${i}" r="13"/>`;
+        }
+
         sg.innerHTML =
             furniture +
-            `<path class="shape" id="p-rounded"/><path class="shape" id="p-squircle"/><g id="marks">${marks}</g>`;
+            `<path class="delta" id="p-delta"/>` +
+            `<path class="shape is-ghost" id="p-ghost"/>` +
+            `<path class="preview" id="p-preview"/>` +
+            `<path class="shape is-active" id="p-active"/>` +
+            guides +
+            brackets +
+            hits +
+            `<g id="marks">${marks}</g>`;
+
+        const pDelta = $("#p-delta");
+        const pGhost = $("#p-ghost");
+        const pPreview = $("#p-preview");
+        const pActive = $("#p-active");
         const markEls = [...sg.querySelectorAll(".mark")];
-        const pRounded = $("#p-rounded"),
-            pSquircle = $("#p-squircle");
+        const markHits = [...sg.querySelectorAll(".mark-hit")];
+
+        function activeParams() {
+            const n = N_ROUNDED + (N_SQUIRCLE - N_ROUNDED) * mCur;
+            const reach = 1 + (SMOOTH - 1) * mCur;
+            return { n, reach, rho: Math.min(1, rCur * reach) };
+        }
 
         function draw() {
-            pRounded.setAttribute("d", outline(N_ROUNDED, Math.min(1, rCur)));
-            pSquircle.setAttribute(
-                "d",
-                outline(N_SQUIRCLE, Math.min(1, rCur * SMOOTH)),
-            );
+            const { n, rho } = activeParams();
+            const dRounded = outline(N_ROUNDED, Math.min(1, rCur));
+            const dSquircle = outline(N_SQUIRCLE, Math.min(1, rCur * SMOOTH));
+            const dActive = outline(n, rho);
 
-            // Hollow markers where each straight edge hands over to the corner curve.
-            const rho =
-                mode === "rounded"
-                    ? Math.min(1, rCur)
-                    : Math.min(1, rCur * SMOOTH);
+            pActive.setAttribute("d", dActive);
+            pGhost.setAttribute(
+                "d",
+                mode === "squircle" ? dRounded : dSquircle,
+            );
+            pDelta.setAttribute("d", dRounded + " " + dSquircle);
+
             const e = 1 - rho;
             const spots = [
                 [e, 1],
@@ -398,36 +598,42 @@
                 [1, e],
             ];
             spots.forEach(([x, y], i) => {
-                markEls[i].setAttribute("cx", X(x).toFixed(2));
-                markEls[i].setAttribute("cy", Y(y).toFixed(2));
+                const cx = X(x).toFixed(2);
+                const cy = Y(y).toFixed(2);
+                markEls[i].setAttribute("cx", cx);
+                markEls[i].setAttribute("cy", cy);
+                markHits[i].setAttribute("cx", cx);
+                markHits[i].setAttribute("cy", cy);
             });
-        }
 
-        function styleShapes() {
-            const roundedActive = mode === "rounded";
-            pRounded.setAttribute(
-                "class",
-                "shape " + (roundedActive ? "is-active" : "is-ghost"),
+            CORNERS.forEach((c) => {
+                const gx = sg.querySelector(`[data-guide="${c.id}-x"]`);
+                const gy = sg.querySelector(`[data-guide="${c.id}-y"]`);
+                const ex = c.sx * e;
+                const ey = c.sy * e;
+                gx.setAttribute("x1", X(ex).toFixed(2));
+                gx.setAttribute("y1", Y(c.sy).toFixed(2));
+                gx.setAttribute("x2", X(ex).toFixed(2));
+                gx.setAttribute("y2", Y(ey).toFixed(2));
+                gy.setAttribute("x1", X(c.sx).toFixed(2));
+                gy.setAttribute("y1", Y(ey).toFixed(2));
+                gy.setAttribute("x2", X(ex).toFixed(2));
+                gy.setAttribute("y2", Y(ey).toFixed(2));
+            });
+
+            sg.setAttribute(
+                "viewBox",
+                vbCur.map((v) => v.toFixed(2)).join(" "),
             );
-            pSquircle.setAttribute(
-                "class",
-                "shape " + (roundedActive ? "is-ghost" : "is-active"),
-            );
-            // Active shape paints on top, the other one sits underneath as a guide.
-            if (roundedActive) sg.insertBefore(pSquircle, pRounded);
-            else sg.insertBefore(pRounded, pSquircle);
-            tile.dataset.mode = mode;
             renderGlyphs();
-            draw();
         }
 
-        // Small corner icon for each token, drawn with the active corner style.
         function glyphPath(k) {
             const S = 22,
                 o = 3;
-            const squircle = mode === "squircle";
-            const rho = Math.min(S, norm(k) * S * (squircle ? SMOOTH : 1));
-            const p = 2 / (squircle ? N_SQUIRCLE : N_ROUNDED);
+            const { n, reach } = activeParams();
+            const rho = Math.min(S, norm(k) * S * reach);
+            const p = 2 / n;
             let d = `M${o} ${o + S}L${o} ${o + rho}`;
             for (let i = 1; i <= 16; i++) {
                 const phi = (i / 16) * (Math.PI / 2);
@@ -446,27 +652,83 @@
                 );
         }
 
-        function renderTokens() {
-            stokens.innerHTML = "";
-            Object.keys(TOKENS).forEach((k) => {
-                const b = document.createElement("button");
-                b.type = "button";
-                b.dataset.token = k;
-                b.style.setProperty("--r", TOKENS[k] + "px");
-                b.setAttribute("aria-pressed", String(k === token));
-                b.innerHTML = `<svg class="t-glyph" viewBox="0 0 28 28" aria-hidden="true"><path/></svg><span><span class="t-name">${k}</span><small>${TOKENS[k]} dp</small></span>`;
-                b.addEventListener("click", () => selectToken(k));
-                stokens.appendChild(b);
-            });
+        function tick(now) {
+            let active = false;
+
+            if (rT0) {
+                const t = Math.min((now - rT0) / 260, 1);
+                rCur = rFrom + (rTo - rFrom) * ease(t);
+                if (t < 1) active = true;
+                else rT0 = 0;
+            }
+            if (mT0) {
+                const t = Math.min((now - mT0) / 300, 1);
+                mCur = mFrom + (mTo - mFrom) * ease(t);
+                if (t < 1) active = true;
+                else mT0 = 0;
+            }
+            if (vbT0) {
+                const t = Math.min((now - vbT0) / 340, 1);
+                const k = ease(t);
+                for (let i = 0; i < 4; i++) {
+                    vbCur[i] = vbFrom[i] + (vbTo[i] - vbFrom[i]) * k;
+                }
+                if (t < 1) active = true;
+                else vbT0 = 0;
+            }
+
+            draw();
+            raf = active ? requestAnimationFrame(tick) : 0;
         }
 
-        // Ease the corner toward the new token (same curve as the Motion tile's "smooth" tier).
-        const ease = (t) => 1 - Math.pow(1 - t, 4);
-        function step(now) {
-            const t = Math.min((now - t0) / 260, 1);
-            rCur = rFrom + (rTo - rFrom) * ease(t);
-            draw();
-            raf = t < 1 ? requestAnimationFrame(step) : 0;
+        function kick() {
+            if (!raf) raf = requestAnimationFrame(tick);
+        }
+
+        function syncCornerHighlights() {
+            const focusId = zoomedCorner || hoveredCorner;
+            CORNERS.forEach((c) => {
+                const on = c.id === focusId;
+                const br = sg.querySelector(`[data-bracket="${c.id}"]`);
+                br.classList.toggle("is-visible", on && !zoomedCorner);
+                sg.querySelector(`[data-guide="${c.id}-x"]`).classList.toggle(
+                    "is-visible",
+                    on,
+                );
+                sg.querySelector(`[data-guide="${c.id}-y"]`).classList.toggle(
+                    "is-visible",
+                    on,
+                );
+            });
+
+            const litMarks = new Set();
+            if (focusId) {
+                const c = CORNERS.find((x) => x.id === focusId);
+                c.marks.forEach((i) => litMarks.add(i));
+            }
+            markEls.forEach((el, i) =>
+                el.classList.toggle("is-lit", litMarks.has(i)),
+            );
+        }
+
+        function setZoom(cornerId) {
+            zoomedCorner = cornerId;
+            hoveredCorner = null;
+            stage.dataset.zoomed = String(Boolean(cornerId));
+            vbFrom = [...vbCur];
+            vbTo = cornerId
+                ? [...CORNERS.find((c) => c.id === cornerId).vb]
+                : [...FULL_VB];
+            syncCornerHighlights();
+
+            if (reduce) {
+                vbCur = [...vbTo];
+                vbT0 = 0;
+                draw();
+                return;
+            }
+            vbT0 = performance.now();
+            kick();
         }
 
         function selectToken(k) {
@@ -481,27 +743,192 @@
                 );
             rFrom = rCur;
             rTo = norm(k);
-            cancelAnimationFrame(raf);
             if (reduce) {
                 rCur = rTo;
+                rT0 = 0;
                 draw();
                 return;
             }
-            t0 = performance.now();
-            raf = requestAnimationFrame(step);
+            rT0 = performance.now();
+            kick();
         }
 
-        tile.querySelectorAll('input[name="smode"]').forEach((input) => {
+        function setMode(next) {
+            mode = next;
+            tile.dataset.mode = mode;
+            mFrom = mCur;
+            mTo = mode === "squircle" ? 1 : 0;
+            if (reduce) {
+                mCur = mTo;
+                mT0 = 0;
+                draw();
+                return;
+            }
+            mT0 = performance.now();
+            kick();
+        }
+
+        function renderTokens() {
+            stokens.innerHTML = "";
+            TOKEN_KEYS.forEach((k, idx) => {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.dataset.token = k;
+                b.style.setProperty("--r", TOKENS[k] + "px");
+                b.setAttribute("aria-pressed", String(k === token));
+                b.innerHTML = `<svg class="t-glyph" viewBox="0 0 28 28" aria-hidden="true"><path/></svg><span><span class="t-name">${k}</span><small>${TOKENS[k]} dp</small></span><span class="t-dot" aria-hidden="true"></span>`;
+
+                b.addEventListener("click", () => {
+                    pPreview.classList.remove("is-visible");
+                    selectToken(k);
+                });
+
+                b.addEventListener("pointerenter", () => {
+                    if (k === token) return;
+                    const { n, reach } = activeParams();
+                    pPreview.setAttribute(
+                        "d",
+                        outline(n, Math.min(1, norm(k) * reach)),
+                    );
+                    pPreview.classList.add("is-visible");
+                });
+
+                b.addEventListener("pointerleave", () => {
+                    pPreview.classList.remove("is-visible");
+                });
+
+                b.addEventListener("keydown", (e) => {
+                    if (
+                        e.key === "ArrowDown" ||
+                        e.key === "ArrowRight" ||
+                        e.key === "ArrowUp" ||
+                        e.key === "ArrowLeft"
+                    ) {
+                        e.preventDefault();
+                        const dir =
+                            e.key === "ArrowDown" || e.key === "ArrowRight"
+                                ? 1
+                                : -1;
+                        const nextIdx =
+                            (idx + dir + TOKEN_KEYS.length) % TOKEN_KEYS.length;
+                        const nextBtn = stokens.children[nextIdx];
+                        nextBtn.focus();
+                        selectToken(TOKEN_KEYS[nextIdx]);
+                    }
+                });
+
+                stokens.appendChild(b);
+            });
+        }
+
+        sg.querySelectorAll(".corner-hit").forEach((hit) => {
+            hit.addEventListener("click", (e) => {
+                e.stopPropagation();
+                setZoom(zoomedCorner ? null : hit.dataset.corner);
+            });
+        });
+
+        function cornerFromPoint(x, y) {
+            if (Math.abs(x) > 1.14 || Math.abs(y) > 1.14) return null;
+            return `${y >= 0 ? "t" : "b"}${x >= 0 ? "r" : "l"}`;
+        }
+
+        sg.addEventListener("pointermove", (e) => {
+            if (draggingMark !== -1 || zoomedCorner) return;
+            const pt = svgPoint(e);
+            const next = cornerFromPoint(invX(pt.x), invY(pt.y));
+            if (next === hoveredCorner) return;
+            hoveredCorner = next;
+            syncCornerHighlights();
+        });
+
+        sg.addEventListener("pointerleave", () => {
+            if (draggingMark !== -1 || hoveredCorner === null) return;
+            hoveredCorner = null;
+            syncCornerHighlights();
+        });
+
+        stage.addEventListener("click", () => {
+            if (zoomedCorner) setZoom(null);
+        });
+
+        window.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && zoomedCorner) setZoom(null);
+        });
+
+        function svgPoint(e) {
+            const pt = sg.createSVGPoint();
+            pt.x = e.clientX;
+            pt.y = e.clientY;
+            return pt.matrixTransform(sg.getScreenCTM().inverse());
+        }
+
+        markHits.forEach((hit, i) => {
+            hit.addEventListener("pointerdown", (e) => {
+                e.stopPropagation();
+                draggingMark = i;
+                rT0 = 0;
+                hit.setPointerCapture(e.pointerId);
+                hit.classList.add("is-dragging");
+                markEls[i].classList.add("is-dragging");
+            });
+
+            hit.addEventListener("pointermove", (e) => {
+                if (draggingMark !== i) return;
+                const p = svgPoint(e);
+                const horizontal = i === 0 || i === 1 || i === 4 || i === 5;
+                const coord = horizontal
+                    ? Math.abs(invX(p.x))
+                    : Math.abs(invY(p.y));
+                const rho = Math.max(0.12, Math.min(1, 1 - coord));
+                const { reach } = activeParams();
+                rCur = Math.max(0.15, Math.min(1, rho / reach));
+                draw();
+            });
+
+            const endDrag = () => {
+                if (draggingMark !== i) return;
+                draggingMark = -1;
+                hit.classList.remove("is-dragging");
+                markEls[i].classList.remove("is-dragging");
+
+                let closest = TOKEN_KEYS[0];
+                let minDiff = Infinity;
+                for (const k of TOKEN_KEYS) {
+                    const diff = Math.abs(norm(k) - rCur);
+                    if (diff < minDiff) {
+                        minDiff = diff;
+                        closest = k;
+                    }
+                }
+                selectToken(closest);
+            };
+
+            hit.addEventListener("pointerup", endDrag);
+            hit.addEventListener("pointercancel", endDrag);
+        });
+
+        tile.querySelectorAll(".ks-switch-opt").forEach((opt) => {
+            const input = opt.querySelector("input");
             input.checked = input.value === mode;
+
             input.addEventListener("change", () => {
                 if (input.checked) {
-                    mode = input.value;
-                    styleShapes();
+                    pDelta.classList.remove("is-visible");
+                    setMode(input.value);
                 }
+            });
+
+            opt.addEventListener("pointerenter", () => {
+                if (input.value !== mode) pDelta.classList.add("is-visible");
+            });
+
+            opt.addEventListener("pointerleave", () => {
+                pDelta.classList.remove("is-visible");
             });
         });
 
         renderTokens();
-        styleShapes();
+        draw();
     })();
 </script>

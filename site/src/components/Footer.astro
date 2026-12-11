@@ -1,33 +1,46 @@
 ---
 import Pagination from 'virtual:starlight/components/Pagination';
 import SiteTitle from 'virtual:starlight/components/SiteTitle';
+
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isHome = path === '/';
+const year = new Date().getFullYear();
 ---
 
-<div class="kh-footer-wrap">
-    <Pagination />
-    <footer class="kh-footer">
-        <div class="kh-footer-main">
+{!isHome && (
+    <div class="kh-pagination">
+        <Pagination />
+    </div>
+)}
+
+<footer class="kh-footer">
+    <div class="kh-footer-inner">
+        <div class="kh-footer-grid">
             <div class="kh-footer-brand">
                 <SiteTitle />
-                <p>
-                    Pre-styled components, tokens, and themes for Compose
-                    Multiplatform. Make every detail your own.
-                </p>
+                <p class="kh-footer-lede">Build your own Compose design system.</p>
             </div>
+
             <nav class="kh-footer-nav" aria-label="Footer">
-                <div>
+                <div class="kh-footer-col">
                     <p class="kh-footer-title">Product</p>
                     <a href="/create/">Create</a>
-                    <a href="/getting-started/overview/">Docs</a>
                     <a href="/changelog/">Changelog</a>
+                    <a href="/getting-started/overview/">Docs</a>
                 </div>
-                <div>
-                    <p class="kh-footer-title">Resources</p>
+                <div class="kh-footer-col">
+                    <p class="kh-footer-title">Docs</p>
                     <a href="/getting-started/installation/">Installation</a>
                     <a href="/getting-started/quickstart/">Quickstart</a>
                     <a href="/components/buttons/">Components</a>
                 </div>
-                <div>
+                <div class="kh-footer-col">
+                    <p class="kh-footer-title">Components</p>
+                    <a href="/components/colors/">Colors</a>
+                    <a href="/components/typography/">Typography</a>
+                    <a href="/components/motion/">Motion</a>
+                </div>
+                <div class="kh-footer-col">
                     <p class="kh-footer-title">Community</p>
                     <a href="https://github.com/dev778g-me/Kore">GitHub</a>
                     <a href="https://github.com/dev778g-me/Kore/issues">Issues</a>
@@ -37,103 +50,199 @@ import SiteTitle from 'virtual:starlight/components/SiteTitle';
                 </div>
             </nav>
         </div>
-        <div class="kh-footer-bottom">
-            <p>© 2026 Kore. MIT licensed.</p>
-            <p>Built with Compose Multiplatform.</p>
-            <a href="#_top" class="kh-footer-top">Back to top</a>
+
+        <div class="kh-footer-legal">
+            <p>
+                © {year} Kore.
+                <a href="https://github.com/dev778g-me/Kore/blob/main/LICENSE"
+                    >MIT licensed</a
+                >.
+            </p>
+            <p>1.0.0-alpha03</p>
         </div>
-    </footer>
-</div>
+    </div>
+</footer>
 
 <style>
-    .kh-footer-wrap {
+    .kh-pagination {
         max-width: 70rem;
         margin-inline: auto;
+        padding-inline: 0.5rem;
     }
+
+    .kh-pagination:has(.pagination-links a) {
+        margin-block: 3rem;
+    }
+
     .kh-footer {
+        --kf-bg: #0b0b0b;
+        --kf-ink: #f2f2f2;
+        --kf-muted: #9a9a9a;
+        --kf-line: #262626;
         margin-top: 0;
-        padding-top: 2rem;
-        border-top: 1px solid var(--sl-color-hairline);
-        color: var(--kore-on-background-variant);
-        font-size: 0.875rem;
+        margin-inline: calc(-1 * var(--sl-content-pad-x, 1.5rem));
+        margin-bottom: -3rem;
+        border-top: 1px solid var(--kf-line);
+        background: var(--kf-bg);
+        color: var(--kf-muted);
+        font-size: 0.9375rem;
     }
-    .kh-footer-wrap:has(.pagination-links a) .kh-footer {
-        margin-top: 3rem;
+
+    .kh-footer-inner {
+        width: 100%;
+        max-width: 70rem;
+        margin-inline: auto;
+        padding-inline: 0.5rem;
     }
-    .kh-footer-main {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 2rem 3rem;
-    }
-    .kh-footer-brand {
-        flex: 1 1 18rem;
-        max-width: 26rem;
-    }
-    .kh-footer-brand p {
-        margin: 0.75rem 0 0;
-        line-height: 1.6;
-    }
-    .kh-footer-nav {
-        display: flex;
-        flex: 2 1 30rem;
-        gap: 2rem;
-        justify-content: space-between;
-    }
-    .kh-footer-nav > div {
-        display: flex;
-        flex-direction: column;
-        gap: 0.55rem;
-        min-width: 7rem;
-    }
-    .kh-footer-title {
-        margin: 0 0 0.2rem;
-        font-size: 0.72rem;
-        font-weight: 600;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        color: var(--kore-on-background);
-    }
-    .kh-footer-nav a {
-        color: var(--kore-on-background-variant);
+
+    .kh-footer a {
+        color: inherit;
         text-decoration: none;
         transition: color 0.2s ease;
     }
-    .kh-footer-nav a:hover,
-    .kh-footer-nav a:focus-visible {
-        color: var(--kore-on-background);
+
+    .kh-footer a:hover,
+    .kh-footer a:focus-visible {
+        color: var(--kf-ink);
     }
-    .kh-footer-bottom {
+
+    .kh-footer a:focus-visible {
+        outline: 2px solid var(--kore-primary);
+        outline-offset: 4px;
+        border-radius: 0.35rem;
+    }
+
+    /* Directory: name and line on the left, four link columns right. */
+    .kh-footer-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 4fr) repeat(4, minmax(0, 2fr));
+        gap: 3rem 2rem;
+        align-items: start;
+        padding-block: clamp(4rem, 7vw, 6rem) 0;
+    }
+
+    .kh-footer-brand {
+        min-width: 0;
+    }
+
+    .kh-footer :global(.site-title) {
+        display: inline-flex;
+        color: var(--kf-ink);
+    }
+
+    .kh-footer :global(.site-logo) {
+        height: 3rem;
+        width: auto;
+    }
+
+    .kh-footer-lede {
+        max-width: 22rem;
+        margin: 1rem 0 0;
+        color: var(--kf-muted);
+        font-size: 1.05rem;
+        font-weight: 500;
+        line-height: 1.45;
+        text-wrap: pretty;
+    }
+
+    .kh-footer-nav {
+        display: grid;
+        grid-column: span 4 / span 4;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 2rem;
+    }
+
+    .kh-footer-col {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        min-width: 0;
+    }
+
+    .kh-footer-title {
+        margin: 0 0 0.55rem;
+        color: var(--kf-ink);
+        font-size: 0.7rem;
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+    }
+
+    .kh-footer-col a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.25rem;
+        color: var(--kf-muted);
+        font-size: 0.9375rem;
+        font-weight: 500;
+        line-height: 1.35;
+    }
+
+    .kh-footer-col a:hover,
+    .kh-footer-col a:focus-visible {
+        color: var(--kf-ink);
+    }
+
+    .kh-footer-legal {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: 0.5rem 2rem;
-        margin-top: 3rem;
-        padding-top: 1.25rem;
-        border-top: 1px solid var(--sl-color-hairline);
+        margin-top: clamp(2.5rem, 5vw, 4rem);
+        padding-block: 1.4rem 2rem;
+        border-top: 1px solid var(--kf-line);
+        color: var(--kf-muted);
         font-size: 0.75rem;
     }
-    .kh-footer-bottom p {
+
+    .kh-footer-legal p {
         margin: 0;
     }
-    .kh-footer-top {
-        color: var(--kore-on-background-variant);
-        text-decoration: none;
-        transition: color 0.2s ease;
+
+    .kh-footer-legal a {
+        color: var(--kf-muted);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.22em;
     }
-    .kh-footer-top:hover {
-        color: var(--kore-on-background);
+
+    .kh-footer-legal a:hover,
+    .kh-footer-legal a:focus-visible {
+        color: var(--kf-ink);
     }
-    @media (max-width: 50rem) {
-        .kh-footer-nav {
-            flex: 1 1 100%;
-            flex-wrap: wrap;
+
+    @media (max-width: 73rem) {
+        .kh-footer-inner {
+            padding-inline: calc(var(--sl-content-pad-x, 1.5rem) + 0.5rem);
         }
     }
-    @media (max-width: 32rem) {
-        .kh-footer-bottom {
-            flex-direction: column;
+
+    @media (max-width: 56rem) {
+        .kh-footer-grid {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 2.5rem;
+        }
+
+        .kh-footer-nav {
+            grid-column: auto;
+        }
+    }
+
+    @media (max-width: 36rem) {
+        .kh-footer-nav {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 2rem 1.5rem;
+        }
+
+        .kh-footer :global(.site-logo) {
+            height: 2.25rem;
+        }
+
+        .kh-footer-legal {
             align-items: flex-start;
+            flex-direction: column;
         }
     }
 </style>

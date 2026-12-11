@@ -58,6 +58,8 @@ const starLabel =
                 type="button"
                 class="kh-menu-btn"
                 popovertarget="kh-mobile-menu"
+                aria-controls="kh-mobile-menu"
+                aria-expanded="false"
                 aria-label={Astro.locals.t("menuButton.accessibleLabel")}
             >
                 <svg
@@ -118,6 +120,21 @@ const starLabel =
         </nav>
     </div>
 )}
+
+<script>
+    const menuButton = document.querySelector<HTMLButtonElement>(".kh-menu-btn");
+    const menuPanel = document.getElementById("kh-mobile-menu");
+
+    if (menuButton && menuPanel) {
+        menuPanel.addEventListener("toggle", (event) => {
+            const target = event.target as HTMLElement;
+            menuButton.setAttribute(
+                "aria-expanded",
+                String(target.matches(":popover-open")),
+            );
+        });
+    }
+</script>
 
 <style>
     @layer starlight.core {
@@ -265,21 +282,22 @@ const starLabel =
 
     .kh-menu-panel {
         position: fixed;
-        top: calc(var(--sl-nav-height) + 0.5rem);
-        inset-inline-start: auto;
-        inset-inline-end: var(--sl-nav-pad-x);
-        bottom: auto;
+        top: var(--sl-nav-height);
+        inset-inline: 0;
+        bottom: 0;
         margin: 0;
-        width: calc(100vw - 2 * var(--sl-nav-pad-x));
+        width: 100%;
         height: auto;
-        max-height: calc(100vh - var(--sl-nav-height) - 1rem);
-        border: 1px solid var(--sl-color-gray-5);
-        border-radius: 0.75rem;
-        background-color: var(--kore-surface-bright);
+        max-height: none;
+        border: 0;
+        border-top: 1px solid var(--sl-color-hairline);
+        border-radius: 0;
+        background: var(--kore-background);
         color: var(--kore-on-background);
-        padding: 0.5rem;
+        padding: 1rem var(--sl-nav-pad-x) 2rem;
         overflow-y: auto;
-        box-shadow: var(--sl-shadow-md);
+        overscroll-behavior: contain;
+        box-shadow: none;
     }
 
     .kh-menu-links {
@@ -290,11 +308,12 @@ const starLabel =
     .kh-menu-links a {
         display: flex;
         align-items: center;
-        min-height: 2.5rem;
+        min-height: 3.5rem;
         padding-inline: 1rem;
-        border-radius: 0.6rem;
+        border-bottom: 1px solid var(--sl-color-hairline);
+        border-radius: 0;
         color: var(--kore-on-background);
-        font-size: 0.875rem;
+        font-size: 1.05rem;
         font-weight: 600;
         line-height: 1.5;
         text-decoration: none;
@@ -302,6 +321,10 @@ const starLabel =
         transition:
             background 0.2s,
             transform 0.15s;
+    }
+
+    .kh-menu-links a:last-child {
+        border-bottom: 0;
     }
     .kh-menu-links a:active {
         transform: scale(0.98);

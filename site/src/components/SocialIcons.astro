@@ -13,28 +13,24 @@ const isDocs = docsRoots.some(
 );
 const isCreate = pathname === "/create";
 const isChangelog = pathname === "/changelog";
+
+const links = [
+    { href: "/create/", label: "Create", current: isCreate },
+    { href: "/getting-started/overview/", label: "Docs", current: isDocs },
+    { href: "/changelog/", label: "Changelog", current: isChangelog },
+];
 ---
 
 {
-    !isCreate && (
-        <a href="/create/" class="header-link">
-            Create
+    links.map((link) => (
+        <a
+            href={link.href}
+            class="header-link"
+            aria-current={link.current ? "page" : undefined}
+        >
+            {link.label}
         </a>
-    )
-}
-{
-    !isDocs && (
-        <a href="/getting-started/overview/" class="header-link">
-            Docs
-        </a>
-    )
-}
-{
-    !isChangelog && (
-        <a href="/changelog/" class="header-link">
-            Changelog
-        </a>
-    )
+    ))
 }
 
 <style>
@@ -43,6 +39,7 @@ const isChangelog = pathname === "/changelog";
         outline-offset: 2px;
     }
     .header-link {
+        position: relative;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -65,5 +62,29 @@ const isChangelog = pathname === "/changelog";
             var(--kore-on-background) 8%,
             transparent
         );
+    }
+    .header-link::after {
+        content: "";
+        position: absolute;
+        left: 0.5rem;
+        right: 0.5rem;
+        bottom: 0.3rem;
+        height: 2px;
+        border-radius: 999px;
+        background: var(--kore-primary);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .header-link[aria-current="page"]::after {
+        transform: scaleX(1);
+    }
+    .header-link[aria-current="page"] {
+        color: var(--kore-on-background);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .header-link::after {
+            transition: none;
+        }
     }
 </style>
