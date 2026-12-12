@@ -122,18 +122,23 @@ const starLabel =
 )}
 
 <script>
-    const menuButton = document.querySelector<HTMLButtonElement>(".kh-menu-btn");
-    const menuPanel = document.getElementById("kh-mobile-menu");
+    const bindMenu = () => {
+        const menuButton = document.querySelector<HTMLButtonElement>(".kh-menu-btn");
+        const menuPanel = document.getElementById("kh-mobile-menu");
 
-    if (menuButton && menuPanel) {
-        menuPanel.addEventListener("toggle", (event) => {
-            const target = event.target as HTMLElement;
-            menuButton.setAttribute(
-                "aria-expanded",
-                String(target.matches(":popover-open")),
-            );
-        });
-    }
+        if (menuButton && menuPanel && !menuPanel.dataset.koreBound) {
+            menuPanel.dataset.koreBound = "true";
+            menuPanel.addEventListener("toggle", (event) => {
+                const target = event.target as HTMLElement;
+                menuButton.setAttribute(
+                    "aria-expanded",
+                    String(target.matches(":popover-open")),
+                );
+            });
+        }
+    };
+    bindMenu();
+    document.addEventListener("astro:page-load", bindMenu);
 </script>
 
 <style>

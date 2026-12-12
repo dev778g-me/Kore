@@ -252,8 +252,10 @@ const pageData = JSON.stringify({
 )}
 
 <script>
+    const initCopyPage = () => {
     const root = document.querySelector<HTMLElement>('[data-copy-page]');
-    if (root) {
+    if (root && !root.dataset.koreBound) {
+        root.dataset.koreBound = 'true';
         const dataEl = document.getElementById('kh-page-data');
         let data = { title: '', url: '', markdown: '' };
         try {
@@ -349,6 +351,9 @@ const pageData = JSON.stringify({
             });
         });
     }
+    };
+    initCopyPage();
+    document.addEventListener('astro:page-load', initCopyPage);
 </script>
 
 <style>

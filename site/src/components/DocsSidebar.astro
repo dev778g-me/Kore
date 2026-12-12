@@ -138,6 +138,7 @@ const isChangelog = pathname === "/changelog";
         if (el) sessionStorage.setItem(KEY, String(el.scrollTop));
     };
     window.addEventListener("pagehide", save);
+    document.addEventListener("astro:before-swap", save);
 
     // Restore on arrival. The script runs after the DOM is parsed; re-apply
     // once the webfont has swapped in, because font metrics can change the
@@ -150,6 +151,7 @@ const isChangelog = pathname === "/changelog";
     };
     restore();
     document.fonts?.ready.then(restore);
+    document.addEventListener("astro:page-load", restore);
 </script>
 
 <style>

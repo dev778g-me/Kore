@@ -89,7 +89,10 @@ const src = sample
         glider.style.transform = `translateX(${active.offsetLeft}px)`;
     };
 
-    document.querySelectorAll("[data-component-demo]").forEach((root) => {
+    const initDemos = () => {
+        document.querySelectorAll("[data-component-demo]").forEach((root) => {
+            if (root.dataset.koreBound) return;
+            root.dataset.koreBound = "true";
         const tabs = root.querySelectorAll<HTMLButtonElement>("[data-tab]");
         const panes = root.querySelectorAll<HTMLElement>("[data-pane]");
         tabs.forEach((tab) => {
@@ -132,7 +135,13 @@ const src = sample
             () => root.querySelector("[data-spinner]")?.remove(),
             { once: true },
         );
-    });
+        if (frame?.contentDocument?.readyState === "complete")
+            root.querySelector("[data-spinner]")?.remove();
+        });
+        syncTheme();
+    };
+    initDemos();
+    document.addEventListener("astro:page-load", initDemos);
     window.addEventListener("resize", () => {
         document.querySelectorAll("[data-component-demo]").forEach(moveGlider);
     });

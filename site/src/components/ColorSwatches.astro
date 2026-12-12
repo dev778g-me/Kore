@@ -81,7 +81,7 @@ const hoverFor = (hex: string) => (inkFor(hex) === "#000" ? "#fff" : "#000");
     </div>
 )}
 
-<script>
+<script data-astro-rerun>
     // hex8 is "0xFFRRGGBB"
     const luminance = (hex8: string) => {
         const r = parseInt(hex8.slice(4, 6), 16) / 255;

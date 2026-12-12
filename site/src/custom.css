@@ -425,3 +425,50 @@ main:has(.kh-hero) > .content-panel:first-child + .content-panel {
     background-color: var(--sl-color-gray-6);
     color: var(--sl-color-text);
 }
+
+/* Docs navigation transition (Astro ClientRouter): only the article panel
+   is named for the transition, so the header/sidebar swap instantly with no
+   motion — just the content fades/rises between docs pages. Root snapshots
+   are explicitly unanimated. */
+@keyframes kore-doc-enter {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes kore-doc-exit {
+    to {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+
+main:not(:has(.kh-hero)) > .content-panel:first-child {
+    view-transition-name: kore-doc-content;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+}
+
+::view-transition-old(kore-doc-content) {
+    animation: kore-doc-exit 0.16s ease-out both;
+}
+
+::view-transition-new(kore-doc-content) {
+    animation: kore-doc-enter 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(kore-doc-content),
+    ::view-transition-new(kore-doc-content) {
+        animation: none;
+    }
+}

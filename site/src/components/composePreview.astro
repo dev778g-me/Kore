@@ -49,17 +49,26 @@ const src = sample
                 }
             });
     };
-    document.querySelectorAll("[data-compose-preview]").forEach((root) => {
-        const frame = root.querySelector<HTMLIFrameElement>(
-            "[data-preview-frame]",
-        );
-        frame?.addEventListener(
-            "load",
-            () => root.querySelector("[data-spinner]")?.remove(),
-            { once: true },
-        );
-    });
-    applyTheme();
+    const initPreviews = () => {
+        document.querySelectorAll("[data-compose-preview]").forEach((root) => {
+            const frame = root.querySelector<HTMLIFrameElement>(
+                "[data-preview-frame]",
+            );
+            if (frame && !frame.dataset.koreBound) {
+                frame.dataset.koreBound = "true";
+                frame.addEventListener(
+                    "load",
+                    () => root.querySelector("[data-spinner]")?.remove(),
+                    { once: true },
+                );
+                if (frame.contentDocument?.readyState === "complete")
+                    root.querySelector("[data-spinner]")?.remove();
+            }
+        });
+        applyTheme();
+    };
+    initPreviews();
+    document.addEventListener("astro:page-load", initPreviews);
     new MutationObserver(applyTheme).observe(document.documentElement, {
         attributes: true,
         attributeFilter: ["data-theme"],
