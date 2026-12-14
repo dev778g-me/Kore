@@ -1,5 +1,8 @@
 package com.dev.themebuilder.ui.view.components
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+
 import co.touchlab.kermit.Logger
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -45,6 +48,7 @@ import com.dev.themebuilder.ui.view.components.logo.RadixLogo
 import com.dev.themebuilder.ui.view.components.logo.TailwindCss
 import com.dev.themebuilder.ui.viewmodel.ThemeViewModel
 import com.phosphor.icons.PhIcons
+import com.phosphor.icons.bold.CaretDownBold
 import com.phosphor.icons.regular.CaretDown
 
 @Composable
@@ -392,7 +396,7 @@ fun CustomizeColumn(
             },
             trailing = {
                 Icon(
-                    imageVector = PhIcons.Regular.CaretDown,
+                    imageVector = PhIcons.Bold.  CaretDownBold,
                     contentDescription = null,
                     modifier = Modifier.size(16.dp)
                 )
@@ -441,7 +445,7 @@ fun CustomizeColumn(
             },
             trailing = {
                 Icon(
-                    imageVector = PhIcons.Regular.CaretDown,
+                    imageVector = PhIcons.Bold.  CaretDownBold,
                     contentDescription = null,
                     modifier = Modifier.size(16.dp)
                 )
@@ -478,7 +482,7 @@ fun CustomizeColumn(
             },
             trailing = {
                 Icon(
-                    imageVector = PhIcons.Regular.CaretDown,
+                    imageVector = PhIcons.Bold.  CaretDownBold,
                     contentDescription = null,
                     modifier = Modifier.size(16.dp)
                 )
@@ -513,44 +517,6 @@ fun CustomizeColumn(
         )
 
         CustomizeColumnItem(
-            overlineText = "Motion",
-            titleText = motionPreset.name,
-            onClick = {
-                showMotion = true
-            },
-            trailing = {
-                Icon(
-                    imageVector = PhIcons.Regular.CaretDown,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp)
-                )
-                DropDown(
-                    borderStroke = BorderStroke(
-                        width = 2.dp,
-                        color = KoreTheme.colorScheme.backGroundVariant
-                    ),
-                    expanded = showMotion,
-                    onDismissRequest = {
-                        showMotion = false
-                    },
-                    content = {
-                        MotionPreset.entries.forEach {
-                            ClickableItem(
-                                onClick = {
-                                    showMotion = false
-                                    viewModel.changeMotionPreset(it)
-                                },
-                                title = {
-                                    Text(it.name)
-                                }
-                            )
-                        }
-                    }
-                )
-            }
-        )
-
-        CustomizeColumnItem(
             overlineText = "Indication",
             titleText = indicationType.name,
             onClick = {
@@ -558,7 +524,7 @@ fun CustomizeColumn(
             },
             trailing = {
                 Icon(
-                    imageVector = PhIcons.Regular.CaretDown,
+                    imageVector = PhIcons.Bold.  CaretDownBold,
                     contentDescription = null,
                     modifier = Modifier.size(16.dp)
                 )
@@ -577,6 +543,44 @@ fun CustomizeColumn(
                                 onClick = {
                                     showIndication = false
                                     viewModel.changeIndicationType(it)
+                                },
+                                title = {
+                                    Text(it.name)
+                                }
+                            )
+                        }
+                    }
+                )
+            }
+        )
+
+        CustomizeColumnItem(
+            overlineText = "Motion",
+            titleText = motionPreset.name,
+            onClick = {
+                showMotion = true
+            },
+            trailing = {
+                Icon(
+                    imageVector = PhIcons.Bold.  CaretDownBold,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp)
+                )
+                DropDown(
+                    borderStroke = BorderStroke(
+                        width = 2.dp,
+                        color = KoreTheme.colorScheme.backGroundVariant
+                    ),
+                    expanded = showMotion,
+                    onDismissRequest = {
+                        showMotion = false
+                    },
+                    content = {
+                        MotionPreset.entries.forEach {
+                            ClickableItem(
+                                onClick = {
+                                    showMotion = false
+                                    viewModel.changeMotionPreset(it)
                                 },
                                 title = {
                                     Text(it.name)
