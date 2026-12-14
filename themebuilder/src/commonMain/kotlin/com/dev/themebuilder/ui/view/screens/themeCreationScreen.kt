@@ -29,7 +29,6 @@ import com.dev.kore.components.text.Text
 import com.dev.kore.themes.KoreTheme
 import com.dev.themebuilder.ui.showcase.AllShowCase
 import com.dev.themebuilder.ui.view.components.CustomizeColumn
-import com.dev.themebuilder.ui.view.components.MotionPreviewCard
 import com.dev.themebuilder.ui.view.components.PhoneScreen
 import com.dev.themebuilder.ui.viewmodel.ThemeViewModel
 
@@ -48,7 +47,7 @@ fun ThemeCreationScreen(
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val compact = maxWidth < 720.dp
-        val expanded = maxWidth >= 1360.dp
+        val expanded = maxWidth >= 1200.dp
         val contentPadding = if (compact) 12.dp else 16.dp
 
         Box(
@@ -79,7 +78,7 @@ private fun CompactCreateLayout(viewModel: ThemeViewModel) {
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             when (selected) {
                 CreateSection.Customize -> CustomizePane(viewModel, Modifier.fillMaxSize())
-                CreateSection.Preview -> PreviewPane(viewModel, Modifier.fillMaxSize())
+                CreateSection.Preview -> PreviewPane(Modifier.fillMaxSize())
                 CreateSection.Components -> ComponentsPane(Modifier.fillMaxSize())
             }
         }
@@ -107,7 +106,7 @@ private fun MediumCreateLayout(viewModel: ThemeViewModel) {
             Spacer(Modifier.height(12.dp))
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 when (selected) {
-                    CreateSection.Preview -> PreviewPane(viewModel, Modifier.fillMaxSize())
+                    CreateSection.Preview -> PreviewPane(Modifier.fillMaxSize())
                     CreateSection.Components -> ComponentsPane(Modifier.fillMaxSize())
                     CreateSection.Customize -> Unit
                 }
@@ -127,7 +126,6 @@ private fun ExpandedCreateLayout(viewModel: ThemeViewModel) {
             modifier = Modifier.width(300.dp).fillMaxHeight(),
         )
         PreviewPane(
-            viewModel = viewModel,
             modifier = Modifier.width(380.dp).fillMaxHeight(),
         )
         ComponentsPane(
@@ -193,23 +191,13 @@ private fun CustomizePane(
 
 @Composable
 private fun PreviewPane(
-    viewModel: ThemeViewModel,
     modifier: Modifier = Modifier,
 ) {
-    val motionPreset by viewModel.currentMotionPreset.collectAsStateWithLifecycle()
     Card(
         modifier = modifier.fillMaxSize(),
         contentPaddingValues = PaddingValues(12.dp),
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            PhoneScreen(
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-            )
-
-        }
+        PhoneScreen(modifier = Modifier.fillMaxSize())
     }
 }
 
