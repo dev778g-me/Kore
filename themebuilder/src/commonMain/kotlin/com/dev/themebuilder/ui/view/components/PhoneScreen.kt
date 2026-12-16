@@ -143,7 +143,7 @@ fun PhoneScreen(
                 .aspectRatio(PhoneAspectRatio)
                 .clip(KoreTheme.shapes.xl)
                 .background(KoreTheme.colorScheme.backGroundVariant)
-                .padding(10.dp),
+                .padding(KoreTheme.sizes.xs),
         ) {
             Box(
                 modifier = Modifier
@@ -349,31 +349,8 @@ fun PhoneUI(
                                 onPrevious = { dayIndex = (dayIndex - 1).coerceAtLeast(0) },
                                 onNext = { dayIndex = (dayIndex + 1).coerceAtMost(phoneDays.lastIndex) },
                             )
-                            AnimatedContent(
-                                targetState = dayIndex,
-                                transitionSpec = {
-                                    (fadeIn(animationSpec = motion.effects.quick.spec()) +
-                                        slideInHorizontally(
-                                            animationSpec = motion.spatial.standard.spec(),
-                                        ) { offset ->
-                                            if (targetState > initialState) offset / 2 else -offset / 2
-                                        }) togetherWith
-                                        (fadeOut(
-                                            animationSpec = motion.effects.quick
-                                                .scaled(motion.exitSpeedMultiplier)
-                                                .spec(),
-                                        ) + slideOutHorizontally(
-                                            animationSpec = motion.spatial.standard
-                                                .scaled(motion.exitSpeedMultiplier)
-                                                .spec(),
-                                        ) { offset ->
-                                            if (targetState > initialState) -offset / 2 else offset / 2
-                                        })
-                                },
-                                label = "dayData",
-                            ) { day ->
-                                val d = phoneDayData(day)
-                                Column(verticalArrangement = Arrangement.spacedBy(KoreTheme.sizes.sm)) {
+                            val d = dayData
+                            Column(verticalArrangement = Arrangement.spacedBy(KoreTheme.sizes.sm)) {
                                     StaggerReveal(0) {
                                         DailyProgressCard(
                                             compact = compact,
@@ -436,7 +413,6 @@ fun PhoneUI(
 
                                     Spacer(Modifier.height(KoreTheme.sizes.xs))
                                 }
-                            }
                         }
                     }
                     1 -> ProgressContent()
@@ -494,7 +470,6 @@ private fun DaySelector(
     onNext: () -> Unit,
 ) {
     val buttonSize = if (compact) Modifier.size(36.dp) else Modifier
-    val motion = KoreTheme.motion
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -511,38 +486,18 @@ private fun DaySelector(
             )
         }
 
-        AnimatedContent(
-            targetState = dayIndex,
-            transitionSpec = {
-                (fadeIn(animationSpec = motion.effects.quick.spec()) +
-                    slideInHorizontally(
-                        animationSpec = motion.spatial.standard.spec(),
-                    ) { offset -> if (targetState > initialState) offset / 2 else -offset / 2 }) togetherWith
-                    (fadeOut(
-                        animationSpec = motion.effects.quick
-                            .scaled(motion.exitSpeedMultiplier)
-                            .spec(),
-                    ) + slideOutHorizontally(
-                        animationSpec = motion.spatial.standard
-                            .scaled(motion.exitSpeedMultiplier)
-                            .spec(),
-                    ) { offset -> if (targetState > initialState) -offset / 2 else offset / 2 })
-            },
-            label = "day",
-        ) { index ->
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = phoneDays[index].first,
+                    text = phoneDays[dayIndex].first,
                     textStyle = KoreTheme.typography.title3.bold(),
                     color = KoreTheme.colorScheme.onBackGround,
                 )
                 Text(
-                    text = phoneDays[index].second,
+                    text = phoneDays[dayIndex].second,
                     textStyle = KoreTheme.typography.label3,
                     color = KoreTheme.colorScheme.onBackGroundVariant,
                 )
             }
-        }
 
         GhostIconButton(
             modifier = buttonSize,
@@ -585,16 +540,14 @@ fun DailyProgressCard(
     )
     val barProgress by animateFloatAsState(
         targetValue = if (intro) eaten.toFloat() / (eaten + kcalLeft) * 100f else 0f,
-        animationSpec = KoreTheme.motion.spatial.standard.spec(),
+        animationSpec = KoreTheme.motion.spatial.gentle .spec(),
         label = "dailyBar",
     )
-    Card(
-        contentPaddingValues = PaddingValues(KoreTheme.sizes.sm),
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = KoreTheme.sizes.xs),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(KoreTheme.sizes.xs),
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(KoreTheme.sizes.xs),
-        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -641,7 +594,7 @@ fun DailyProgressCard(
                 )
             }
 
-            HorizontalSeparator()
+           
             Spacer(Modifier.height(2.dp))
 
             Text(
@@ -652,7 +605,7 @@ fun DailyProgressCard(
             )
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp),
             ) {
                 MacroProgress(
@@ -675,7 +628,6 @@ fun DailyProgressCard(
                 )
             }
         }
-    }
 }
 
 @Composable
