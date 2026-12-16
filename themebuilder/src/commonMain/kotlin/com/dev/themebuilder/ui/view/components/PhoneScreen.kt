@@ -499,6 +499,7 @@ private fun DaySelector(
     onNext: () -> Unit,
 ) {
     val buttonSize = if (compact) Modifier.size(36.dp) else Modifier
+    val motion = KoreTheme.motion
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -515,18 +516,38 @@ private fun DaySelector(
             )
         }
 
+        AnimatedContent(
+            targetState = dayIndex,
+            transitionSpec = {
+                (fadeIn(animationSpec = motion.effects.quick.spec()) +
+                    slideInHorizontally(animationSpec = motion.spatial.standard.spec()) { offset ->
+                        if (targetState > initialState) offset / 2 else -offset / 2
+                    }) togetherWith
+                    (fadeOut(
+                        animationSpec = motion.effects.quick
+                            .scaled(motion.exitSpeedMultiplier)
+                            .spec(),
+                    ) + slideOutHorizontally(
+                        animationSpec = motion.spatial.standard
+                            .scaled(motion.exitSpeedMultiplier)
+                            .spec(),
+                    ) { offset -> if (targetState > initialState) -offset / 2 else offset / 2 })
+            },
+            label = "dayLabel",
+        ) { index ->
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = phoneDays[dayIndex].first,
+                    text = phoneDays[index].first,
                     textStyle = KoreTheme.typography.title3.bold(),
                     color = KoreTheme.colorScheme.onBackGround,
                 )
                 Text(
-                    text = phoneDays[dayIndex].second,
+                    text = phoneDays[index].second,
                     textStyle = KoreTheme.typography.label3,
                     color = KoreTheme.colorScheme.onBackGroundVariant,
                 )
             }
+        }
 
         GhostIconButton(
             modifier = buttonSize,
