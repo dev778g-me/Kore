@@ -1806,7 +1806,6 @@ private fun DiscoverContent() {
                 modifier = Modifier.animateContentSize(
                     animationSpec = KoreTheme.motion.spatial.standard.spec(),
                 ),
-                verticalArrangement = Arrangement.spacedBy(KoreTheme.sizes.xs),
             ) {
                 visible.forEachIndexed { index, place ->
                     StaggerReveal(index) {
@@ -1817,6 +1816,8 @@ private fun DiscoverContent() {
                                 selectedPlace =
                                     if (selectedPlace == place.name) null else place.name
                             },
+                            isFirst = index == 0,
+                            isLast = index == visible.lastIndex,
                         )
                     }
                 }
@@ -1826,7 +1827,13 @@ private fun DiscoverContent() {
 }
 
 @Composable
-private fun PlaceCard(place: Place, selected: Boolean, onClick: () -> Unit) {
+private fun PlaceCard(
+    place: Place,
+    selected: Boolean,
+    onClick: () -> Unit,
+    isFirst: Boolean,
+    isLast: Boolean,
+) {
     val motion = KoreTheme.motion
     val containers = listOf(
         KoreTheme.colorScheme.primaryContainer,
@@ -1852,9 +1859,9 @@ private fun PlaceCard(place: Place, selected: Boolean, onClick: () -> Unit) {
         modifier = Modifier.animateContentSize(
             animationSpec = motion.spatial.quick.spec()
         ),
-        //verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         ListTile(
+            modifier = Modifier.padding(vertical = 1.dp),
             title = {
                 Text(place.name, textStyle = KoreTheme.typography.title3.bold())
             },
@@ -1862,8 +1869,8 @@ private fun PlaceCard(place: Place, selected: Boolean, onClick: () -> Unit) {
             leading = {
                 Box(
                     Modifier
-                        .size(44.dp)
-                        .clip(KoreTheme.shapes.md)
+                        .size(48.dp)
+                        .clip(KoreTheme.shapes.sm)
                         .background(containers[place.accent]),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -1895,11 +1902,10 @@ private fun PlaceCard(place: Place, selected: Boolean, onClick: () -> Unit) {
                     Text(place.rating, textStyle = KoreTheme.typography.label1.bold())
                 }
             },
-            shape = KoreTheme.shapes.md,
+            shape = joinedBlockShape(isFirst = isFirst, isLast = isLast),
             colors = ListTileDefaults.defaultListTileColors(
                 containerColor = containerColor,
             ),
-            contentPaddingValues = PaddingValues(KoreTheme.sizes.sm),
         )
         AnimatedVisibility(
             visible = selected,
@@ -1917,13 +1923,17 @@ private fun PlaceCard(place: Place, selected: Boolean, onClick: () -> Unit) {
         ) {
             Text(
                 "Open until 11:00 PM · Popular right now",
-                modifier = Modifier.padding(start = KoreTheme.sizes.sm, top = KoreTheme.sizes.xs, ),
+                modifier = Modifier.padding(
+                    bottom = KoreTheme.sizes.xs,
+                    top = KoreTheme.sizes.xs,
+                    start = KoreTheme.sizes.xxs,
+                ),
                 textStyle = KoreTheme.typography.label2.copy(
                     color = KoreTheme.colorScheme.onBackGroundVariant,
                 ),
             )
         }
-}
+    }
     }
 
 private data class FoodItem(
