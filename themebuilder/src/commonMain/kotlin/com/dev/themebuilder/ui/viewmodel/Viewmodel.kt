@@ -233,13 +233,13 @@ fun provideLightComplementaryColors(
     ) {
         val lightScale = seedColor.lightScale
         val neutralLightColors =  _currentLightColorScheme.value.copy(
-            background = lightScale.step4,
+            background = lightScale.step3,
             onBackGround = lightScale.step12,
             disabled = lightScale.step5,
             onDisabled = lightScale.step8,
             backGroundVariant = lightScale.step7,
             onBackGroundVariant = lightScale.step10,
-            surface = lightScale.step3,
+            surface = lightScale.step2,
             onSurface = lightScale.step11,
             surfaceBright = lightScale.step1,
             onSurfaceBright = lightScale.step12,
@@ -373,10 +373,10 @@ fun provideLightComplementaryColors(
         val neutralDarkColors = _currentDarkColorScheme.value.copy(
             background = darkScale.step1,
             onBackGround = darkScale.step12,
-            disabled = darkScale.step3,
+            disabled = darkScale.step4,
             onDisabled = darkScale.step8,
             backGroundVariant = darkScale.step5,
-            onBackGroundVariant = darkScale.step11,
+            onBackGroundVariant = darkScale.step10,
             surface = darkScale.step2,
             onSurface = darkScale.step11,
             surfaceBright = darkScale.step3,
