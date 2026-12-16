@@ -21,107 +21,117 @@ import com.dev.kore.themes.shapes.AbsoluteSmoothCornerShape
 
 object ExportUtils {
     fun exportTheme(
-      darkColorScheme: KoreColorScheme,
-      lightColorScheme: KoreColorScheme,
-      colorSource: PrimaryColorSource,
-      currentSizes: KoreSizes,
-      currentShapes: KoreShapes,
-      motionPreset: MotionPreset,
-      indicationType: IndicationType,
-   ): String {
+        darkColorScheme: KoreColorScheme,
+        lightColorScheme: KoreColorScheme,
+        colorSource: PrimaryColorSource,
+        currentSizes: KoreSizes,
+        currentShapes: KoreShapes,
+        motionPreset: MotionPreset,
+        indicationType: IndicationType,
+    ): String {
+        val shapeImports = listOf(
+            currentShapes.xl,
+            currentShapes.lg,
+            currentShapes.md,
+            currentShapes.sm,
+            currentShapes.xs,
+        ).map(::provideShapeImport)
+            .filter { it.isNotBlank() }
+            .distinct()
+            .joinToString("\n        ")
 
+        val isTailwind = colorSource == PrimaryColorSource.Tailwind
 
+        fun primaryColor(color: Color): String =
+            if (isTailwind) color.toTailwindString() else color.toRadixString()
 
-      val shapeImport = provideShapeImport(shape = currentShapes.sm)
+        fun darkPrimaryColor(color: Color): String =
+            if (isTailwind) color.toTailwindString() else color.toBlendedRadixString()
 
-       val isTailwind = colorSource == PrimaryColorSource.Tailwind
-
-      return $$"""
+        return $$"""
         import androidx.compose.foundation.isSystemInDarkTheme
         import androidx.compose.runtime.Composable
+        import androidx.compose.ui.graphics.Color
         import androidx.compose.ui.unit.dp
-        import androidx.compose.ui.graphics.Shape
+        import com.dev.kore.motions.MotionPreset
+        import com.dev.kore.themes.IndicationType
         import com.dev.kore.themes.KoreColorScheme
         import com.dev.kore.themes.KoreShapes
-        $$shapeImport
         import com.dev.kore.themes.KoreSizes
         import com.dev.kore.themes.KoreTheme
-        import com.dev.kore.themes.KoreTypography
-        import com.dev.kore.themes.IndicationType
-        import com.dev.kore.motions.MotionPreset
-        import com.dev.kore.themes.colors.TailwindColors
         import com.dev.kore.themes.colors.RadixColors
-        import androidx.compose.ui.graphics.Color
-        
-       val lightColorScheme = KoreColorScheme(
-          background = $${lightColorScheme.background.toRadixString()},
-          onBackGround = $${lightColorScheme.onBackGround.toRadixString()},
-          backGroundVariant = $${lightColorScheme.backGroundVariant.toRadixString()},
-          onBackGroundVariant = $${lightColorScheme.onBackGroundVariant.toRadixString()},
-          surface = $${lightColorScheme.surface.toRadixString()},
-          onSurface = $${lightColorScheme.onSurface.toRadixString()},
-          surfaceBright = $${lightColorScheme.surfaceBright.toRadixString()},
-          onSurfaceBright = $${lightColorScheme.onSurfaceBright.toRadixString()},
-          primary = $${if (isTailwind) lightColorScheme.primary.toTailwindString() else lightColorScheme.primary.toRadixString()},
-          onPrimary = $${if (isTailwind) lightColorScheme.onPrimary.toTailwindString() else lightColorScheme.onPrimary.toRadixString()},
-          primaryContainer = $${if (isTailwind) lightColorScheme.primaryContainer.toTailwindString() else lightColorScheme.primaryContainer.toRadixString()},
-          onPrimaryContainer = $${if (isTailwind) lightColorScheme.onPrimaryContainer.toTailwindString() else lightColorScheme.onPrimaryContainer.toRadixString()},
-          complementary = $${if (isTailwind) lightColorScheme.complementary.toTailwindString() else lightColorScheme.complementary.toRadixString()},
-          onComplementary = $${if (isTailwind) lightColorScheme.onComplementary.toTailwindString() else lightColorScheme.onComplementary.toRadixString()},
-          complementaryContainer = $${if (isTailwind) lightColorScheme.complementaryContainer.toTailwindString() else lightColorScheme.complementaryContainer.toRadixString()},
-          onComplementaryContainer = $${if (isTailwind) lightColorScheme.onComplementaryContainer.toTailwindString() else lightColorScheme.onComplementaryContainer.toRadixString()},
-          success = $${if (isTailwind) lightColorScheme.success.toTailwindString() else lightColorScheme.success.toRadixString()},
-          onSuccess = $${if (isTailwind) lightColorScheme.onSuccess.toTailwindString() else lightColorScheme.onSuccess.toRadixString()},
-          error = $${if (isTailwind) lightColorScheme.error.toTailwindString() else lightColorScheme.error.toRadixString()},
-          onError = $${if (isTailwind) lightColorScheme.onError.toTailwindString() else lightColorScheme.onError.toRadixString()},
-          disabled = $${lightColorScheme.disabled.toRadixString()},
-          onDisabled = $${lightColorScheme.onDisabled.toRadixString()},
-          transparent = Color.Transparent
+        import com.dev.kore.themes.colors.TailwindColors
+        $$shapeImports
+
+        val lightColorScheme = KoreColorScheme(
+            background = $${lightColorScheme.background.toRadixString()},
+            onBackGround = $${lightColorScheme.onBackGround.toRadixString()},
+            backGroundVariant = $${lightColorScheme.backGroundVariant.toRadixString()},
+            onBackGroundVariant = $${lightColorScheme.onBackGroundVariant.toRadixString()},
+            surface = $${lightColorScheme.surface.toRadixString()},
+            onSurface = $${lightColorScheme.onSurface.toRadixString()},
+            surfaceBright = $${lightColorScheme.surfaceBright.toRadixString()},
+            onSurfaceBright = $${lightColorScheme.onSurfaceBright.toRadixString()},
+            primary = $${primaryColor(lightColorScheme.primary)},
+            onPrimary = $${primaryColor(lightColorScheme.onPrimary)},
+            primaryContainer = $${primaryColor(lightColorScheme.primaryContainer)},
+            onPrimaryContainer = $${primaryColor(lightColorScheme.onPrimaryContainer)},
+            complementary = $${primaryColor(lightColorScheme.complementary)},
+            onComplementary = $${primaryColor(lightColorScheme.onComplementary)},
+            complementaryContainer = $${primaryColor(lightColorScheme.complementaryContainer)},
+            onComplementaryContainer = $${primaryColor(lightColorScheme.onComplementaryContainer)},
+            success = $${primaryColor(lightColorScheme.success)},
+            onSuccess = $${primaryColor(lightColorScheme.onSuccess)},
+            error = $${primaryColor(lightColorScheme.error)},
+            onError = $${primaryColor(lightColorScheme.onError)},
+            disabled = $${lightColorScheme.disabled.toRadixString()},
+            onDisabled = $${lightColorScheme.onDisabled.toRadixString()},
+            transparent = Color.Transparent,
         )
-        
+
         val darkColorScheme = KoreColorScheme(
-          background = $${darkColorScheme.background.toRadixString()},
-          onBackGround = $${darkColorScheme.onBackGround.toRadixString()},
-          backGroundVariant = $${darkColorScheme.backGroundVariant.toRadixString()},
-          onBackGroundVariant = $${darkColorScheme.onBackGroundVariant.toRadixString()},
-          surface = $${darkColorScheme.surface.toRadixString()},
-          onSurface = $${darkColorScheme.onSurface.toRadixString()},
-          surfaceBright = $${darkColorScheme.surfaceBright.toRadixString()},
-          onSurfaceBright = $${darkColorScheme.onSurfaceBright.toRadixString()},
-          primary = $${if (isTailwind) darkColorScheme.primary.toTailwindString() else darkColorScheme.primary.toRadixString()},
-          onPrimary = $${if (isTailwind) darkColorScheme.onPrimary.toTailwindString() else darkColorScheme.onPrimary.toBlendedRadixString()},
-          primaryContainer = $${if (isTailwind) darkColorScheme.primaryContainer.toTailwindString() else darkColorScheme.primaryContainer.toRadixString()},
-          onPrimaryContainer = $${if (isTailwind) darkColorScheme.onPrimaryContainer.toTailwindString() else darkColorScheme.onPrimaryContainer.toRadixString()},
-          complementary = $${if (isTailwind) darkColorScheme.complementary.toTailwindString() else darkColorScheme.complementary.toRadixString()},
-          onComplementary = $${if (isTailwind) darkColorScheme.onComplementary.toTailwindString() else darkColorScheme.onComplementary.toRadixString()},
-          complementaryContainer = $${if (isTailwind) darkColorScheme.complementaryContainer.toTailwindString() else darkColorScheme.complementaryContainer.toRadixString()},
-          onComplementaryContainer = $${if (isTailwind) darkColorScheme.onComplementaryContainer.toTailwindString() else darkColorScheme.onComplementaryContainer.toRadixString()},
-          success = $${if (isTailwind) darkColorScheme.success.toTailwindString() else darkColorScheme.success.toRadixString()},
-          onSuccess = $${if (isTailwind) darkColorScheme.onSuccess.toTailwindString() else darkColorScheme.onSuccess.toRadixString()},
-          error = $${if (isTailwind) darkColorScheme.error.toTailwindString() else darkColorScheme.error.toRadixString()},
-          onError = $${if (isTailwind) darkColorScheme.onError.toTailwindString() else darkColorScheme.onError.toRadixString()},
-          disabled = $${darkColorScheme.disabled.toRadixString()},
-          onDisabled = $${darkColorScheme.onDisabled.toRadixString()},
-          transparent = Color.Transparent
-         )
-        
+            background = $${darkColorScheme.background.toRadixString()},
+            onBackGround = $${darkColorScheme.onBackGround.toRadixString()},
+            backGroundVariant = $${darkColorScheme.backGroundVariant.toRadixString()},
+            onBackGroundVariant = $${darkColorScheme.onBackGroundVariant.toRadixString()},
+            surface = $${darkColorScheme.surface.toRadixString()},
+            onSurface = $${darkColorScheme.onSurface.toRadixString()},
+            surfaceBright = $${darkColorScheme.surfaceBright.toRadixString()},
+            onSurfaceBright = $${darkColorScheme.onSurfaceBright.toRadixString()},
+            primary = $${primaryColor(darkColorScheme.primary)},
+            onPrimary = $${darkPrimaryColor(darkColorScheme.onPrimary)},
+            primaryContainer = $${primaryColor(darkColorScheme.primaryContainer)},
+            onPrimaryContainer = $${primaryColor(darkColorScheme.onPrimaryContainer)},
+            complementary = $${primaryColor(darkColorScheme.complementary)},
+            onComplementary = $${primaryColor(darkColorScheme.onComplementary)},
+            complementaryContainer = $${primaryColor(darkColorScheme.complementaryContainer)},
+            onComplementaryContainer = $${primaryColor(darkColorScheme.onComplementaryContainer)},
+            success = $${primaryColor(darkColorScheme.success)},
+            onSuccess = $${primaryColor(darkColorScheme.onSuccess)},
+            error = $${primaryColor(darkColorScheme.error)},
+            onError = $${primaryColor(darkColorScheme.onError)},
+            disabled = $${darkColorScheme.disabled.toRadixString()},
+            onDisabled = $${darkColorScheme.onDisabled.toRadixString()},
+            transparent = Color.Transparent,
+        )
+
         val sizes = KoreSizes(
             xl = $${currentSizes.xl},
             lg = $${currentSizes.lg},
             md = $${currentSizes.md},
             sm = $${currentSizes.sm},
             xs = $${currentSizes.xs},
-            xxs = $${currentSizes.xxs}
+            xxs = $${currentSizes.xxs},
         )
-        
+
         val shapes = KoreShapes(
             xl = $${currentShapes.xl.toShapeString()},
             lg = $${currentShapes.lg.toShapeString()},
             md = $${currentShapes.md.toShapeString()},
             sm = $${currentShapes.sm.toShapeString()},
-            xs = $${currentShapes.xs.toShapeString()}
+            xs = $${currentShapes.xs.toShapeString()},
         )
-        
+
         @Composable
         fun AppTheme(
             darkTheme: Boolean = isSystemInDarkTheme(),
@@ -129,22 +139,22 @@ object ExportUtils {
             size: KoreSizes = sizes,
             motion: MotionPreset = MotionPreset.$${motionPreset.name},
             indication: IndicationType = IndicationType.$${indicationType.name},
-            content: @Composable () -> Unit
+            content: @Composable () -> Unit,
         ) {
-            val colorScheme = if(darkTheme) darkColorScheme else lightColorScheme
-            
+            val colorScheme = if (darkTheme) darkColorScheme else lightColorScheme
+
             KoreTheme(
-               shapes = shape,
-               sizes = size,
-               colorScheme = colorScheme,
-               motion = motion.toConfig(),
-               indicationType = indication,
+                shapes = shape,
+                sizes = size,
+                colorScheme = colorScheme,
+                motion = motion.toConfig(),
+                indicationType = indication,
             ) {
                 content()
             }
         }
         """.trimIndent()
-   }
+    }
 
 
 
@@ -155,8 +165,8 @@ object ExportUtils {
 
 
  internal  val radixScaleMap: Map<String, RadixScale> = mapOf(
-    "White" to RadixColors.White.scale,
-    "Black" to RadixColors.Black.scale,
+    "White.scale" to RadixColors.White.scale,
+    "Black.scale" to RadixColors.Black.scale,
 
     "Gray.light" to RadixColors.Gray.light,
     "Gray.dark" to RadixColors.Gray.dark,
@@ -284,7 +294,7 @@ internal fun Color.toTailwindString(): String =
       } else {
          null
       }
-   } ?: "Color(0x${this.toHexString().uppercase()})"
+   } ?: "Color(${toHexString()})"
 
 
 internal fun Color.toRadixString(): String {
@@ -296,20 +306,10 @@ internal fun Color.toRadixString(): String {
 
    }
 
-   return "Color(${this.toHexString().uppercase()})"
+   return "Color(${toHexString()})"
 }
 
-internal fun Color.toBlendedRadixString() : String{
-   for ((name, scales) in radixScaleMap) {
-      val index = scales.steps.indexOf(this)
-      if (index >= 0) {
-         return "hello"
-      }
-
-   }
-
-   return "Color(${this.toHexString().uppercase()})"
-}
+internal fun Color.toBlendedRadixString(): String = toRadixString()
 internal fun Shape.toShapeString(): String {
    fun CornerSize.toDp(): String {
       val px = toPx(Size(1000f, 1000f), Density(1f))
