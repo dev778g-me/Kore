@@ -229,11 +229,22 @@ fun PhoneUI(
                 minimumAppBarHeight = 56.dp,
                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
                 navigationIcon = {
-                    GhostIconButton(onClick = {}) {
-                        Icon(
-                            imageVector = PhIcons.Regular.UserCircle,
-                            contentDescription = "Profile",
-                        )
+                    Tooltip(
+                        toolTipState = rememberTooltipState(),
+                        position = TooltipPositions.Bottom,
+                        tooltipContent = {
+                            Text(
+                                text = "Profile",
+                                textStyle = KoreTheme.typography.label2,
+                            )
+                        },
+                    ) {
+                        GhostIconButton(onClick = {}) {
+                            Icon(
+                                imageVector = PhIcons.Regular.UserCircle,
+                                contentDescription = "Profile",
+                            )
+                        }
                     }
                 },
                 title = {
@@ -262,11 +273,22 @@ fun PhoneUI(
                     }
                 },
                 appBarAction = {
-                    PrimaryIconButton(onClick = {}) {
-                        Icon(
-                            imageVector = PhIcons.Regular.Plus,
-                            contentDescription = "Log food",
-                        )
+                    Tooltip(
+                        toolTipState = rememberTooltipState(),
+                        position = TooltipPositions.Bottom,
+                        tooltipContent = {
+                            Text(
+                                text = "Log food",
+                                textStyle = KoreTheme.typography.label2,
+                            )
+                        },
+                    ) {
+                        PrimaryIconButton(onClick = {}) {
+                            Icon(
+                                imageVector = PhIcons.Regular.Plus,
+                                contentDescription = "Log food",
+                            )
+                        }
                     }
                 },
             )
