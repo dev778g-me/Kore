@@ -44,7 +44,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.AbsoluteRoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -64,6 +67,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -95,6 +101,7 @@ import com.dev.kore.components.tooltip.TooltipPositions
 import com.dev.kore.components.tooltip.rememberTooltipState
 import com.dev.kore.motions.MotionPreset
 import com.dev.kore.themes.KoreTheme
+import com.dev.kore.themes.shapes.AbsoluteSmoothCornerShape
 import com.dev.kore.themes.colors.TailwindColors
 import com.dev.kore.utilities.extensions.bold
 import com.phosphor.icons.PhIcons
@@ -1193,6 +1200,7 @@ private data class Recipe(
     val kcal: Int,
     val protein: Int,
     val accent: Int,
+    val summary: String,
 )
 
 @Composable
@@ -1202,39 +1210,56 @@ private fun RecipesContent() {
     var expandedRecipe by remember { mutableStateOf<String?>(null) }
     val recipes = remember {
         listOf(
-            Recipe("Shakshuka", "Breakfast", 25, 320, 14, 0),
-            Recipe("Berry Overnight Oats", "Breakfast", 10, 310, 9, 1),
-            Recipe("Green Goddess Salad", "Lunch", 15, 280, 11, 2),
-            Recipe("Miso Salmon", "Dinner", 30, 540, 32, 1),
-            Recipe("Chicken Tacos", "Dinner", 35, 610, 28, 0),
-            Recipe("Avocado Toast", "Breakfast", 12, 290, 9, 2),
+            Recipe(
+                "Shakshuka", "Breakfast", 25, 320, 14, 0,
+                "Eggs poached in a spiced tomato and pepper sauce, finished with feta and parsley.",
+            ),
+            Recipe(
+                "Berry Overnight Oats", "Breakfast", 10, 310, 9, 1,
+                "Rolled oats soaked overnight with yogurt, chia seeds and a handful of mixed berries.",
+            ),
+            Recipe(
+                "Green Goddess Salad", "Lunch", 15, 280, 11, 2,
+                "Crunchy greens, cucumber and avocado tossed in a herby buttermilk dressing.",
+            ),
+            Recipe(
+                "Miso Salmon", "Dinner", 30, 540, 32, 1,
+                "Roasted salmon glazed with white miso, served over sesame greens.",
+            ),
+            Recipe(
+                "Chicken Tacos", "Dinner", 35, 610, 28, 0,
+                "Charred chicken, pickled onion and lime in warm corn tortillas.",
+            ),
+            Recipe(
+                "Avocado Toast", "Breakfast", 12, 290, 9, 2,
+                "Toasted sourdough, smashed avocado, chilli flakes and a squeeze of lemon.",
+            ),
         )
     }
+    val featured = recipes.first { it.name == "Miso Salmon" }
     val visible = recipes.filter { category == "All" || it.category == category }
+
+    fun toggleFavorite(name: String) {
+        favorites = if (name in favorites) favorites - name else favorites + name
+    }
+
+    fun toggleExpanded(name: String) {
+        expandedRecipe = if (expandedRecipe == name) null else name
+    }
 
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(KoreTheme.sizes.sm),
     ) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            contentPaddingValues = PaddingValues(12.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = PhIcons.Regular.MagnifyingGlass,
-                    contentDescription = null,
-                    tint = KoreTheme.colorScheme.onBackGroundVariant,
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    "Search recipes",
-                    textStyle = KoreTheme.typography.label1.copy(
-                        color = KoreTheme.colorScheme.onBackGroundVariant,
-                    ),
-                )
-            }
-        }
+        RecipeSearchField()
+
+        FeaturedRecipe(
+            recipe = featured,
+            favorite = featured.name in favorites,
+            onFavorite = { toggleFavorite(featured.name) },
+            expanded = expandedRecipe == featured.name,
+            onToggleExpand = { toggleExpanded(featured.name) },
+        )
 
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -1249,40 +1274,75 @@ private fun RecipesContent() {
             }
         }
 
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = if (category == "All") "All recipes" else category,
+                modifier = Modifier.weight(1f),
+                textStyle = KoreTheme.typography.title3.bold(),
+            )
+            Text(
+                text = "${visible.size} recipes",
+                textStyle = KoreTheme.typography.label3.copy(
+                    color = KoreTheme.colorScheme.onBackGroundVariant,
+                ),
+            )
+        }
+
         key(category) {
             Column(
                 modifier = Modifier.animateContentSize(
                     animationSpec = KoreTheme.motion.spatial.standard.spec(),
                 ),
-                verticalArrangement = Arrangement.spacedBy(KoreTheme.sizes.sm),
             ) {
                 visible.forEachIndexed { index, recipe ->
                     StaggerReveal(index) {
-                        RecipeCard(
+                        RecipeRow(
                             recipe = recipe,
                             favorite = recipe.name in favorites,
-                            onFavorite = {
-                                favorites = if (recipe.name in favorites) {
-                                    favorites - recipe.name
-                                } else {
-                                    favorites + recipe.name
-                                }
-                            },
+                            onFavorite = { toggleFavorite(recipe.name) },
                             expanded = expandedRecipe == recipe.name,
-                            onToggleExpand = {
-                                expandedRecipe =
-                                    if (expandedRecipe == recipe.name) null else recipe.name
-                            },
+                            onToggleExpand = { toggleExpanded(recipe.name) },
+                            isFirst = index == 0,
+                            isLast = index == visible.lastIndex,
                         )
                     }
                 }
             }
         }
+
+        Spacer(Modifier.height(KoreTheme.sizes.xs))
     }
 }
 
 @Composable
-private fun RecipeCard(
+private fun RecipeSearchField() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(KoreTheme.shapes.md)
+            .background(KoreTheme.colorScheme.surface)
+            .padding(horizontal = KoreTheme.sizes.sm, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = PhIcons.Regular.MagnifyingGlass,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+            tint = KoreTheme.colorScheme.onBackGroundVariant,
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = "Search recipes",
+            modifier = Modifier.weight(1f),
+            textStyle = KoreTheme.typography.label1.copy(
+                color = KoreTheme.colorScheme.onBackGroundVariant,
+            ),
+        )
+    }
+}
+
+@Composable
+private fun FeaturedRecipe(
     recipe: Recipe,
     favorite: Boolean,
     onFavorite: () -> Unit,
@@ -1290,179 +1350,224 @@ private fun RecipeCard(
     onToggleExpand: () -> Unit,
 ) {
     val motion = KoreTheme.motion
-    val containers = listOf(
-        KoreTheme.colorScheme.primaryContainer,
-        KoreTheme.colorScheme.complementaryContainer,
-        KoreTheme.colorScheme.backGroundVariant,
-    )
-    val onContainers = listOf(
-        KoreTheme.colorScheme.onPrimaryContainer,
-        KoreTheme.colorScheme.onComplementaryContainer,
-        KoreTheme.colorScheme.onBackGround,
-    )
-    val containerColor by animateColorAsState(
-        targetValue = if (expanded) {
-            KoreTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-        } else {
-            KoreTheme.colorScheme.surface
-        },
-        animationSpec = motion.effects.quick.spec(),
-        label = "recipeBg${recipe.name}",
-    )
-    val artIconSize by animateDpAsState(
-        targetValue = if (expanded) 52.dp else 44.dp,
+    val colors = KoreTheme.colorScheme
+    val container = colors.complementaryContainer
+    val onContainer = colors.onComplementaryContainer
+    val caretAngle by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
         animationSpec = motion.spatial.quick.spec(),
-        label = "artIcon${recipe.name}",
+        label = "featuredCaret",
     )
-    Column(
-        modifier = Modifier
-            .clip(KoreTheme.shapes.md)
-            .background(containerColor)
-            .clickable(interactionSource = null, indication = null) { onToggleExpand() }
-            .animateContentSize(
-                animationSpec = motion.spatial.quick.spec()
-            )
-            .padding(KoreTheme.sizes.sm),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
+
+    Column(verticalArrangement = Arrangement.spacedBy(KoreTheme.sizes.xs)) {
         Box(
-            Modifier
+            modifier = Modifier
                 .fillMaxWidth()
-                .height(104.dp)
-                .clip(KoreTheme.shapes.md)
-                .background(containers[recipe.accent]),
+                .height(172.dp)
+                .clip(KoreTheme.shapes.lg)
+                .background(container)
+                .clickable(
+                    role = Role.Button,
+                    onClickLabel = if (expanded) "Close ${recipe.name}" else "Preview ${recipe.name}",
+                    onClick = onToggleExpand,
+                )
+                .semantics { stateDescription = if (expanded) "Expanded" else "Collapsed" },
         ) {
-            Box(
-                Modifier
-                    .align(Alignment.TopEnd)
-                    .offset(x = 24.dp, y = (-24).dp)
-                    .size(96.dp)
-                    .clip(CircleShape)
-                    .background(onContainers[recipe.accent].copy(alpha = 0.18f)),
-            )
-            Box(
-                Modifier
-                    .align(Alignment.TopEnd)
-                    .offset(x = 8.dp, y = (-8).dp)
-                    .size(56.dp)
-                    .clip(CircleShape)
-                    .background(onContainers[recipe.accent].copy(alpha = 0.28f)),
-            )
             Icon(
                 imageVector = PhIcons.Filled.CookingPotFill,
                 contentDescription = null,
                 modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(14.dp)
-                    .size(artIconSize),
-                tint = onContainers[recipe.accent],
+                    .align(Alignment.TopEnd)
+                    .offset(x = 30.dp, y = (-24).dp)
+                    .size(140.dp),
+                tint = onContainer.copy(alpha = 0.10f),
             )
+
+            Text(
+                text = "Today's pick",
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(start = 16.dp, top = 14.dp),
+                textStyle = KoreTheme.typography.label2.copy(
+                    color = onContainer.copy(alpha = 0.8f),
+                ),
+            )
+
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 4.dp, end = 4.dp),
+            ) {
+                FavoriteButton(
+                    favorite = favorite,
+                    recipeName = recipe.name,
+                    onFavorite = onFavorite,
+                    unselectedTint = onContainer.copy(alpha = 0.75f),
+                )
+            }
+
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(12.dp)
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(onContainer.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = PhIcons.Regular.CaretDown,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(18.dp)
+                        .graphicsLayer { rotationZ = caretAngle },
+                    tint = onContainer,
+                )
+            }
+
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = 16.dp, end = 64.dp, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = recipe.name,
+                    textStyle = KoreTheme.typography.display3.bold().copy(
+                        color = onContainer,
+                    ),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = "${recipe.category} \u00b7 ${recipe.minutes} min \u00b7 ${recipe.kcal} kcal",
+                    textStyle = KoreTheme.typography.label2.copy(
+                        color = onContainer.copy(alpha = 0.85f),
+                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
-        ListTile(
-            title = {
-                Text(recipe.name, textStyle = KoreTheme.typography.title3.bold())
-            },
-            trailing = {
-                Box(
-                    Modifier
-                        .clip(CircleShape)
-                        .pointerInput(Unit) {
-                            detectTapGestures { onFavorite() }
-                        }
-                        .padding(6.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    AnimatedContent(
-                        targetState = favorite,
-                        transitionSpec = {
-                            (fadeIn(animationSpec = motion.effects.quick.spec()) +
-                                scaleIn(
-                                    initialScale = motion.enterScale,
-                                    animationSpec = motion.spatial.quick.spec(),
-                                )) togetherWith
-                                (fadeOut(
-                                    animationSpec = motion.effects.quick
-                                        .scaled(motion.exitSpeedMultiplier)
-                                        .spec(),
-                                ) + scaleOut(
-                                    animationSpec = motion.spatial.quick
-                                        .scaled(motion.exitSpeedMultiplier)
-                                        .spec(),
-                                ))
-                        },
-                        label = "fav${recipe.name}",
-                    ) { isFavorite ->
-                        Icon(
-                            imageVector = if (isFavorite) PhIcons.Filled.HeartFill else PhIcons.Regular.Heart,
-                            contentDescription = "Favorite",
-                            modifier = Modifier.size(20.dp),
-                            tint = if (isFavorite) {
-                                TailwindColors.Red.swatch500
-                            } else {
-                                KoreTheme.colorScheme.onBackGroundVariant
-                            },
-                        )
-                    }
-                }
-            },
-            shape = KoreTheme.shapes.md,
-            colors = ListTileDefaults.defaultListTileColors(
-                containerColor = KoreTheme.colorScheme.transparent,
-            ),
-            contentPaddingValues = PaddingValues(horizontal = 0.dp, vertical = KoreTheme.sizes.xs),
-        )
+
         AnimatedVisibility(
             visible = expanded,
             enter = expandVertically(animationSpec = motion.spatial.standard.spec()) +
                 fadeIn(animationSpec = motion.effects.quick.spec()),
             exit = shrinkVertically(
-                animationSpec = motion.spatial.standard
-                    .scaled(motion.exitSpeedMultiplier)
-                    .spec(),
+                animationSpec = motion.spatial.standard.scaled(motion.exitSpeedMultiplier).spec(),
             ) + fadeOut(
-                animationSpec = motion.effects.quick
-                    .scaled(motion.exitSpeedMultiplier)
-                    .spec(),
+                animationSpec = motion.effects.quick.scaled(motion.exitSpeedMultiplier).spec(),
             ),
         ) {
-            Row(
-                modifier = Modifier.padding(start = KoreTheme.sizes.sm, top = KoreTheme.sizes.xs),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                MiniStat(0, "Protein", "${recipe.protein} g", expanded)
-                MiniStat(1, "Time", "${recipe.minutes} min", expanded)
-                MiniStat(2, "Calories", "${recipe.kcal} kcal", expanded)
+            Column(verticalArrangement = Arrangement.spacedBy(KoreTheme.sizes.xs)) {
+                Text(
+                    text = recipe.summary,
+                    textStyle = KoreTheme.typography.label1.copy(
+                        color = colors.onBackGroundVariant,
+                    ),
+                )
+                SecondaryButton(
+                    onClick = {},
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        text = "Start cooking",
+                        textStyle = KoreTheme.typography.label1,
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun MiniStat(index: Int, label: String, value: String, active: Boolean) {
-    var shown by remember { mutableStateOf(false) }
-    val stagger = KoreTheme.motion.staggerStepMillis
-    LaunchedEffect(active) {
-        if (active) {
-            delay((index * stagger).toLong())
-            shown = true
-        } else {
-            shown = false
-        }
-    }
-    val alpha by animateFloatAsState(
-        targetValue = if (shown) 1f else 0f,
-        animationSpec = KoreTheme.motion.spatial.quick.spec(),
-        label = "mini$label",
-    )
-    Column(
-        Modifier.graphicsLayer {
-            this.alpha = alpha
-            translationY = (1f - alpha) * 16f
-        },
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
+private fun RecipeRow(
+    recipe: Recipe,
+    favorite: Boolean,
+    onFavorite: () -> Unit,
+    expanded: Boolean,
+    onToggleExpand: () -> Unit,
+    isFirst: Boolean,
+    isLast: Boolean,
+) {
+    val motion = KoreTheme.motion
+    val colors = KoreTheme.colorScheme
+
+
+        ListTile(
+            modifier = Modifier
+                .animateContentSize(motion.spatial.standard.spec())
+                .padding(vertical = 1.dp),
+
+            title = {
+                Text(
+                    text = recipe.name,
+                    textStyle = KoreTheme.typography.title3.bold(),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
+            onClick = onToggleExpand,
+            subtitle = {
+                Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                    Text(
+                        text = "${recipe.category} \u00b7 ${recipe.minutes} min",
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+
+                    Spacer(modifier = Modifier.height(2.dp))
+                    AnimatedVisibility(
+                        visible = expanded,
+                        enter = expandVertically(animationSpec = motion.spatial.standard.spec()) +
+                            fadeIn(animationSpec = motion.effects.quick.spec()),
+                        exit = shrinkVertically(
+                            animationSpec = motion.spatial.standard
+                                .scaled(motion.exitSpeedMultiplier)
+                                .spec(),
+                        ) + fadeOut(
+                            animationSpec = motion.effects.quick
+                                .scaled(motion.exitSpeedMultiplier)
+                                .spec(),
+                        ),
+                    ) {
+                        Column(
+                           // modifier = Modifier.padding(top = KoreTheme.sizes.xs),
+                            verticalArrangement = Arrangement.spacedBy(KoreTheme.sizes.xs),
+                        ) {
+                            Text(
+                                text = recipe.summary,
+                                textStyle = KoreTheme.typography.label1.copy(
+                                    color = colors.onBackGroundVariant,
+                                ),
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(KoreTheme.sizes.lg)) {
+                                RecipeFact("Protein", "${recipe.protein} g")
+                                RecipeFact("Calories", "${recipe.kcal} kcal")
+                            }
+                            SecondaryButton(
+                                onClick = {},
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text(
+                                    text = "Start cooking",
+                                    textStyle = KoreTheme.typography.label1,
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            shape = joinedBlockShape(isFirst = isFirst, isLast = isLast),
+        )
+}
+
+@Composable
+private fun RecipeFact(label: String, value: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
-            label,
+            text = label,
             textStyle = KoreTheme.typography.label3.copy(
                 color = KoreTheme.colorScheme.onBackGroundVariant,
             ),
@@ -1470,6 +1575,78 @@ private fun MiniStat(index: Int, label: String, value: String, active: Boolean) 
         Text(value, textStyle = KoreTheme.typography.label1.bold())
     }
 }
+
+private val MinTouchTarget = 48.dp
+
+@Composable
+private fun FavoriteButton(
+    favorite: Boolean,
+    recipeName: String,
+    onFavorite: () -> Unit,
+    unselectedTint: Color = KoreTheme.colorScheme.onBackGroundVariant,
+) {
+    val motion = KoreTheme.motion
+    Box(
+        modifier = Modifier
+            .size(MinTouchTarget)
+            .clip(CircleShape)
+            .toggleable(
+                value = favorite,
+                role = Role.Checkbox,
+                onValueChange = { onFavorite() },
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        AnimatedContent(
+            targetState = favorite,
+            transitionSpec = {
+                (fadeIn(animationSpec = motion.effects.quick.spec()) +
+                        scaleIn(
+                            initialScale = motion.enterScale,
+                            animationSpec = motion.spatial.quick.spec(),
+                        )) togetherWith
+                        (fadeOut(
+                            animationSpec = motion.effects.quick.scaled(motion.exitSpeedMultiplier).spec(),
+                        ) + scaleOut(
+                            animationSpec = motion.spatial.quick.scaled(motion.exitSpeedMultiplier).spec(),
+                        ))
+            },
+            label = "favorite",
+        ) { isFavorite ->
+            Icon(
+                imageVector = if (isFavorite) PhIcons.Filled.HeartFill else PhIcons.Regular.Heart,
+                contentDescription = "Favorite $recipeName",
+                modifier = Modifier.size(20.dp),
+                tint = if (isFavorite) {
+                    TailwindColors.Red.swatch500
+                } else {
+                    unselectedTint
+                },
+            )
+        }
+    }
+}
+
+private fun joinedBlockShape(
+    isFirst: Boolean,
+    isLast: Boolean,
+    isSmoothCornerShape: Boolean = false,
+): CornerBasedShape =
+    if (isSmoothCornerShape) {
+        AbsoluteSmoothCornerShape(
+            topLeftRadius = if (isFirst) 16.dp else 4.dp,
+            topRightRadius = if (isFirst) 16.dp else 4.dp,
+            bottomLeftRadius = if (isFirst) 16.dp else 4.dp,
+            bottomRightRadius = if (isFirst) 16.dp else 4.dp,
+        )
+    } else {
+        AbsoluteRoundedCornerShape(
+            topLeft = if (isFirst) 16.dp else 4.dp,
+            topRight = if (isFirst) 16.dp else 4.dp,
+            bottomLeft = if (isLast) 16.dp else 4.dp,
+            bottomRight = if (isLast) 16.dp else 4.dp,
+        )
+    }
 
 private data class Place(
     val name: String,
