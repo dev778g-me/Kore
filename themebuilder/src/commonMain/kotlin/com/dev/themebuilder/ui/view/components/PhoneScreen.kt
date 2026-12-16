@@ -901,13 +901,6 @@ private fun ProgressContent() {
     val dayNames = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
     val fullDayNames = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
     var selected by remember { mutableIntStateOf(5) }
-    var intro by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { intro = true }
-    val ringProgress by animateFloatAsState(
-        targetValue = if (intro) 72f else 0f,
-        animationSpec = motion.spatial.gentle.spec(),
-        label = "ringGoal",
-    )
     val maxEntry = week.max()
 
     Column(
@@ -958,13 +951,6 @@ private fun ProgressContent() {
                                 }
                             }
                         }
-                    }
-                    Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(progress = ringProgress, size = 64.dp, thickness = 6.dp)
-                        Text(
-                            "${ringProgress.roundToInt()}%",
-                            textStyle = KoreTheme.typography.label2.bold(),
-                        )
                     }
                 }
 
@@ -1085,48 +1071,6 @@ private fun ProgressContent() {
                                 fontWeight = if (index == selected) FontWeight.Bold else FontWeight.Normal,
                             ),
                         )
-                    }
-                }
-
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        "Active days",
-                        textStyle = KoreTheme.typography.label2.copy(
-                            color = KoreTheme.colorScheme.onBackGroundVariant,
-                        ),
-                    )
-                    Spacer(Modifier.weight(1f))
-                    week.forEachIndexed { index, value ->
-                        val done = value >= 500f
-                        Box(
-                            Modifier
-                                .size(28.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    if (done) {
-                                        KoreTheme.colorScheme.primaryContainer
-                                    } else {
-                                        KoreTheme.colorScheme.backGroundVariant
-                                    },
-                                ),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                dayNames[index].take(1),
-                                textStyle = KoreTheme.typography.label3.copy(
-                                    color = if (done) {
-                                        KoreTheme.colorScheme.onPrimaryContainer
-                                    } else {
-                                        KoreTheme.colorScheme.onBackGroundVariant
-                                    },
-                                    fontWeight = if (index == selected) FontWeight.Bold else FontWeight.Normal,
-                                ),
-                            )
-                        }
                     }
                 }
 
