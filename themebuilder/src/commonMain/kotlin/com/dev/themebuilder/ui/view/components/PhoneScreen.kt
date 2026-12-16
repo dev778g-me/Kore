@@ -340,7 +340,7 @@ fun PhoneUI(
                 .fillMaxSize()
                 .padding(paddingValues)
                 .padding(
-                    horizontal = if (compact) 8.dp else 14.dp,
+                    horizontal = if (compact) 8.dp else 12.dp,
                     vertical = 8.dp,
                 ),
         ) {
@@ -393,50 +393,52 @@ fun PhoneUI(
                                     }
 
                                     StaggerReveal(1) {
-                                        Card(contentPaddingValues = PaddingValues(KoreTheme.sizes.sm)) {
-                                            Column(verticalArrangement = Arrangement.spacedBy(KoreTheme.sizes.xs)) {
-                                                MealGroup(
-                                                    title = "Breakfast",
-                                                    eaten = breakfastEaten,
-                                                    target = 437,
-                                                    accent = KoreTheme.colorScheme.primary,
-                                                    compact = compact,
-                                                    foods = breakfastFoods,
-                                                    onAddFood = {
-                                                        val item = FoodItem("Greek yogurt", "1 pot · 150 g", 120)
-                                                        breakfastFoods.add(item)
-                                                        breakfastEaten += item.calories
-                                                    },
-                                                )
-                                                HorizontalSeparator(color = KoreTheme.colorScheme.backGroundVariant.copy(alpha = 0.6f))
-                                                MealGroup(
-                                                    title = "Lunch",
-                                                    eaten = lunchEaten,
-                                                    target = 500,
-                                                    accent = KoreTheme.colorScheme.complementary,
-                                                    compact = compact,
-                                                    foods = lunchFoods,
-                                                    onAddFood = {
-                                                        val item = FoodItem("Apple slices", "1 apple · 182 g", 95)
-                                                        lunchFoods.add(item)
-                                                        lunchEaten += item.calories
-                                                    },
-                                                )
-                                                HorizontalSeparator(color = KoreTheme.colorScheme.backGroundVariant.copy(alpha = 0.6f))
-                                                MealGroup(
-                                                    title = "Dinner",
-                                                    eaten = dinnerEaten,
-                                                    target = 600,
-                                                    accent = KoreTheme.colorScheme.success,
-                                                    compact = compact,
-                                                    foods = dinnerFoods,
-                                                    onAddFood = {
-                                                        val item = FoodItem("Tomato soup", "1 bowl · 300 g", 180)
-                                                        dinnerFoods.add(item)
-                                                        dinnerEaten += item.calories
-                                                    },
-                                                )
-                                            }
+                                        Column {
+                                            MealGroup(
+                                                title = "Breakfast",
+                                                eaten = breakfastEaten,
+                                                target = 437,
+                                                accent = KoreTheme.colorScheme.primary,
+                                                compact = compact,
+                                                foods = breakfastFoods,
+                                                isFirst = true,
+                                                isLast = false,
+                                                onAddFood = {
+                                                    val item = FoodItem("Greek yogurt", "1 pot · 150 g", 120)
+                                                    breakfastFoods.add(item)
+                                                    breakfastEaten += item.calories
+                                                },
+                                            )
+                                            MealGroup(
+                                                title = "Lunch",
+                                                eaten = lunchEaten,
+                                                target = 500,
+                                                accent = KoreTheme.colorScheme.complementary,
+                                                compact = compact,
+                                                foods = lunchFoods,
+                                                isFirst = false,
+                                                isLast = false,
+                                                onAddFood = {
+                                                    val item = FoodItem("Apple slices", "1 apple · 182 g", 95)
+                                                    lunchFoods.add(item)
+                                                    lunchEaten += item.calories
+                                                },
+                                            )
+                                            MealGroup(
+                                                title = "Dinner",
+                                                eaten = dinnerEaten,
+                                                target = 600,
+                                                accent = KoreTheme.colorScheme.success,
+                                                compact = compact,
+                                                foods = dinnerFoods,
+                                                isFirst = false,
+                                                isLast = true,
+                                                onAddFood = {
+                                                    val item = FoodItem("Tomato soup", "1 bowl · 300 g", 180)
+                                                    dinnerFoods.add(item)
+                                                    dinnerEaten += item.calories
+                                                },
+                                            )
                                         }
                                     }
 
@@ -745,6 +747,8 @@ private fun MealGroup(
     accent: Color,
     compact: Boolean,
     foods: List<FoodItem>,
+    isFirst: Boolean,
+    isLast: Boolean,
     onAddFood: () -> Unit,
 ) {
     val animatedEaten by animateIntAsState(
@@ -753,9 +757,14 @@ private fun MealGroup(
         label = "eaten",
     )
     Column(
-        modifier = Modifier.animateContentSize(
-            animationSpec = KoreTheme.motion.spatial.standard.spec(),
-        ),
+        modifier = Modifier
+            .animateContentSize(
+                animationSpec = KoreTheme.motion.spatial.standard.spec(),
+            )
+            .padding(vertical = 1.dp)
+            .clip(joinedBlockShape(isFirst = isFirst, isLast = isLast))
+            .background(KoreTheme.colorScheme.surface)
+            .padding(horizontal = KoreTheme.sizes.sm, vertical = KoreTheme.sizes.xxs),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(
@@ -763,22 +772,14 @@ private fun MealGroup(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(accent),
-                )
+
+
                 Text(
                     text = title,
                     textStyle = KoreTheme.typography.title2.bold(),
                     color = KoreTheme.colorScheme.onBackGround,
                 )
-            }
+
 
             if (!compact) {
                 GhostIconButton(onClick = {}) {
