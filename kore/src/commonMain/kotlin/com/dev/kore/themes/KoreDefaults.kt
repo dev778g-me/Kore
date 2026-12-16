@@ -7,7 +7,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.dev.kore.motions.KoreMotion
+import com.dev.kore.motions.MotionConfig
 import com.dev.kore.themes.colors.RadixColors
 import com.dev.kore.themes.colors.blend
 import com.dev.kore.themes.shapes.AbsoluteSmoothCornerShape
@@ -21,13 +21,13 @@ import com.dev.kore.themes.typography.outfitFontFamily
  * @property defaultShapes the default Shapes for the Kore Design System [KoreShapes]
  * @property defaultSmoothCornerShapes the default Squircle shapes for the Kore Design System [KoreShapes]
  * @property defaultSizes the default sizes for Kore Design System [KoreSizes]
- * @property defaultMotion the default Motion for the Kore Design System [KoreMotion]
+ * @property defaultMotion the default Motion for the Kore Design System [MotionConfig]
  *
  */
 object KoreDefaults{
 
-    /** The default motion configuration — uses [KoreMotion.Expressive]. */
-    val defaultMotion: KoreMotion = KoreMotion.Expressive
+    /** The default motion configuration — uses [MotionConfig.Expressive]. */
+    val defaultMotion: MotionConfig = MotionConfig.Expressive
 
 
     val defaultIndicationType : IndicationType = IndicationType.Ripple
@@ -79,9 +79,9 @@ object KoreDefaults{
         onBackGround = RadixColors.Gray.dark.step12,
         backGroundVariant = RadixColors.Gray.dark.step5,
         onBackGroundVariant = RadixColors.Gray.dark.step10,
-        surface = RadixColors.Gray.dark.step3,
+        surface = RadixColors.Gray.dark.step2,
         onSurface = RadixColors.Gray.dark.step11,
-        surfaceBright = RadixColors.Gray.dark.step2,
+        surfaceBright = RadixColors.Gray.dark.step3,
         onSurfaceBright = RadixColors.Gray.dark.step12,
         // disabled colors
         disabled = RadixColors.Gray.dark.step4,
