@@ -1,10 +1,10 @@
 # Indication
 
-Indication is the visual feedback a surface gives when it's pressed or clicked — Kore ships two flavours: a classic **Ripple** that spreads from the touch point, and a subtle **Scale** press that shrinks the whole surface. You choose the flavour (and its strength) on `KoreTheme`, and every clickable component in the app follows along.
+Indication is the visual feedback a surface gives when it's pressed or clicked — Kore ships two flavours: a classic **Ripple** that spreads from the touch point, and a subtle **Scale** press that shrinks the whole surface. You choose the flavour on `KoreTheme`, and every clickable component in the app follows along.
 
 You can use indication for:
 - Choosing app-wide press feedback: ripple vs. scale.
-- Tuning how strongly surfaces shrink on press (`pressScale`).
+- Tuning how strongly surfaces shrink on press with `koreScaleIndication(pressedScale = ...)`.
 - Supplying a fully custom `IndicationNodeFactory` for brand-specific feedback.
 
 When not to use indication:
@@ -20,7 +20,6 @@ The default theme uses ripples. Switch the whole app to scale press with one par
 ```kotlin
 KoreTheme(
     indicationType = IndicationType.Scale,
-    pressScale = 0.97f,
 ) {
     App()
 }
@@ -35,13 +34,11 @@ Both flavours are automatically bounded by the component's shape — the feedbac
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `indicationType` | `IndicationType` | `KoreDefaults.defaultIndicationType` (`IndicationType.Ripple`) | Which press feedback every clickable surface uses: `Ripple` or `Scale`. |
-| `pressScale` | `Float` | `KoreDefaults.defaultPressScale` (`0.97f`) | How far a surface shrinks while pressed, as a fraction of its original size. Only used by `IndicationType.Scale`. |
-| `indication` | `IndicationNodeFactory?` | `null` | Escape hatch — a fully custom indication. When set, it wins over `indicationType`/`pressScale`. |
+| `indication` | `IndicationNodeFactory?` | `null` | Escape hatch — a fully custom indication. When set, it wins over `indicationType`. |
 
 ```kotlin
 KoreTheme(
     indicationType = IndicationType.Ripple,
-    pressScale = 0.95f,
 ) {
     App()
 }
@@ -53,11 +50,16 @@ KoreTheme(
 // Ripple — a wave of colour spreads from the touch point
 KoreTheme(indicationType = IndicationType.Ripple) { App() }
 
-// Scale — the whole surface dips to 96% while pressed
-KoreTheme(indicationType = IndicationType.Scale, pressScale = 0.96f) { App() }
+// Scale — the whole surface dips to 97% while pressed
+KoreTheme(indicationType = IndicationType.Scale) { App() }
+
+// Scale with a stronger dip
+KoreTheme(
+    indication = koreScaleIndication(pressedScale = 0.93f)
+) { App() }
 ```
 
-`pressScale` values closer to `1f` are subtler (`0.97f` = 3% shrink); lower values are more tactile (`0.9f` = 10% shrink). The slider range used by the showcase is `0.5f..1f`.
+`pressedScale` defaults to `0.97f`. Values closer to `1f` are subtler (`0.97f` = 3% shrink); lower values are more tactile (`0.9f` = 10% shrink). The slider range used by the showcase is `0.5f..1f`.
 
 ### Scoping indication to a subtree
 
@@ -77,7 +79,11 @@ private fun ScopedIndication(
         colorScheme = KoreTheme.colorScheme,
         motion = KoreTheme.motion,
         indicationType = type,
-        pressScale = pressScale,
+        indication = if (type == IndicationType.Scale) {
+            koreScaleIndication(pressedScale = pressScale)
+        } else {
+            null
+        },
     ) {
         Box { content() }
     }
@@ -113,8 +119,10 @@ KoreTheme(
 | Builder | Parameters | Description |
 |---------|-----------|-------------|
 | `koreRipple(color, bounded, radius)` | `color: Color = Color.Black`, `bounded: Boolean = true`, `radius: Dp = Dp.Unspecified` | Foundation-style ripple. `bounded = true` clips it to the surface shape; `false` lets it bleed past the edges (useful for circular icon buttons). |
-| `koreScaleIndication(pressedScale)` | `pressedScale: Float` | Scale-only feedback: the surface shrinks to `pressedScale` while pressed. |
+| `koreScaleIndication(pressedScale, pressAnimationSpec, releaseAnimationSpec)` | `pressedScale: Float = 0.97f`, `pressAnimationSpec: FiniteAnimationSpec<Float>`, `releaseAnimationSpec: FiniteAnimationSpec<Float>` | Scale-only feedback: the surface shrinks to `pressedScale` while pressed. The animation specs default to the quick spatial motion tier and its scaled exit variant. |
 
 ### How it works
 
 Indication is a draw modifier node, so it only affects content drawn *after* it. Kore applies `clip`, then `clickable`, then `background` in that order — which is why the press effect scales or ripples the whole surface instead of leaking outside the corner radius. Keep the same ordering (`clip` → interaction → `background`) in your own composables and the theme indication will behave identically.
+
+When using `KoreTheme(indicationType = IndicationType.Scale)`, pressing animates with `KoreTheme.motion.spatial.quick` and releasing uses that tier scaled by `KoreTheme.motion.exitSpeedMultiplier`. Under the `Still` motion preset both collapse to a snap.
