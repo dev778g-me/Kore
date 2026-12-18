@@ -428,7 +428,7 @@ main:has(.kh-hero) > .content-panel:first-child + .content-panel {
 
 /* Docs navigation transition (Astro ClientRouter): only the article panel
    is named for the transition, so the header/sidebar swap instantly with no
-   motion — just the content fades/rises between docs pages. Root snapshots
+   motion, just the content fades/rises between docs pages. Root snapshots
    are explicitly unanimated. */
 @keyframes kore-doc-enter {
     from {

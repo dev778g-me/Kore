@@ -1,9 +1,11 @@
 ---
-import Pagination from 'virtual:starlight/components/Pagination';
-import SiteTitle from 'virtual:starlight/components/SiteTitle';
+import Pagination from "virtual:starlight/components/Pagination";
+import SiteTitle from "virtual:starlight/components/SiteTitle";
 
-const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
-const isHome = path === '/';
+const path = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const isHome = path === "/";
+const isChangelog = path === "/changelog";
+const showFooter = isHome || isChangelog;
 const year = new Date().getFullYear();
 ---
 
@@ -13,55 +15,59 @@ const year = new Date().getFullYear();
     </div>
 )}
 
-<footer class="kh-footer">
-    <div class="kh-footer-inner">
-        <div class="kh-footer-grid">
-            <div class="kh-footer-brand">
-                <SiteTitle />
-                <p class="kh-footer-lede">Build your own Compose design system.</p>
+{showFooter && (
+    <footer class="kh-footer">
+        <div class="kh-footer-inner">
+            <div class="kh-footer-grid">
+                <div class="kh-footer-brand">
+                    <SiteTitle />
+                    <p class="kh-footer-lede">
+                        Build your own Compose Multiplatform <br /> design
+                        system.
+                    </p>
+                </div>
+
+                <nav class="kh-footer-nav" aria-label="Footer">
+                    <div class="kh-footer-col">
+                        <p class="kh-footer-title">Product</p>
+                        <a href="/create/">Create</a>
+                        <a href="/changelog/">Changelog</a>
+                        <a href="/getting-started/overview/">Docs</a>
+                    </div>
+                    <div class="kh-footer-col">
+                        <p class="kh-footer-title">Docs</p>
+                        <a href="/getting-started/installation/">
+                            Installation
+                        </a>
+                        <a href="/getting-started/quickstart/">Quickstart</a>
+                        <a href="/components/buttons/">Components</a>
+                    </div>
+                    <div class="kh-footer-col">
+                        <p class="kh-footer-title">Community</p>
+                        <a href="https://github.com/dev778g-me/Kore">GitHub</a>
+                        <a href="https://github.com/dev778g-me/Kore/issues">
+                            Issues
+                        </a>
+                        <a href="https://github.com/dev778g-me/Kore/blob/main/LICENSE">
+                            MIT License
+                        </a>
+                    </div>
+                </nav>
             </div>
 
-            <nav class="kh-footer-nav" aria-label="Footer">
-                <div class="kh-footer-col">
-                    <p class="kh-footer-title">Product</p>
-                    <a href="/create/">Create</a>
-                    <a href="/changelog/">Changelog</a>
-                    <a href="/getting-started/overview/">Docs</a>
-                </div>
-                <div class="kh-footer-col">
-                    <p class="kh-footer-title">Docs</p>
-                    <a href="/getting-started/installation/">Installation</a>
-                    <a href="/getting-started/quickstart/">Quickstart</a>
-                    <a href="/components/buttons/">Components</a>
-                </div>
-                <div class="kh-footer-col">
-                    <p class="kh-footer-title">Components</p>
-                    <a href="/components/colors/">Colors</a>
-                    <a href="/components/typography/">Typography</a>
-                    <a href="/components/motion/">Motion</a>
-                </div>
-                <div class="kh-footer-col">
-                    <p class="kh-footer-title">Community</p>
-                    <a href="https://github.com/dev778g-me/Kore">GitHub</a>
-                    <a href="https://github.com/dev778g-me/Kore/issues">Issues</a>
-                    <a href="https://github.com/dev778g-me/Kore/blob/main/LICENSE"
-                        >MIT License</a
-                    >
-                </div>
-            </nav>
+            <div class="kh-footer-legal">
+                <p>
+                    © {year} Kore.
+                    <a href="https://github.com/dev778g-me/Kore/blob/main/LICENSE">
+                        MIT licensed
+                    </a>
+                    .
+                </p>
+                <p>1.0.0-alpha03</p>
+            </div>
         </div>
-
-        <div class="kh-footer-legal">
-            <p>
-                © {year} Kore.
-                <a href="https://github.com/dev778g-me/Kore/blob/main/LICENSE"
-                    >MIT licensed</a
-                >.
-            </p>
-            <p>1.0.0-alpha03</p>
-        </div>
-    </div>
-</footer>
+    </footer>
+)}
 
 <style>
     .kh-pagination {
@@ -75,10 +81,10 @@ const year = new Date().getFullYear();
     }
 
     .kh-footer {
-        --kf-bg: #0b0b0b;
-        --kf-ink: #f2f2f2;
-        --kf-muted: #9a9a9a;
-        --kf-line: #262626;
+        --kf-bg: var(--sl-color-bg);
+        --kf-ink: var(--sl-color-text);
+        --kf-muted: color-mix(in srgb, var(--sl-color-text) 58%, transparent);
+        --kf-line: var(--sl-color-hairline);
         margin-top: 0;
         margin-inline: calc(-1 * var(--sl-content-pad-x, 1.5rem));
         margin-bottom: -3rem;
@@ -137,7 +143,8 @@ const year = new Date().getFullYear();
 
     .kh-footer-lede {
         max-width: 22rem;
-        margin: 1rem 0 0;
+        /* Align with the logo glyph: full_icon.svg starts its K at x=150 of 1809 */
+        margin: 1rem 0 0 calc(3rem * 150 / 787);
         color: var(--kf-muted);
         font-size: 1.05rem;
         font-weight: 500;
@@ -148,7 +155,7 @@ const year = new Date().getFullYear();
     .kh-footer-nav {
         display: grid;
         grid-column: span 4 / span 4;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 2rem;
     }
 
@@ -238,6 +245,10 @@ const year = new Date().getFullYear();
 
         .kh-footer :global(.site-logo) {
             height: 2.25rem;
+        }
+
+        .kh-footer-lede {
+            margin-left: calc(2.25rem * 150 / 787);
         }
 
         .kh-footer-legal {
