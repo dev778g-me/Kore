@@ -63,7 +63,7 @@ jobs:
 
       - name: Install Site Dependencies
         working-directory: site
-        run: npm ci
+        run: npm install
 
       - name: Sync WASM Bundles
         working-directory: site
