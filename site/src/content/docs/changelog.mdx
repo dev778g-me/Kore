@@ -11,6 +11,167 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.0-alpha04] - 2026-12-18
+
+Changes in `1.0.0-alpha04` since `1.0.0-alpha03`.
+
+### Added
+
+#### Components
+
+- **Chips**: `ActionChip` and `FilterChip` with `ChipDefaults`, `ActionChipColors`, and `FilterChipColors`.
+- **Tooltip**: `Tooltip` with `TooltipDefaults`, `TooltipPositions`, `rememberTooltipState`, and `ToolTipState`.
+- **SegmentedButton**: `SingleChoiceSegmentedButtonRow`, `MultiChoiceSegmentedButtonRow`, `SegmentedButtonItem` scope functions, `SegmentedButtonDefaults`, and `SegmentedButtonColors`.
+- **ButtonGroup**: `ButtonGroup` with `ClickableButtonItem` and `ToggleButtonItem` items, `ButtonGroupDefaults`, `ClickableButtonColors`, and `ToggleButtonColors`.
+- **Select**: `Select`, `SelectGroup`, `SelectGroupItem`, `SelectDefaults`, `SelectPosition`, `SelectColors`, and `SelectItemColors`.
+- **PageIndicator**: `DotPageIndicator` with `PageIndicatorDefaults`.
+- **Carousel**: `CarouselGroup`, `rememberCarouselState`, and `CarouselState` with autoplay support.
+- **FloatingActionButton**: `FloatingActionButton` and `SplitFloatingActionButton` with `FloatingActionButtonDefaults`, `FloatingActionButtonColors`, and scope items.
+- **LinkText**: clickable link component taking a URL, with platform `LinkOpener` implementations.
+- **Snackbar**: `SnackHost`, `SnackHostState`, `Snack`, `SnackHostDefaults`, `SnackDuration`, `SnackPosition`, `SnackResult`, `SnackVisuals`, `SnackData`, `SnackBarType`, and `SnackBarDefaults`.
+- **PopOver**: `PopOver`, `PopoverDefaults`, and `PopoverPositions`.
+- **Skeleton**: `SkeletonBox`, `SkeletonCircle`, `SkeletonCard`, and `SkeletonText` presets.
+- **Avatar**: refactored with an additional overload.
+- **Badge**: added `containerPadding` parameter.
+- **TextField**: state-based overload using `TextFieldState`.
+- **TabRow**: new API with `TabVariant` (`Primary`, `Surface`), `ScrollableTabRow`, and `Tab`.
+- **DropDown**: `DropDownScope` with `ClickableItem` and `SelectableItem`.
+- **Scaffold**: snackbar host support integrated into `Scaffold`.
+
+#### Motion system
+
+- New `MotionConfig` root token exposed through `KoreTheme.motion` and `LocalMotionConfig`.
+- Motion tiers:
+  - `spatial.quick`, `spatial.standard`, `spatial.gentle` for geometry, layout, scale, and rotation.
+  - `effects.quick`, `effects.standard` for alpha, color, elevation, and blur, typed as `EffectCurve` so overshoot is impossible at compile time.
+  - `gesture.tracking` and `gesture.rubberBand` for direct manipulation and edge overscroll.
+- `MotionPreset` presets: `Fluid`, `Expressive` (default), and `Still`, with `toConfig()`.
+- `MotionCurve` primitives: `Spring`, `SettledSpring`, `Tween`, `BoundedTween`, and `Snap`.
+- `KoreEasing` curves (`Out`, `SoftOut`, `InOut`, `Accelerate`, `Linear`) and `KoreSprings` conversion helpers.
+- `RubberBandSpec` for asymptotic edge resistance.
+- Motion controls and flags: `spatialMotionEnabled`, `ambientMotionEnabled`, `exitSpeedMultiplier`, `staggerStepMillis`, `pressScale`, and `enterScale`.
+- `resolveMotionConfig()` to resolve platform accessibility flags such as reduce motion or disabled animations to `MotionConfig.Still`.
+- All Kore components migrated to read animation tokens from `KoreTheme.motion`.
+- `KoreDefaults.defaultMotion` and motion token defaults added.
+
+#### Indication and theming
+
+- `IndicationType` with `Ripple` and `Scale` options.
+- `koreScaleIndication` and `koreIndication` factories.
+- `KoreTheme` accepts `motion`, `indicationType`, and an optional custom `indication`.
+- `KoreDefaults` refactored with `defaultMotion`, `defaultIndicationType`, `defaultShapes`, `defaultSmoothCornerShapes`, and `defaultSizes`.
+- Ripple indication gained a hover layer and hardened animation behavior.
+- New default font: Outfit replaces Google Sans Flex.
+- Updated light and dark neutral defaults:
+  - Light: `background` now uses Gray step 3 and `surface` uses Gray step 2.
+  - Dark: `onBackGroundVariant` now uses Gray step 10 and `disabled` uses Gray step 4.
+
+#### Showcase app
+
+- Rebuilt the `composeApp` showcase with:
+  - Component catalog and section registry.
+  - Type-safe navigation graph and routes.
+  - Home screen with grouped `ListTile` navigation.
+  - Demo pages for actions, selection, inputs, feedback, display, navigation, overlays, utilities, and foundations (colors, palette, typography, shapes, sizes, motion, indication).
+  - Shared `DemoBlock`, `DemoPage`, `VariantRow`, and `ComponentScreen` scaffolding.
+  - Theme settings and platform status bar handling for Android, iOS, and JVM.
+
+#### Codesamples and docs site
+
+- New `codesamples` module: executable Kotlin/Wasm sample registry with 150+ live samples across 43 component and foundation categories, including motion usage samples.
+- New Astro/Starlight documentation site:
+  - Component and foundation documentation pages.
+  - Live component previews rendered from `codesamples` wasm using `<iframe/>`.
+  - `/create` theme builder route with synced wasm bundle and `sync:wasm`, `sync:preview`, and `sync:create` scripts.
+- Added markdown docs under `docs/components` for action chip, avatar, button group, carousel, filter chip, floating action button, indication, link button, motion, page indicator, popover, segmented button, select, shapes, shimmer, sizes, skeleton, snackbar, split floating action button, and tooltip.
+
+#### Theme builder
+
+- Added JS target and `webMain` entry points; removed legacy `wasmJs` main entry.
+- Switched theme builder to the Create screen only, opening directly under `/create` with embedded mode.
+- Added responsive Create layout with the phone preview and component showcase:
+  - Compact tabs below 720dp.
+  - Two-pane layout from 720dp to 1199dp.
+  - Three-pane layout from 1200dp.
+- Customize panel supports:
+  - Primary, neutral, and complementary colors from Radix and Tailwind sources.
+  - Rounded rectangle and squircle shapes with radius presets.
+  - Size presets.
+  - Motion preset selection (`MotionPreset`).
+  - Indication type selection (`Ripple` and `Scale`).
+- Theme export now generates valid Kotlin for the current `KoreTheme` API, including light/dark schemes, sizes, shapes, motion preset, and indication type.
+
+#### Documentation and accessibility
+
+- Added semantics roles and state descriptions across components.
+
+### Changed
+
+#### Breaking changes
+
+- `Colors` classes converted from `data class` to a regular `class` with an explicit `copy()` that honors `Color.Unspecified` ("keep current value" semantics), state resolution helpers moved from file-level extension functions into member functions, and explicit `equals()` / `hashCode()` added:
+  - `BadgeColors`, `ToggleButtonColors`, `ClickableButtonColors`, `ButtonColors`, `IconButtonColors`, `CardColors`, `CheckBoxColors`, `ActionChipColors`, `FilterChipColors`, `DialogColors`, `DropDownItemColors`, `ListTileColors`, `LoadingIndicatorColors`, `ProgressIndicatorColors`, `RadioButtonColors`, `SegmentedButtonColors`, `SliderColors`, `SwitchColors`.
+- The following top-level extension functions are no longer public API. They are now member functions of their respective `Colors` classes, so remove any imports of them:
+  - `DropDownItemColors.containerColor(contentColor/leadingContentColor/trailingContentColor)`
+  - `SegmentedButtonColors.containerColor(contentColor)`
+- `TextField` now uses `TextFieldState` and the state-based API.
+- `DropDown` now exposes `DropDownScope` with `ClickableItem` and `SelectableItem`.
+- `TabRow` has a new API with `TabVariant` and `ScrollableTabRow`.
+- `LinkText` now takes a URL and uses platform link openers.
+- `KoreTheme` ripple parameter replaced by `indicationType` and an optional `indication` factory.
+- Ripple implementation moved from `themes.ripple` to `themes.indication`.
+- Default font changed from Google Sans Flex to Outfit; Google Sans Flex font resources were removed.
+- `Scaffold` refactored with snackbar host support.
+- `Avatar` refactored with an additional overload.
+- `Appbar` colors and `ListTile` paddings updated.
+- `KoreDefaults` refactored as described above.
+
+#### Behavior and polish
+
+- Clickable modifier ordering adjusted for ripple and scale indications.
+- Accordion animation, stagger on collapse, and caller modifier handling fixed.
+- Select error slot call fixed.
+- Vertical page indicator double rendering fixed.
+- Chip unusual 90dp elevation fixed.
+- Avatar overload error fixed.
+- FloatingActionButton horizontal positioning fixed when alignment is `Alignment.End`.
+- Default light and dark neutral colors refined in `KoreDefaults` and the theme builder Customize panel.
+
+#### Theme builder
+
+- Moved all documentation screens out of the theme builder into the dedicated site.
+- Motion-driven showcase updates across theme builder previews.
+- Customize column lists Indication before Motion, with bold carets.
+- Motion border and preview pane simplified.
+- Export generator formatting cleaned up to stable indentation, trailing commas, and imports.
+
+### Fixed
+
+- `FloatingActionButtonColors.hashCode()` used `32 * result` instead of `31 * result`.
+- `TextFieldColors.copy(...)` with `Color.Unspecified` keep-current semantics.
+- `copy(...)` on all `Colors` classes.
+- Theme export:
+  - Fixed broken `toBlendedRadixString()` that returned `"hello"`.
+  - Fixed double `0x` prefixes in Tailwind fallback output.
+  - Fixed `White` and `Black` Radix references to use `White.scale` / `Black.scale`.
+  - Fixed shape imports covering multiple shapes.
+  - Fixed dark `onPrimary` and `onComplementary` generation.
+  - Removed unused imports and cleaned generated output.
+
+### Removed
+- Google Sans Flex font and related site font assets.
+- Legacy `wasmJs` main entry in the theme builder.
+- Extra documentation screens from the theme builder (now on the docs site).
+
+### Upgrade notes
+
+- Replace imports of removed `Colors` extension functions with member calls.
+- Update `TextField` call sites to the `TextFieldState` API.
+- Update `DropDown` item usage to `DropDownScope` `ClickableItem` / `SelectableItem`.
+- Replace custom animation constants with `KoreTheme.motion` tokens and choose a `MotionPreset` via `MotionConfig`.
+- If you used the old `ripple` parameter on `KoreTheme`, migrate to `indicationType` or a custom `indication`.
+- To keep the previous typography, supply your own `KoreTypography` with Google Sans Flex; the default is now Outfit.
+
 ## [1.0.0-alpha03] - 2026-06-14
 ### Fixed 
 - Fixed resource sharing in android 

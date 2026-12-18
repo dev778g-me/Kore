@@ -7,22 +7,22 @@ interface Props {
 
 const { tabs = false } = Astro.props;
 
-const coordinate = "io.github.dev778g-me:kore:1.0.0-alpha03";
+const coordinate = "io.github.dev778g-me:kore:1.0.0-alpha04";
 const gradleLine = `implementation("${coordinate}")`;
 
 const platformTabs = [
     { label: "Multiplatform", line: gradleLine },
     {
         label: "Android",
-        line: 'implementation("io.github.dev778g-me:kore-android:1.0.0-alpha03")',
+        line: 'implementation("io.github.dev778g-me:kore-android:1.0.0-alpha04")',
     },
     {
         label: "iOS",
-        line: 'implementation("io.github.dev778g-me:kore-iosarm64:1.0.0-alpha03")',
+        line: 'implementation("io.github.dev778g-me:kore-iosarm64:1.0.0-alpha04")',
     },
     {
         label: "Web",
-        line: 'implementation("io.github.dev778g-me:kore-js:1.0.0-alpha03")',
+        line: 'implementation("io.github.dev778g-me:kore-js:1.0.0-alpha04")',
     },
 ];
 ---
