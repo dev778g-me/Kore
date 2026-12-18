@@ -463,9 +463,9 @@ object SnackBarDefaults{
     fun containerColor(type: SnackBarType) : Color{
         return when(type){
             SnackBarType.Normal -> KoreTheme.colorScheme.surface
-            SnackBarType.Warning -> KoreTheme.colorScheme.complementaryContainer.copy(alpha = 0.75f)
-            SnackBarType.Error -> KoreTheme.colorScheme.error.copy(alpha = 0.75f)
-            SnackBarType.Success -> KoreTheme.colorScheme.success.copy(alpha = 0.75f)
+            SnackBarType.Warning -> KoreTheme.colorScheme.complementaryContainer.copy(alpha = 0.85f)
+            SnackBarType.Error -> KoreTheme.colorScheme.error.copy(alpha = 0.85f)
+            SnackBarType.Success -> KoreTheme.colorScheme.success.copy(alpha = 0.85f)
         }
     }
 
