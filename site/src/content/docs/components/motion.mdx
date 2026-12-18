@@ -1,67 +1,686 @@
 ---
 title: Motion
-description: Spring-based animation tokens, transitions and presets.
+description: Spring-based animation tokens, curves and presets.
 ---
 
 import ComponentDemo from '../../../components/ComponentDemo.astro';
 
-Motion is Kore's animation system. Instead of scattering raw `spring(...)` and `tween(...)` specs through the codebase, you ask the theme for a token (`KoreTheme.motion.spatial.snappy()`) and get back a `FiniteAnimationSpec` that already matches the app's personality. Movement can bounce; colors never do.
+Motion is Kore's animation system. Instead of scattering raw `spring(...)` and `tween(...)` specs through the codebase, you read a token from the theme (`KoreTheme.motion.spatial.standard`) and convert it to a `FiniteAnimationSpec` with `.spec()`. Movement can bounce, because spatial curves are springs. Colors and opacity cannot overshoot, because effects curves are typed `EffectCurve`. That guarantee is enforced by the type system, not by convention.
 
 You can use motion for:
 - Animating state changes (press scale, offsets, progress) with the app's shared spring feel.
-- Enter/exit animations for popovers, sheets and dialogs via ready-made transition recipes.
-- Switching the entire app between presets (`Expressive`, `Standard`, `None`) from one `KoreTheme` parameter.
+- Enter and exit transitions for popovers, sheets and dialogs, composed from the same tokens.
+- Switching the entire app between presets (`Fluid`, `Expressive`, `Still`) from one `KoreTheme` parameter.
+- Dragging and overscroll, via the gesture tracker and rubber-band resistance tokens.
 
 When not to use motion:
-- For one-off, non-themeable animations (a loading shimmer with its own timing), use a local spec.
-- For `KoreMotion.None`-sensitive UI where you *want* the animation to snap in tests, read a token instead of hard-coding, so the preset still applies.
+- For one-off, non-themeable animations (a loading loop with its own duration), use a local spec, or a `KoreEasing` tween token (see [Easings](#easings)).
+- In tests and screenshot runs, prefer the `Still` preset over bypassing tokens: components read `KoreTheme.motion`, so the preset applies everywhere automatically.
 
-## Basic Example
+## Try it
 
-Tokens are `invoke` operators: call them like a function to get the spec.
+The component below is a usage dashboard wrapped in a `Card`, and it uses nothing but motion tokens internally. Use the ButtonGroups on top of the card: **Tiers** (Quick, Standard, Gentle) picks the curve, **Presets** (Fluid, Expressive, Still) picks the personality. Every animation inside re-times at once: the count-up, the bar chart, the quota bars, the tooltips. `Expressive` overshoots, `Fluid` cushions, `Still` snaps everything instantly.
 
-<ComponentDemo sample="motion-spring" title="MotionSpring.kt" height="220px" eager>
+<ComponentDemo sample="motion-usage" title="MotionUsage.kt" height="760px" eager>
 ```kotlin
 @Composable
-fun MotionSpringSample() {
-    var expanded by remember { mutableStateOf(false) }
+private fun PresetSelector(preset: MotionPreset, onPreset: (MotionPreset) -> Unit) {
+    ButtonGroup {
+        MotionPreset.entries.forEachIndexed { index, option ->
+            ToggleButtonItem(
+                selected = preset == option,
+                onClick = { onPreset(option) },
+                showSeparator = index != MotionPreset.entries.lastIndex,
+            ) {
+                Text(option.name, textStyle = KoreTheme.typography.label1)
+            }
+        }
+    }
+}
 
-    val offsetY by animateFloatAsState(
-        targetValue = if (expanded) 0f else 64f,
-        animationSpec = KoreTheme.motion.spatial.gentle(),
-        label = "sheet",
+private enum class MotionTier { Quick, Standard, Gentle }
+
+@Composable
+private fun TierSelector(tier: MotionTier, onTier: (MotionTier) -> Unit) {
+    ButtonGroup {
+        MotionTier.entries.forEachIndexed { index, option ->
+            ToggleButtonItem(
+                selected = tier == option,
+                onClick = { onTier(option) },
+                showSeparator = index != MotionTier.entries.lastIndex,
+            ) {
+                Text(option.name, textStyle = KoreTheme.typography.label1)
+            }
+        }
+    }
+}
+
+@Composable
+private fun LabeledGroup(label: String, content: @Composable () -> Unit) {
+    Column(
+        horizontalAlignment = Alignment.Start,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            label,
+            textStyle = KoreTheme.typography.label3.copy(
+                color = KoreTheme.colorScheme.onBackGroundVariant,
+            ),
+        )
+        content()
+    }
+}
+
+@Composable
+fun MotionUsageSample() {
+    var preset by remember { mutableStateOf(MotionPreset.Expressive) }
+    var tier by remember { mutableStateOf(MotionTier.Standard) }
+
+    CompositionLocalProvider(LocalMotionConfig provides preset.toConfig()) {
+        val motion = KoreTheme.motion
+        val tierCurve = when (tier) {
+            MotionTier.Quick -> motion.spatial.quick
+            MotionTier.Standard -> motion.spatial.standard
+            MotionTier.Gentle -> motion.spatial.gentle
+        }
+        val tierEffectCurve = when (tier) {
+            MotionTier.Quick -> motion.effects.quick
+            MotionTier.Standard -> motion.effects.standard
+            MotionTier.Gentle -> motion.spatial.gentle.settled()
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            BoxWithConstraints(
+                Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 520.dp),
+            ) {
+                if (maxWidth >= 540.dp) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Top,
+                    ) {
+                        LabeledGroup("Tiers") { TierSelector(tier) { tier = it } }
+                        LabeledGroup("Presets") { PresetSelector(preset) { preset = it } }
+                    }
+                } else {
+                    Column(
+                        Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.End,
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        LabeledGroup("Tiers") { TierSelector(tier) { tier = it } }
+                        LabeledGroup("Presets") { PresetSelector(preset) { preset = it } }
+                    }
+                }
+            }
+
+            Card(
+                containerColor = KoreTheme.colorScheme.background,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 520.dp),
+            ) {
+                UsageDashboard(tierCurve, tierEffectCurve)
+            }
+        }
+    }
+}
+
+private data class UsageEntry(val name: String, val credits: Int)
+
+private data class UsageColumnData(
+    val name: String,
+    val progress: Float,
+    val usageForProgress: (Float) -> String,
+)
+
+private data class UsageTabData(
+    val label: String,
+    val totalCredits: Int,
+    val avgDays: Int,
+    val daily: List<Float>,
+    val breakdown: List<UsageEntry>,
+    val columns: List<UsageColumnData>,
+)
+
+private fun dailySeries(count: Int, avg: Float, seed: Int): List<Float> =
+    (0 until count).map { i ->
+        val wave = ((i * 37 + seed * 13) % 50) / 50f
+        avg * (0.72f + wave * 0.62f)
+    }
+
+private fun formatInt(value: Int): String =
+    value.toString().reversed().chunked(3).joinToString(",").reversed()
+
+private fun percent(part: Int, total: Int): String {
+    val tenths = (part * 1000f / total).roundToInt()
+    return "${tenths / 10}.${tenths % 10}%"
+}
+
+@Composable
+fun UsageDashboard(tierCurve: MotionCurve, tierEffectCurve: EffectCurve) {
+    var tabIndex by remember { mutableIntStateOf(0) }
+    val tabs = remember {
+        listOf(
+            UsageTabData(
+                label = "This month",
+                totalCredits = 6889,
+                avgDays = 31,
+                daily = dailySeries(30, 222f, seed = 1),
+                breakdown = listOf(
+                    UsageEntry("Chat", 3120),
+                    UsageEntry("Search", 1640),
+                    UsageEntry("Image", 1180),
+                    UsageEntry("API", 949),
+                ),
+                columns = listOf(
+                    UsageColumnData("Seats", 80f) { p -> "${(p / 10f).roundToInt()} of 10" },
+                    UsageColumnData("Storage", 58f) { p ->
+                        "${((p / 100f * 128f * 10).roundToInt() / 10f)} GB"
+                    },
+                    UsageColumnData("Projects", 60f) { p ->
+                        "${(p / 100f * 20f).roundToInt()} of 20"
+                    },
+                ),
+            ),
+            UsageTabData(
+                label = "Last month",
+                totalCredits = 6124,
+                avgDays = 30,
+                daily = dailySeries(30, 204f, seed = 2),
+                breakdown = listOf(
+                    UsageEntry("Chat", 2610),
+                    UsageEntry("Search", 1490),
+                    UsageEntry("Image", 1210),
+                    UsageEntry("API", 814),
+                ),
+                columns = listOf(
+                    UsageColumnData("Seats", 70f) { p -> "${(p / 10f).roundToInt()} of 10" },
+                    UsageColumnData("Storage", 52f) { p ->
+                        "${((p / 100f * 128f * 10).roundToInt() / 10f)} GB"
+                    },
+                    UsageColumnData("Projects", 45f) { p ->
+                        "${(p / 100f * 20f).roundToInt()} of 20"
+                    },
+                ),
+            ),
+            UsageTabData(
+                label = "7 days",
+                totalCredits = 2130,
+                avgDays = 7,
+                daily = listOf(280f, 335f, 260f, 360f, 310f, 285f, 300f),
+                breakdown = listOf(
+                    UsageEntry("Chat", 940),
+                    UsageEntry("Search", 520),
+                    UsageEntry("Image", 380),
+                    UsageEntry("API", 290),
+                ),
+                columns = listOf(
+                    UsageColumnData("Seats", 90f) { p -> "${(p / 10f).roundToInt()} of 10" },
+                    UsageColumnData("Storage", 63f) { p ->
+                        "${((p / 100f * 128f * 10).roundToInt() / 10f)} GB"
+                    },
+                    UsageColumnData("Projects", 65f) { p ->
+                        "${(p / 100f * 20f).roundToInt()} of 20"
+                    },
+                ),
+            ),
+        )
+    }
+    val data = tabs[tabIndex]
+    val animatedTotal by animateFloatAsState(
+        targetValue = data.totalCredits.toFloat(),
+        animationSpec = tierCurve.spec(),
+        label = "totalCredits",
     )
+    val maxBreakdown = data.breakdown.maxOf { it.credits }
 
     Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(KoreTheme.shapes.xs)
+            .background(KoreTheme.colorScheme.surfaceBright)
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column {
+                Text(
+                    "Acme Ai",
+                    textStyle = KoreTheme.typography.title2.bold(),
+                )
+                Text(
+                    "pro plan resets in 3 days ",
+                    textStyle = KoreTheme.typography.label2.copy(
+                        color = KoreTheme.colorScheme.onBackGroundVariant,
+                    ),
+                )
+            }
+
+            Spacer(Modifier.width(12.dp))
+
+            ScrollableTabRow(
+                selectedIndex = tabIndex,
+            ) {
+                tabs.forEachIndexed { index, tab ->
+                    Tab(
+                        isSelected = tabIndex == index,
+                        onClick = { tabIndex = index },
+                    ) {
+                        Text(tab.label, textStyle = KoreTheme.typography.label2)
+                    }
+                }
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                textStyle = KoreTheme.typography.display3.bold(),
+                text = buildAnnotatedString {
+                    append(formatInt(animatedTotal.roundToInt()))
+
+                    withStyle(
+                        style = SpanStyle(
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Normal,
+                            color = KoreTheme.colorScheme.onBackGroundVariant,
+                        ),
+                    ) {
+                        append(" of 10,000 credits ")
+                    }
+                },
+            )
+
+            Text(
+                "${(animatedTotal / 100f).roundToInt() / 10f}%",
+                textStyle = KoreTheme.typography.title3.copy(
+                    color = KoreTheme.colorScheme.onBackGroundVariant,
+                ),
+            )
+        }
+
+        UsageBreakdownBar(entries = data.breakdown, totalCredits = data.totalCredits, tierEffectCurve = tierEffectCurve)
+
+        Spacer(modifier = Modifier.height(0.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            data.breakdown.forEach { entry ->
+                val rank = data.breakdown.sortedByDescending { it.credits }.indexOf(entry)
+                val boxColor = breakdownColor(rank)
+                UsageRow(
+                    name = entry.name,
+                    usage = formatInt(entry.credits),
+                    usagePercent = percent(entry.credits, data.totalCredits),
+                    boxColor = boxColor,
+                    tierCurve = tierCurve,
+                    tierEffectCurve = tierEffectCurve,
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                "Per day",
+                textStyle = KoreTheme.typography.label2.copy(
+                    color = KoreTheme.colorScheme.onBackGroundVariant,
+                ),
+            )
+
+            Text(
+                "Avg ${(animatedTotal / data.avgDays).roundToInt()}/day",
+                textStyle = KoreTheme.typography.label1.bold(),
+            )
+        }
+
+        UsageBarChart(entries = data.daily, tierCurve = tierCurve, tierEffectCurve = tierEffectCurve)
+
+        Spacer(modifier = Modifier.height(4.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            key(tabIndex) {
+                data.columns.forEach { column ->
+                    UsageColumn(
+                        name = column.name,
+                        progress = column.progress,
+                        usageForProgress = column.usageForProgress,
+                        tierCurve = tierCurve,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun breakdownColor(rank: Int): Color = when (rank) {
+    0 -> KoreTheme.colorScheme.primary
+    2 -> KoreTheme.colorScheme.primaryContainer
+    3 -> KoreTheme.colorScheme.complementary
+    else -> KoreTheme.colorScheme.success
+}
+
+@Composable
+private fun UsageBreakdownBar(
+    entries: List<UsageEntry>,
+    totalCredits: Int,
+    tierEffectCurve: EffectCurve,
+    modifier: Modifier = Modifier,
+) {
+    val motion = KoreTheme.motion
+    val scope = rememberCoroutineScope()
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            //.padding(vertical = 4.dp)
+            .height(12.dp)
+            .clip(RoundedCornerShape(8.dp)),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        entries.forEachIndexed { index, entry ->
+            val rank = entries.sortedByDescending { it.credits }.indexOf(entry)
+            val animatable = remember(entry.name) { Animatable(0f) }
+            val stagger = motion.staggerStepMillis
+            LaunchedEffect(entry.credits, totalCredits) {
+                //animatable.snapTo(0f)
+               // delay((index * stagger).toLong())
+                animatable.animateTo(
+                    entry.credits.toFloat() / totalCredits,
+                    animationSpec = tierEffectCurve.spec(),
+                )
+            }
+            val fraction = animatable.value
+            val tooltipState = rememberTooltipState()
+            Tooltip(
+                toolTipState = tooltipState,
+                modifier = Modifier
+                    .weight(fraction.coerceAtLeast(0.001f))
+                    .fillMaxHeight(),
+                tooltipContent = {
+                    Text(
+                        "${entry.name} · ${formatInt(entry.credits)} (${percent(entry.credits, totalCredits)})",
+                        textStyle = KoreTheme.typography.label2,
+                        maxLines = 1,
+                    )
+                },
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(breakdownColor(rank))
+                        .clickable {
+                            scope.launch { tooltipState.show() }
+                        },
+                )
+            }
+            if (index != entries.lastIndex) {
+                Spacer(Modifier.width(3.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun UsageBarChart(
+    entries: List<Float>,
+    tierCurve: MotionCurve,
+    tierEffectCurve: EffectCurve,
+    modifier: Modifier = Modifier,
+) {
+    val motion = KoreTheme.motion
+    val maxEntry = entries.max()
+    val chartMax = maxEntry / motion.enterScale
+    var selectedIndex by remember { mutableIntStateOf(entries.indices.maxByOrNull { entries[it] } ?: 0) }
+    LaunchedEffect(entries) {
+        selectedIndex = entries.indices.maxByOrNull { entries[it] } ?: 0
+    }
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val safeIndex = selectedIndex.coerceIn(entries.indices)
+        val selectedValue = entries[safeIndex]
+        Text(
+            if (entries.size <= 7) {
+                "${listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")[safeIndex]} · ${selectedValue.roundToInt()} credits"
+            } else {
+                "Day ${safeIndex + 1} · ${selectedValue.roundToInt()} credits"
+            },
+            textStyle = KoreTheme.typography.label1.bold(),
+        )
+        BoxWithConstraints(
+            Modifier
+                .fillMaxWidth()
+                .height(170.dp)
+                .pointerInput(entries) {
+                    detectTapGestures { offset ->
+                        selectedIndex =
+                            (offset.x / size.width * entries.size).toInt().coerceIn(entries.indices)
+                    }
+                }
+                .pointerInput(entries) {
+                    detectHorizontalDragGestures(
+                        onDragStart = { offset ->
+                            selectedIndex =
+                                (offset.x / size.width * entries.size).toInt().coerceIn(entries.indices)
+                        },
+                        onHorizontalDrag = { change, _ ->
+                            change.consume()
+                            selectedIndex =
+                                (change.position.x / size.width * entries.size).toInt()
+                                    .coerceIn(entries.indices)
+                        },
+                    )
+                }
+        ) {
+            val chartHeight = maxHeight
+            Row(
+                modifier = Modifier.fillMaxSize(),
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                entries.forEachIndexed { index, value ->
+                    var display by remember(index) { mutableFloatStateOf(0f) }
+                    LaunchedEffect(value) { display = value }
+                    val animated by animateFloatAsState(
+                        targetValue = display,
+                        animationSpec = tierCurve.spec(),
+                        label = "bar$index",
+                    )
+                    val targetColor = when {
+                        index == selectedIndex -> KoreTheme.colorScheme.primary
+                        value == maxEntry -> KoreTheme.colorScheme.primaryContainer
+                        else -> KoreTheme.colorScheme.backGroundVariant.copy(
+                            alpha = (value / maxEntry).coerceIn(0.35f, 0.8f),
+                        )
+                    }
+                    val barColor by animateColorAsState(
+                        targetValue = targetColor,
+                        animationSpec = tierEffectCurve.spec(),
+                        label = "barColor$index",
+                    )
+                    val pulse = remember(index) { Animatable(1f) }
+                    val pulseTarget = 1f / motion.enterScale
+                    LaunchedEffect(selectedIndex) {
+                        if (index == selectedIndex) {
+                            pulse.animateTo(
+                                pulseTarget,
+                                animationSpec = tierCurve.spec(),
+                            )
+                            pulse.animateTo(
+                                1f,
+                                animationSpec = tierCurve.spec(),
+                            )
+                        } else {
+                            pulse.animateTo(
+                                1f,
+                                animationSpec = tierCurve.spec(),
+                            )
+                        }
+                    }
+                    Tooltip(
+                        toolTipState = rememberTooltipState(),
+                        position = TooltipPositions.Top,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                        tooltipContent = {
+                            Text(
+                                if (entries.size <= 7) {
+                                    "${listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")[index]} · ${value.roundToInt()}"
+                                } else {
+                                    "Day ${index + 1} · ${value.roundToInt()}"
+                                },
+                                textStyle = KoreTheme.typography.label2,
+                                maxLines = 1,
+                            )
+                        },
+                    ) {
+                        Box(
+                            Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.BottomCenter,
+                        ) {
+                            Box(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .height(
+                                        (chartHeight * (animated / chartMax) * pulse.value)
+                                            .coerceAtLeast(2.dp),
+                                    )
+                                    .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
+                                    .background(barColor),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(4.dp))
+        HorizontalSeparator()
+
+
+
+    }
+}
+
+@Composable
+fun RowScope.UsageColumn(
+    name: String,
+    progress: Float,
+    usageForProgress: (Float) -> String,
+    tierCurve: MotionCurve,
+) {
+    val animatable = remember(name) { Animatable(0f) }
+    val progressSpec: FiniteAnimationSpec<Float> = tierCurve.spec()
+    LaunchedEffect(progress) {
+        animatable.animateTo(progress, animationSpec = progressSpec)
+    }
+    Column(modifier = Modifier.weight(1f)) {
+        Text(
+            name,
+            textStyle = KoreTheme.typography.label3.copy(
+                color = KoreTheme.colorScheme.onBackGroundVariant,
+            ),
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            usageForProgress(animatable.value),
+            textStyle = KoreTheme.typography.label1.bold(),
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+
+        LinearProgressIndicator(progress = animatable.value)
+    }
+}
+
+@Composable
+fun UsageRow(
+    name: String,
+    usage: String,
+    usagePercent: String,
+    boxColor: Color,
+    tierCurve: MotionCurve,
+    tierEffectCurve: EffectCurve,
+) {
+    val animatedBoxColor by animateColorAsState(
+        targetValue = boxColor,
+        animationSpec = tierEffectCurve.spec(),
+        label = "usageBox$name",
+    )
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
-                .size(120.dp)
-                .offset { IntOffset(0, offsetY.roundToInt()) }
-                .background(KoreTheme.colorScheme.primary, KoreTheme.shapes.md)
-                .clickable { expanded = !expanded },
-            contentAlignment = Alignment.Center,
-        ) {
+                .size(18.dp)
+                .clip(KoreTheme.shapes.xs)
+                .background(color = animatedBoxColor),
+        )
+
+        Spacer(modifier = Modifier.width(8.dp))
+
+        Text(name)
+
+        Spacer(modifier = Modifier.weight(1f))
+        Row (modifier = Modifier.animateContentSize(animationSpec = tierCurve.spec()), verticalAlignment = Alignment.CenterVertically){
             Text(
-                text = if (expanded) "Shown" else "Hidden",
-                color = KoreTheme.colorScheme.onPrimary,
+                usage,
+                textStyle = KoreTheme.typography.label1.bold(),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+
+            Text(
+                usagePercent,
+                textStyle = KoreTheme.typography.label2.copy(
+                    color = KoreTheme.colorScheme.onBackGroundVariant,
+                ),
             )
         }
-        Text("Tap the box: movement springs, colours don't", textStyle = KoreTheme.typography.label2)
     }
 }
 ```
 </ComponentDemo>
 
+## Basic example
 
-Press feedback uses the same token language:
+Tokens are properties on `KoreTheme.motion`. Call `.spec()` to get the animation spec:
+
+```kotlin
+var expanded by remember { mutableStateOf(false) }
+
+val offsetY by animateFloatAsState(
+    targetValue = if (expanded) 0f else 64f,
+    animationSpec = KoreTheme.motion.spatial.gentle.spec(),
+    label = "sheet",
+)
+```
+
+Press feedback uses the `pressScale` token, so it collapses to a no-op (scale `1f`) under the `Still` preset:
 
 ```kotlin
 val scale by animateFloatAsState(
-    targetValue = if (pressed) 0.96f else 1f,
-    animationSpec = KoreTheme.motion.spatial.snappy(),
+    targetValue = if (pressed) KoreTheme.motion.pressScale else 1f,
+    animationSpec = KoreTheme.motion.spatial.quick.spec(),
     label = "press",
 )
 ```
@@ -70,97 +689,98 @@ val scale by animateFloatAsState(
 
 ### Motion tiers
 
-`KoreTheme.motion` exposes two tiers. Each field is a `MotionToken` you call at the animation site.
+`KoreTheme.motion` is a `MotionConfig` with two curve tiers plus gesture physics. Each curve is a `MotionCurve`: call `.spec()` for the standard spec, or `.withThreshold(...)` when animating `Dp` or pixel values that need a custom settle cutoff.
 
 | Tier | Token | Intended for |
 |------|-------|--------------|
-| `spatial` | `snappy` | Presses, toggles, checkboxes, chips: anything under the finger. |
-| `spatial` | `default` | Cards, popovers, tab indicators: standard movement. |
-| `spatial` | `gentle` | Sheets, dialogs, drawers, pages: large, calm movement. |
-| `spatial` | `gesture` | Drag release, fling, swipe: follows the user's momentum. |
-| `effects` | `fast` | Press tints, icon crossfades, quick exits. |
-| `effects` | `default` | State color shifts, scrims, fades. |
-| `effects` | `slow` | Theme switches, large ambient fades. |
+| `spatial` | `quick` | Switches, checkboxes, chips, icon morphs, press recovery, detents: anything small under the finger. |
+| `spatial` | `standard` | Cards, dialogs, menus, popovers, tab indicators, swipe releases: about 80% of UI. |
+| `spatial` | `gentle` | Bottom sheets, drawers, expanding panels, route transitions. Call `.settled()` when the surface is pinned flush to a screen edge. |
+| `effects` | `quick` | Hover and focus tints, press highlights, badge fades, small elevation shifts. |
+| `effects` | `standard` | Scrims, surface and theme color changes, blur ramps, opacity cross-fades. |
+| `gesture` | `tracking` | Active finger-follow while a pointer is down (draggable sheets, sliders, swipeable cards). |
+| `gesture` | `rubberBand` | Resistance past scroll, sheet or carousel bounds: a `RubberBandSpec`, applied with `resist(overscroll, dimension)`. |
 
-`spatial` tokens may carry a subtle spring personality (`Expressive` bounces). `effects` tokens are always critically damped, color and opacity never overshoot.
+`spatial` curves may carry a subtle spring personality (the `Expressive` preset bounces noticeably). `effects` curves are typed `EffectCurve`, critically damped or tween based, so alpha, color, elevation and blur can never overshoot, at compile time.
 
 ```kotlin
 // Movement can spring
 val offsetX by animateFloatAsState(
     targetValue = targetX,
-    animationSpec = KoreTheme.motion.spatial.gesture(),
-    label = "fling",
+    animationSpec = KoreTheme.motion.gesture.tracking.spec(),
+    label = "drag",
 )
 
 // Colors never overshoot
 val containerColor by animateColorAsState(
     targetValue = if (selected) primary else surface,
-    animationSpec = KoreTheme.motion.effects.default(),
+    animationSpec = KoreTheme.motion.effects.standard.spec(),
     label = "tint",
 )
-```
 
-Each token accepts an optional visibility threshold:
-
-```kotlin
-animateFloatAsState(
-    targetValue = progress,
-    animationSpec = KoreTheme.motion.spatial.default(visibilityThreshold = 0.01f),
+// Stop the spring tail earlier on pixel and `Dp` targets
+animateDpAsState(
+    targetValue = width,
+    animationSpec = KoreTheme.motion.spatial.standard.withThreshold(0.5.dp),
+    label = "width",
 )
+
+// Elastic edge resistance while dragging past a bound
+val resisted = KoreTheme.motion.gesture.rubberBand.resist(overscrollPx, containerHeightPx)
 ```
 
-### Transition recipes
+Two curve operations cover most special cases:
 
-`KoreTheme.motion.transitions` provides ready-made `EnterTransition` / `ExitTransition` pairs for `AnimatedVisibility`:
+- `.settled()` gives the same timing with overshoot removed. Use it for edge-anchored surfaces (bottom sheets, snackbars, drawers) where a spatial bounce would reveal empty background behind the surface.
+- `.scaled(timeScale)` scales duration or spring response. Exits should run faster than enters: `curve.scaled(KoreTheme.motion.exitSpeedMultiplier)` (x0.75 under `Fluid`, x0.80 under `Expressive`).
 
-| Recipe | Pair | Intended for |
-|--------|------|--------------|
-| `fadeIn()` / `fadeOut()` | plain opacity fade | Replacing content in place. |
-| `popIn()` / `popOut()` | fade + scale (0.92 → 1) | Popovers, menus, tooltips, dialogs. |
-| `sheetIn()` / `sheetOut()` | fade + vertical slide | Bottom sheets, snackbars, floating bars. |
+### Transitions
 
-<ComponentDemo sample="motion-transitions" title="MotionTransitions.kt" height="220px">
-```kotlin
-@Composable
-fun MotionTransitionsSample() {
-    var visible by remember { mutableStateOf(true) }
+There are no preset transition recipes. Compose them from tokens at the call site. Every Kore component does exactly this internally:
 
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        PrimaryButton(onClick = { visible = !visible }) {
-            Text(if (visible) "Hide" else "Show")
-        }
-
-        AnimatedVisibility(
-            visible = visible,
-            enter = KoreTheme.motion.transitions.popIn(),
-            exit = KoreTheme.motion.transitions.popOut(),
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(96.dp)
-                    .clip(KoreTheme.shapes.md)
-                    .background(KoreTheme.colorScheme.surface)
-                    .padding(KoreTheme.sizes.md),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text("PopIn / PopOut", textStyle = KoreTheme.typography.body2)
-            }
-        }
-    }
-}
-```
-</ComponentDemo>
-
+| Property | Token |
+|----------|-------|
+| Fade in | `effects.standard` |
+| Fade out | `effects.quick`, scaled by `exitSpeedMultiplier` |
+| Scale in | `spatial.quick`, starting from `motion.enterScale` |
+| Slide a sheet or snackbar in | `spatial.gentle.settled()` (no overshoot past the screen edge) |
+| Slide out | `spatial.standard.scaled(exitSpeedMultiplier).settled()` |
 
 ```kotlin
 AnimatedVisibility(
     visible = visible,
-    enter = KoreTheme.motion.transitions.sheetIn(),
-    exit = KoreTheme.motion.transitions.sheetOut(),
+    enter = fadeIn(animationSpec = KoreTheme.motion.effects.standard.spec()) +
+        scaleIn(
+            animationSpec = KoreTheme.motion.spatial.quick.spec(),
+            initialScale = KoreTheme.motion.enterScale,
+        ),
+    exit = fadeOut(
+        animationSpec = KoreTheme.motion.effects.quick.spec(),
+    ) + scaleOut(
+        animationSpec = KoreTheme.motion.spatial.quick
+            .scaled(KoreTheme.motion.exitSpeedMultiplier)
+            .spec(),
+    ),
+)
+```
+
+Edge-anchored surfaces settle instead of bouncing:
+
+```kotlin
+AnimatedVisibility(
+    visible = visible,
+    enter = fadeIn(animationSpec = KoreTheme.motion.effects.standard.spec()) +
+        slideInVertically(animationSpec = KoreTheme.motion.spatial.gentle.settled().spec()),
+    exit = fadeOut(
+        animationSpec = KoreTheme.motion.effects.quick
+            .scaled(KoreTheme.motion.exitSpeedMultiplier)
+            .spec(),
+    ) + slideOutVertically(
+        animationSpec = KoreTheme.motion.spatial.standard
+            .scaled(KoreTheme.motion.exitSpeedMultiplier)
+            .settled()
+            .spec(),
+    ),
 ) {
     SnackbarSurface(message = message)
 }
@@ -168,72 +788,115 @@ AnimatedVisibility(
 
 ### Presets
 
+A `MotionPreset` is a named personality you can store in settings and serialize. `.toConfig()` resolves it to a `MotionConfig`:
+
 | Preset | Feel |
 |--------|------|
-| `KoreMotion.Expressive` | Kore's signature feel: alive, tactile, responsive. Subtle organic bounce on movement; zero bounce on colors and fades. The default. |
-| `KoreMotion.Standard` | Crisp, utilitarian, poised. Spring-driven but with virtually no overshoot. |
-| `KoreMotion.None` | Zero animation: every transition and state snaps immediately. Useful for tests and screenshot runs. |
+| `Fluid` | Default iOS-like feel: responsive momentum, a subtle cushion on spatial motion, strictly settled effects. |
+| `Expressive` | Playful: noticeably bouncy spatial motion, strictly settled effects. This is the `KoreTheme` default. |
+| `Still` | Zero motion: every curve is an instant `Snap`, spatial and ambient motion are disabled, and press and enter scale are `1f`. Useful for tests, screenshots and reduced-motion settings. |
+
+| | `Fluid` | `Expressive` | `Still` |
+|---|---|---|---|
+| `pressScale` | 0.96 | 0.94 | 1.0 |
+| `enterScale` | 0.94 | 0.90 | 1.0 |
+| `exitSpeedMultiplier` | 0.75 | 0.80 | 1.0 |
+| `staggerStepMillis` | 32 | 42 | 0 |
 
 Pick the preset once, at the root:
 
-<ComponentDemo sample="motion-preset" title="MotionPreset.kt" height="220px">
 ```kotlin
-@Composable
-fun MotionPresetSample() {
-    var visible by remember { mutableStateOf(true) }
-
-    // Crisp, utilitarian motion for the whole subtree
-    KoreTheme(motion = KoreMotion.Standard) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            PrimaryButton(onClick = { visible = !visible }) {
-                Text(if (visible) "Hide" else "Show")
-            }
-
-            AnimatedVisibility(
-                visible = visible,
-                enter = KoreTheme.motion.transitions.sheetIn(),
-                exit = KoreTheme.motion.transitions.sheetOut(),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(96.dp)
-                        .clip(KoreTheme.shapes.md)
-                        .background(KoreTheme.colorScheme.surface)
-                        .padding(KoreTheme.sizes.md),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text("KoreMotion.Standard", textStyle = KoreTheme.typography.body2)
-                }
-            }
-        }
-    }
+KoreTheme(motion = MotionPreset.Fluid.toConfig()) {
+    // Every component in this subtree animates with Fluid tokens.
 }
 ```
-</ComponentDemo>
 
-
-### Anatomy of a token
-
-Tokens are either physics-driven springs or an immediate snap, resolved to a `FiniteAnimationSpec<T>` when you call them:
-
-- `SpringToken(responseSeconds, dampingRatio)`: a damped spring. `dampingRatio < 1` introduces bounce (used by `spatial`); `1f` is critically damped (used by `effects`).
-- `SnapToken` resolves to `snap()`, i.e. no animation.
+To honor platform accessibility settings, resolve the effective config once and pass it to `KoreTheme`:
 
 ```kotlin
-// Where the tokens come from: for reference, not daily use
-EffectMotion(
-    fast = SpringToken(responseSeconds = 0.11f, dampingRatio = 1f),
-    default = SpringToken(responseSeconds = 0.17f, dampingRatio = 1f),
-    slow = SpringToken(responseSeconds = 0.24f, dampingRatio = 1f),
+val motion = resolveMotionConfig(
+    preferred = MotionPreset.Fluid.toConfig(),
+    reduceMotion = /* platform setting */,
+    animationsDisabled = /* platform setting */,
+)
+KoreTheme(motion = motion) { /* ... */ }
+```
+
+`resolveMotionConfig` returns `MotionConfig.Still` when either flag is set.
+
+### Curves
+
+Every token is a `MotionCurve`. There are five implementations. `spec()` converts any of them to a Compose `FiniteAnimationSpec<T>`:
+
+| Curve | What it is |
+|-------|------------|
+| `MotionCurve.Spring(response, dampingFraction)` | Physics spring authored by undamped period (`response`, in seconds) and damping fraction. Below `1f` it bounces; `1f` is critically damped. `spatial` tokens are springs. |
+| `MotionCurve.SettledSpring(response, dampingFraction)` | Spring with damping clamped to at least `1f`, so it is guaranteed never to overshoot. It implements `EffectCurve`; `effects` tokens are settled springs. |
+| `MotionCurve.Tween(durationMillis, easing, delayMillis)` | Fixed-duration tween. Defaults to the `KoreEasing.Out` curve. |
+| `MotionCurve.BoundedTween(durationMillis, easing, delayMillis)` | Tween restricted to a `BoundedEasing`, so output stays in `0f..1f`. |
+| `MotionCurve.Snap(delayMillis)` | Instant swap. Every curve in the `Still` preset is a `Snap`. |
+
+Springs are authored SwiftUI-style, as `(response, dampingFraction)` with unit mass, and converted with `stiffness = (2 * PI / response)²`. `KoreSprings` exposes the conversions (`responseToStiffness`, `stiffnessToResponse`), and `MotionCurve.Spring.fromBounce(response, bounce)` builds a spring from a SwiftUI-style bounce value in `(-1f, 1f)`:
+
+```kotlin
+val spring = MotionCurve.Spring.fromBounce(response = 0.4f, bounce = 0.2f)
+```
+
+For reference, here is what the `Fluid` preset is made of. You rarely build a `MotionConfig` yourself:
+
+```kotlin
+MotionConfig(
+    spatial = SpatialMotion(
+        quick = MotionCurve.Spring(response = 0.22f, dampingFraction = 0.80f),
+        standard = MotionCurve.Spring(response = 0.29f, dampingFraction = 0.82f),
+        gentle = MotionCurve.Spring(response = 0.40f, dampingFraction = 0.86f),
+    ),
+    effects = EffectsMotion(
+        quick = MotionCurve.SettledSpring(response = 0.14f),
+        standard = MotionCurve.SettledSpring(response = 0.24f),
+    ),
+    gesture = GestureMotion(
+        tracking = MotionCurve.Spring(response = 0.14f, dampingFraction = 0.88f),
+        rubberBand = RubberBandSpec(coefficient = 0.55f, maxTravelFraction = 0.35f),
+    ),
+    spatialMotionEnabled = true,
+    ambientMotionEnabled = true,
+    exitSpeedMultiplier = 0.75f,
+    staggerStepMillis = 32,
+    pressScale = 0.96f,
+    enterScale = 0.94f,
 )
 ```
 
-Prefer `KoreTheme.motion` over constructing `KoreMotion` yourself, the composition local (`LocalKoreMotion`) is what keeps every component in sync.
+### Easings
+
+For fixed-duration work (loops, determinate progress, exits), `KoreEasing` provides `BoundedEasing` tokens whose output is clamped to `0f..1f`, so bounded properties (alpha, color, elevation, blur) can never overshoot even under a tween:
+
+| Token | Curve | Intended for |
+|-------|-------|--------------|
+| `KoreEasing.Out` | `0.16, 1.0, 0.30, 1.0` | Fixed-duration entrances, crisp state feedback. |
+| `KoreEasing.SoftOut` | `0.25, 0.90, 0.40, 1.0` | Progress bars, scrims, gentle background fades. |
+| `KoreEasing.InOut` | `0.45, 0.0, 0.55, 1.0` | Looping ambient motion (shimmers, pulses), non-interactive swaps. |
+| `KoreEasing.Accelerate` | `0.40, 0.0, 1.0, 1.0` | Elements leaving the viewport for good (dismissed toasts, off-screen exits). |
+| `KoreEasing.Linear` | constant velocity | Spinners, timers, media scrubbers. |
+
+```kotlin
+val spec = MotionCurve.Tween(durationMillis = 2_000, easing = KoreEasing.InOut).spec<Float>()
+```
+
+Prefer springs from `MotionConfig` for interactive state changes. Reach for easings when the animation is ambient or fixed-duration by nature.
+
+### Anatomy of a `MotionConfig`
+
+Beyond the curve tiers, `MotionConfig` carries the behavioral switches components read alongside the curves:
+
+- `spatialMotionEnabled`: when `false`, components skip translation, scale and rotation, and swap state directly.
+- `ambientMotionEnabled`: controls continuous decorative motion (shimmers, pulsing indicators, loading loops).
+- `exitSpeedMultiplier`: timescale for dismissals relative to enters; apply it with `.scaled(...)`.
+- `staggerStepMillis`: per-item delay step for staggered list and grid reveals (`0` means off).
+- `pressScale`: target scale while pressing tactile controls.
+- `enterScale`: starting scale for entering popovers, menus and dialogs (never `0f`).
 
 ### Global scope
 
-The active preset is app-wide, provided by `KoreTheme` through `LocalKoreMotion`. Every Kore component (`Button`, `PopOver`, `Carousel`, `Select`, …) animates from the same tokens, so changing `motion` at the root re-times the entire UI consistently.
+The active config is app-wide. `KoreTheme` provides it through `LocalMotionConfig`, exposed as `KoreTheme.motion`, and uses the `Expressive` preset by default. Every Kore component (`Button`, `PopOver`, `Carousel`, `Select`, and so on) reads its curves and switches from there, so changing `motion` at the root re-times the entire UI consistently. Prefer reading `KoreTheme.motion` over constructing a `MotionConfig` yourself.
