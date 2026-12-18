@@ -6,6 +6,7 @@ xcuserdata
 !src/**/build/
 local.properties
 gradle.properties
+**/keyStore.jks
 .idea
 .DS_Store
 captures

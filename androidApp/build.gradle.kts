@@ -34,9 +34,18 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+    signingConfigs {
+        create("release") {
+            storeFile = file("keyStore.jks")
+            storePassword = providers.gradleProperty("KORE_KEYSTORE_PASSWORD").orNull
+            keyAlias = providers.gradleProperty("KORE_KEY_ALIAS").orNull
+            keyPassword = providers.gradleProperty("KORE_KEY_PASSWORD").orNull
+        }
+    }
     buildTypes {
         getByName("release") {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
         }
     }
     compileOptions {

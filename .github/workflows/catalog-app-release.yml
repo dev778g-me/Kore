@@ -1,0 +1,101 @@
+name: Kore App Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          java-version: "21"
+          distribution: "zulu"
+          cache: "gradle"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant execute permission to gradlew
+        run: chmod +x gradlew
+
+      - name: Decode keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          echo "Checking secret..."
+
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "ERROR: KEYSTORE_BASE64 is empty!"
+            exit 1
+          fi
+
+          echo "Secret exists."
+          echo "Secret length: ${#KEYSTORE_BASE64}"
+
+          mkdir -p androidApp
+
+          echo "$KEYSTORE_BASE64" | base64 --decode > androidApp/keyStore.jks
+
+          echo "Checking generated keystore..."
+          ls -lah androidApp/keyStore.jks
+
+          echo "Checking file type..."
+          file androidApp/keyStore.jks
+
+          echo "Checking keystore..."
+          keytool -list \
+            -keystore androidApp/keyStore.jks \
+            -storepass "$KEYSTORE_PASSWORD"
+
+      - name: Build release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          ./gradlew :androidApp:assembleRelease \
+            -PKORE_KEYSTORE_PASSWORD="$KEYSTORE_PASSWORD" \
+            -PKORE_KEY_ALIAS="$KEY_ALIAS" \
+            -PKORE_KEY_PASSWORD="$KEY_PASSWORD"
+
+      - name: Build release AAB
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          ./gradlew :androidApp:bundleRelease \
+            -PKORE_KEYSTORE_PASSWORD="$KEYSTORE_PASSWORD" \
+            -PKORE_KEY_ALIAS="$KEY_ALIAS" \
+            -PKORE_KEY_PASSWORD="$KEY_PASSWORD"
+
+      - name: Rename artifacts
+        run: |
+          mkdir -p release
+
+          cp androidApp/build/outputs/apk/release/*.apk \
+            release/Kore-${GITHUB_REF_NAME}.apk
+
+          cp androidApp/build/outputs/bundle/release/*.aab \
+            release/Kore-${GITHUB_REF_NAME}.aab
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          generate_release_notes: true
+          files: |
+            release/Kore-${{ github.ref_name }}.apk
+            release/Kore-${{ github.ref_name }}.aab
