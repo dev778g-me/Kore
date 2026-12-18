@@ -2,10 +2,8 @@ package com.dev.kore.components.select
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.rememberTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
@@ -111,13 +109,16 @@ fun Select(
 
 
     val containerColor by animateColorAsState(
-        targetValue = colors.containerColor(error = error, enabled = enabled, focused = focused)
+        targetValue = colors.containerColor(error = error, enabled = enabled, focused = focused),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
     )
     val contentColor by animateColorAsState(
-        targetValue = colors.contentColor(error = error, enabled = enabled, focused = focused)
+        targetValue = colors.contentColor(error = error, enabled = enabled, focused = focused),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
     )
     val borderColor by animateColorAsState(
-        targetValue = colors.borderColor(error = error, enabled = enabled, focused = focused)
+        targetValue = colors.borderColor(error = error, enabled = enabled, focused = focused),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
     )
 
     Box(
@@ -169,39 +170,26 @@ fun Select(
         mutableTransitionState.targetState = expanded
 
         val transition = rememberTransition(mutableTransitionState)
+        val motion = KoreTheme.motion
 
         val scale by transition.animateFloat(
             transitionSpec = {
                 if (initialState isTransitioningTo targetState) {
-                    spring(
-                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                        stiffness = Spring.StiffnessMedium
-                    )
+                    motion.spatial.standard.spec()
                 } else {
-                    spring(
-                        dampingRatio = Spring.DampingRatioNoBouncy,
-                        stiffness = Spring.StiffnessLow
-                    )
+                    motion.spatial.standard.scaled(motion.exitSpeedMultiplier).spec()
                 }
             },
-
-
-            ) {
+        ) {
             if (it) 1f else 0.85f
         }
 
         val toolTipAlpha by transition.animateFloat(
             transitionSpec = {
                 if (initialState isTransitioningTo targetState) {
-                    spring(
-                        dampingRatio = Spring.DampingRatioNoBouncy,
-                        stiffness = Spring.StiffnessLow
-                    )
+                    motion.effects.standard.spec()
                 } else {
-                    spring(
-                        dampingRatio = Spring.DampingRatioNoBouncy,
-                        stiffness = Spring.StiffnessVeryLow
-                    )
+                    motion.effects.standard.scaled(motion.exitSpeedMultiplier).spec()
                 }
             },
         ) { isVisible ->
@@ -326,10 +314,13 @@ fun SelectGroupItem(
     )
 
     val containerColor by animateColorAsState(
-        targetValue = colors.containerColor(enabled = enabled, selected = selected))
+        targetValue = colors.containerColor(enabled = enabled, selected = selected),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
+    )
 
     val contentColor by animateColorAsState(
-        targetValue = colors.contentColor(enabled = enabled, selected = selected)
+        targetValue = colors.contentColor(enabled = enabled, selected = selected),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
     )
 
     

@@ -17,7 +17,6 @@ fun IndicationScaleSample() {
     // Every clickable in this subtree presses with a scale dip instead of a ripple
     KoreTheme(
         indicationType = IndicationType.Scale,
-        pressScale = 0.97f,
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,

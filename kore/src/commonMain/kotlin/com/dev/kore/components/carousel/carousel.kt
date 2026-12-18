@@ -155,13 +155,17 @@ fun CarouselGroup(
     verticalAlignment: Alignment.Vertical,
     horizontalAlignment: Alignment.Horizontal,
     contentPaddingValues: PaddingValues = CarouselDefaults.defaultCarouselContentPaddingValues,
-    filingBehavior: TargetedFlingBehavior = PagerDefaults.flingBehavior(state.pagerState),
+    filingBehavior: TargetedFlingBehavior = PagerDefaults.flingBehavior(
+        state.pagerState,
+        snapAnimationSpec = KoreTheme.motion.spatial.standard.spec()
+    ),
     carouselItemSpacing: Dp = CarouselDefaults.defaultCarouselItemSpacing,
     carouselItems: @Composable PagerScope.(page: Int) -> Unit
 ){
 
     if (autoPlay) {
         val scope = rememberCoroutineScope()
+        val motion = KoreTheme.motion
         LaunchedEffect(autoPlay, state.pagerState.pageCount) {
             if (state.pagerState.pageCount <= 1) return@LaunchedEffect
             while (true) {
@@ -169,7 +173,7 @@ fun CarouselGroup(
                 if (!state.pagerState.isScrollInProgress) {
                     val next = (state.pagerState.currentPage + 1) % state.pagerState.pageCount
                     scope.launch {
-                        state.pagerState.animateScrollToPage(next)
+                        state.pagerState.animateScrollToPage(next, animationSpec = motion.spatial.standard.spec())
                     }
                 }
             }

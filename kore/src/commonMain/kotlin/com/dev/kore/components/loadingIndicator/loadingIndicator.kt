@@ -2,7 +2,6 @@ package com.dev.kore.components.loadingIndicator
 
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutLinearInEasing
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.VectorConverter
@@ -32,6 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.dev.kore.motions.KoreEasing
 import com.dev.kore.themes.KoreTheme
 
 
@@ -72,6 +72,10 @@ fun LinearLoadingIndicator(
         )
     )
 
+    val ambientMotionEnabled = KoreTheme.motion.ambientMotionEnabled
+    val effectiveStartOffsetX = if (ambientMotionEnabled) startOffsetX else 0.25f
+    val effectiveEndOffsetX = if (ambientMotionEnabled) endOffsetX else 0.75f
+
 
     Canvas(
         modifier = modifier
@@ -100,8 +104,8 @@ fun LinearLoadingIndicator(
             cap = cap,
             strokeWidth = strokeWidthPx,
             color = colors.indicatorColor,
-            start = Offset(x =  size.width * startOffsetX, y = size.height / 2),
-            end = Offset(x =  size.width * endOffsetX , y = size.height /2)
+            start = Offset(x =  size.width * effectiveStartOffsetX, y = size.height / 2),
+            end = Offset(x =  size.width * effectiveEndOffsetX , y = size.height /2)
         )
 
 
@@ -136,7 +140,7 @@ fun CircularLoadingIndicator(
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
             repeatMode = RepeatMode.Restart,
-            animation = tween(durationMillis = 2000, easing = LinearEasing)
+            animation = tween(durationMillis = 2000, easing = KoreEasing.Linear)
         )
     )
 
@@ -156,9 +160,14 @@ fun CircularLoadingIndicator(
         typeConverter = Float.VectorConverter,
         animationSpec = infiniteRepeatable(
             repeatMode = RepeatMode.Restart,
-            animation = tween( durationMillis = 2000, easing = LinearEasing)
+            animation = tween( durationMillis = 2000, easing = KoreEasing.Linear)
         )
     )
+
+    val ambientMotionEnabled = KoreTheme.motion.ambientMotionEnabled
+    val effectiveRotation = if (ambientMotionEnabled) rotation else 0f
+    val effectiveSweepAngle = if (ambientMotionEnabled) sweepAngle else 270f
+    val effectiveArcStart = if (ambientMotionEnabled) arcStart else 0f
 
     Canvas(
         modifier = modifier
@@ -172,7 +181,7 @@ fun CircularLoadingIndicator(
             .size(size)
             .padding(thickness / 2)
             .graphicsLayer {
-                rotationZ = rotation
+                rotationZ = effectiveRotation
             }
     ) {
         val strokeWidthPx = thickness.toPx()
@@ -187,8 +196,8 @@ fun CircularLoadingIndicator(
         drawArc(
             color = colors.indicatorColor,
             style = Stroke(width = strokeWidthPx, cap = cap, ),
-            startAngle =  arcStart -90f,
-            sweepAngle = sweepAngle,
+            startAngle =  effectiveArcStart -90f,
+            sweepAngle = effectiveSweepAngle,
             useCenter = false
         )
     }

@@ -150,10 +150,14 @@ fun FilterChip(
 
     val resolvedInteractionSource = interactionSource ?: remember { MutableInteractionSource() }
     val containerColor by animateColorAsState(
-        targetValue =  colors.containerColor(selected = selected, enabled = enabled)
+        targetValue =  colors.containerColor(selected = selected, enabled = enabled),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
     )
 
-    val contentColor by animateColorAsState(targetValue =  colors.contentColor(selected = selected, enabled = enabled))
+    val contentColor by animateColorAsState(
+        targetValue =  colors.contentColor(selected = selected, enabled = enabled),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
+    )
 
     val selectableModifier = Modifier.selectable(
         selected = selected,

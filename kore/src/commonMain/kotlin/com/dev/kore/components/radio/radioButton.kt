@@ -1,7 +1,6 @@
 package com.dev.kore.components.radio
 
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.padding
@@ -48,7 +47,7 @@ fun RadioButton(
         targetValue = if (selected)
             RadioButtonDefaults.defaultRadioDotSize / 2
         else 0.dp,
-        animationSpec = tween(400)
+        animationSpec = KoreTheme.motion.spatial.quick.spec()
     )
 
     val dotColor = colors.radioColor(

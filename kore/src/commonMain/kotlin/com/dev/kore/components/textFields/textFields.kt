@@ -99,17 +99,20 @@ internal fun BaseTextField(
         targetValue = textFieldColors.labelColor(
             enabled = enabled,
             error = error,
-        )
+        ),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
     )
     val contentColor by animateColorAsState(
-        targetValue = textFieldColors.textColor(enabled = enabled, error  = error, focused = focused)
+        targetValue = textFieldColors.textColor(enabled = enabled, error  = error, focused = focused),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
     )
     val indicatorColor by animateColorAsState(
         targetValue = textFieldColors.indicatorColor(
             enabled = enabled,
             error = error,
             focused = focused
-        )
+        ),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
     )
 
     // decorator providers inner text field
@@ -366,7 +369,8 @@ private fun TextFieldContainer(
             enabled = enabled,
             focused = focused,
             error = error
-        )
+        ),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
     )
 
     val width by animateDpAsState(
@@ -375,7 +379,8 @@ private fun TextFieldContainer(
             error -> borderWidth.errorBorderWidth
             !enabled -> borderWidth.disabledBorderWidth
             else -> borderWidth.unFocusedBorderWidth
-        }
+        },
+        animationSpec = KoreTheme.motion.spatial.quick.spec()
     )
 
     Box(

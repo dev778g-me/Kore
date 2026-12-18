@@ -9,6 +9,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.dev.codesamples.samples.accordion.BasicAccordionSample
+import com.dev.codesamples.samples.motion.MotionUsageSample
 import com.dev.codesamples.samples.accordion.CustomPaddingAccordionSample
 import com.dev.codesamples.samples.accordion.CustomTransitionsAccordionSample
 import com.dev.codesamples.samples.appbar.AppbarBasicSample
@@ -135,9 +136,7 @@ import com.dev.codesamples.samples.indication.IndicationCustomSample
 import com.dev.codesamples.samples.indication.IndicationScaleSample
 import com.dev.codesamples.samples.linktext.LinkTextBasicSample
 import com.dev.codesamples.samples.linktext.LinkTextSentenceSample
-import com.dev.codesamples.samples.motion.MotionPresetSample
-import com.dev.codesamples.samples.motion.MotionSpringSample
-import com.dev.codesamples.samples.motion.MotionTransitionsSample
+
 import com.dev.codesamples.samples.pageindicator.PageIndicatorBasicSample
 import com.dev.codesamples.samples.pageindicator.PageIndicatorCustomSample
 import com.dev.codesamples.samples.pageindicator.PageIndicatorVerticalSample
@@ -392,9 +391,7 @@ val linktextSamples: Map<String, @Composable () -> Unit> = mapOf(
 )
 
 val motionSamples: Map<String, @Composable () -> Unit> = mapOf(
-    "motion-preset" to { MotionPresetSample() },
-    "motion-spring" to { MotionSpringSample() },
-    "motion-transitions" to { MotionTransitionsSample() },
+    "motion-usage" to { MotionUsageSample() },
 )
 
 val pageindicatorSamples: Map<String, @Composable () -> Unit> = mapOf(

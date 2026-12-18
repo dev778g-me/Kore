@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -52,12 +53,12 @@ fun FloatingActionButton(
 
     val contentColor by animateColorAsState(
         targetValue = colors.contentColor(enabled),
-        animationSpec = motionConfig.effects.default()
+        animationSpec = motionConfig.effects.standard.spec()
     )
 
     val containerColor by animateColorAsState(
         targetValue = colors.containerColor(enabled),
-        animationSpec = motionConfig.effects.default()
+        animationSpec = motionConfig.effects.standard.spec()
     )
 
 
@@ -74,12 +75,14 @@ fun FloatingActionButton(
                 .clickable(
                     onClick = onClick,
                     role = Role.Button,
+                    enabled = enabled,
                     interactionSource = interactionSource
                 )
                 .background(color = containerColor, shape = shape)
                 .padding(paddingValues = contentPaddingValues)
                 ,
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
         ){
           content()
         }
@@ -178,11 +181,13 @@ fun SplitFloatingActionButtonScope.Item(
 
 
     val containerColor by animateColorAsState(
-        targetValue = colors.containerColor(enabled =enabled )
+        targetValue = colors.containerColor(enabled =enabled ),
+        animationSpec = KoreTheme.motion.effects.standard.spec()
     )
 
     val contentColor by animateColorAsState(
-        targetValue = colors.contentColor(enabled = enabled)
+        targetValue = colors.contentColor(enabled = enabled),
+        animationSpec = KoreTheme.motion.effects.standard.spec()
     )
 
     Row(

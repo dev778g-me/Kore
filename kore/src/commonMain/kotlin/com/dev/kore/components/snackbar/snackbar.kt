@@ -241,16 +241,20 @@ enum class SnackPosition { Top, Bottom }
 object SnackHostDefaults {
 
     /** Default enter: fade + slide in from the screen edge the snackbar sits on. */
+    @Composable
     fun enterTransition(position: SnackPosition = SnackPosition.Bottom): EnterTransition =
-        fadeIn() + slideInVertically(
+        fadeIn(animationSpec = KoreTheme.motion.effects.standard.spec()) + slideInVertically(
+            animationSpec = KoreTheme.motion.spatial.gentle.settled().spec(),
             initialOffsetY = { fullHeight ->
                 if (position == SnackPosition.Bottom) fullHeight else -fullHeight
             }
         )
 
     /** Default exit: fade + slide back out to the screen edge the snackbar sits on. */
+    @Composable
     fun exitTransition(position: SnackPosition = SnackPosition.Bottom): ExitTransition =
-        fadeOut() + slideOutVertically(
+        fadeOut(animationSpec = KoreTheme.motion.effects.quick.scaled(KoreTheme.motion.exitSpeedMultiplier).spec()) + slideOutVertically(
+            animationSpec = KoreTheme.motion.spatial.standard.scaled(KoreTheme.motion.exitSpeedMultiplier).settled().spec(),
             targetOffsetY = { fullHeight ->
                 if (position == SnackPosition.Bottom) fullHeight else -fullHeight
             }

@@ -101,7 +101,8 @@ fun RowScope.NavigationBarItem(
        targetValue = colors.iconColor(
            enabled = enabled,
            isSelected = selected
-       )
+       ),
+       animationSpec = KoreTheme.motion.effects.quick.spec()
    )
 
 
@@ -109,14 +110,16 @@ fun RowScope.NavigationBarItem(
         targetValue = colors.labelColor(
             enabled = enabled,
             isSelected = selected
-        )
+        ),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
     )
 
     val indicatorColor by animateColorAsState(
         targetValue = colors.indicatorColor(
             enabled = enabled,
             isSelected = selected
-        )
+        ),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
     )
 
     Column(

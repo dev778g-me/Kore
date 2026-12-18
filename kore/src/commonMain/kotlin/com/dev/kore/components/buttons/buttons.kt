@@ -47,11 +47,13 @@ internal fun BaseButton (
 ){
 
     val contentColor by animateColorAsState(
-        targetValue = colors.contentColor(enabled = enabled)
+        targetValue = colors.contentColor(enabled = enabled),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
     )
 
     val containerColor by animateColorAsState(
-        targetValue = colors.containerColor(enabled = enabled)
+        targetValue = colors.containerColor(enabled = enabled),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
     )
 
     CompositionLocalProvider(

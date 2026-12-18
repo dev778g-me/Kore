@@ -60,7 +60,7 @@ fun Stepper(
     ){
     Row (
         modifier = modifier
-            .animateContentSize()
+            .animateContentSize(animationSpec = KoreTheme.motion.spatial.standard.spec())
             .height(IntrinsicSize.Min)
             .clip(shape)
             .background(color = containerColor, shape = shape)

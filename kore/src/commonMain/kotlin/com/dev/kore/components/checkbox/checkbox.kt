@@ -3,7 +3,6 @@ package com.dev.kore.components.checkbox
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Canvas
@@ -67,16 +66,17 @@ fun CheckBox(
 
     val backgroundColor by animateColorAsState(
         targetValue = colors.containerColor(checked, enabled),
-        animationSpec = tween(200)
+        animationSpec = KoreTheme.motion.effects.quick.spec()
     )
 
     val borderColor by animateColorAsState(
         targetValue = colors.borderColor(checked, enabled),
-        animationSpec = tween(200)
+        animationSpec = KoreTheme.motion.effects.quick.spec()
     )
 
     val checkColor by animateColorAsState(
-        targetValue = colors.checkColor(checked, enabled)
+        targetValue = colors.checkColor(checked, enabled),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
     )
 
 
@@ -119,15 +119,15 @@ fun CheckBox(
 
         val value by animateFloatAsState(
             targetValue = if (checked) 1f else 0f,
-            animationSpec = tween(400,)
+            animationSpec = KoreTheme.motion.spatial.quick.spec(),
         )
 
 
 
         AnimatedVisibility(
             visible = checked,
-            enter = scaleIn(),
-            exit = scaleOut()
+            enter = scaleIn(animationSpec = KoreTheme.motion.spatial.quick.spec()),
+            exit = scaleOut(animationSpec = KoreTheme.motion.spatial.quick.scaled(KoreTheme.motion.exitSpeedMultiplier).spec())
         ){
             Canvas(
                 modifier = Modifier

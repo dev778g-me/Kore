@@ -1,5 +1,6 @@
 package com.dev.kore.themes
 
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.foundation.IndicationNodeFactory
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -14,8 +15,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
-import com.dev.kore.motions.LocalKoreMotion
-import com.dev.kore.motions.KoreMotion
+import com.dev.kore.motions.LocalMotionConfig
+import com.dev.kore.motions.MotionConfig
 import com.dev.kore.themes.KoreDefaults.defaultDarkColorScheme
 import com.dev.kore.themes.KoreDefaults.defaultLightColorScheme
 import com.dev.kore.themes.KoreDefaults.defaultShapes
@@ -199,7 +200,7 @@ fun DefaultKoreTheme(
     typography: KoreTypography = KoreDefaults.defaultTypography,
     shapes: KoreShapes = KoreDefaults.defaultShapes,
     darkTheme : Boolean = isSystemInDarkTheme(),
-    motion: KoreMotion = KoreMotion.None,
+    motion: MotionConfig = MotionConfig.Still,
     content:  @Composable () -> Unit
 ){
     val colorScheme = if(darkTheme) {defaultDarkColorScheme} else {defaultLightColorScheme}
@@ -224,15 +225,21 @@ fun KoreTheme(
     sizes: KoreSizes = defaultSizes,
     shapes: KoreShapes = defaultShapes,
     colorScheme : KoreColorScheme= defaultLightColorScheme,
-    motion: KoreMotion = KoreDefaults.defaultMotion,
+    motion: MotionConfig = KoreDefaults.defaultMotion,
     indicationType: IndicationType = KoreDefaults.defaultIndicationType,
-    pressScale: Float = KoreDefaults.defaultPressScale,
     indication : IndicationNodeFactory ? = null,
     content: @Composable () -> Unit
 ) {
 
-    val resolvedIndicationType = indication ?: remember(indicationType, pressScale, colorScheme.onBackGround){
-        koreIndication(indicationType,pressScale , rippleColor = colorScheme.onBackGround)
+    val resolvedIndicationType = indication ?: remember(indicationType, colorScheme.onBackGround, motion) {
+        koreIndication(
+            type = indicationType,
+            rippleColor = colorScheme.onBackGround,
+            pressAnimationSpec = motion.spatial.quick.spec<Float>(),
+            releaseAnimationSpec = motion.spatial.quick
+                .scaled(motion.exitSpeedMultiplier)
+                .spec<Float>(),
+        )
     }
 
 
@@ -244,7 +251,7 @@ fun KoreTheme(
         LocalIndication provides resolvedIndicationType,
         LocalKoreShapes provides shapes,
         LocalKoreSizes provides sizes,
-        LocalKoreMotion provides motion,
+        LocalMotionConfig provides motion,
         content = content
     )
 
@@ -252,11 +259,19 @@ fun KoreTheme(
 
 fun koreIndication(
     type: IndicationType,
-    pressScale: Float,
     rippleColor: Color,
+    pressAnimationSpec: FiniteAnimationSpec<Float> =
+        KoreDefaults.defaultMotion.spatial.quick.spec<Float>(),
+    releaseAnimationSpec: FiniteAnimationSpec<Float> =
+        KoreDefaults.defaultMotion.spatial.quick
+            .scaled(KoreDefaults.defaultMotion.exitSpeedMultiplier)
+            .spec<Float>(),
 ): IndicationNodeFactory = when (type) {
     IndicationType.Ripple -> koreRipple(color = rippleColor)
-    IndicationType.Scale -> koreScaleIndication(pressScale)
+    IndicationType.Scale -> koreScaleIndication(
+        pressAnimationSpec = pressAnimationSpec,
+        releaseAnimationSpec = releaseAnimationSpec,
+    )
 }
 
 
@@ -273,6 +288,6 @@ object KoreTheme {
     val sizes : KoreSizes
         @Composable get() = LocalKoreSizes.current
 
-    val motion : KoreMotion
-        @Composable get() = LocalKoreMotion.current
+    val motion : MotionConfig
+        @Composable get() = LocalMotionConfig.current
 }

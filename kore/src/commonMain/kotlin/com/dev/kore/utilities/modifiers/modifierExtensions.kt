@@ -2,13 +2,10 @@ package com.dev.kore.utilities.modifiers
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
-import androidx.compose.animation.core.FastOutLinearInEasing
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -48,6 +45,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.dev.kore.motions.KoreEasing
 import com.dev.kore.themes.KoreTheme
 import kotlinx.coroutines.launch
 import kotlin.math.ceil
@@ -56,7 +54,7 @@ import kotlin.math.roundToInt
 
 
 fun Modifier.scaleClickable(
-    pressedScale: Float = 0.95f,
+    pressedScale: Float? = null,
     onClick: () -> Unit,
     role: Role? = null,
     animationSpec: AnimationSpec<Float> ? = null,
@@ -64,15 +62,14 @@ fun Modifier.scaleClickable(
 ): Modifier = composed {
 
     val scopedInteractionSource = remember { interactionSource ?: MutableInteractionSource() }
+    val motion = KoreTheme.motion
+    val resolvedPressedScale = pressedScale ?: motion.pressScale
 
     val isPressed by scopedInteractionSource.collectIsPressedAsState()
 
     val animatedScale by animateFloatAsState(
-        targetValue = if (isPressed) pressedScale else 1f,
-        animationSpec = animationSpec ?: spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessLow
-        ),
+        targetValue = if (isPressed) resolvedPressedScale else 1f,
+        animationSpec = animationSpec ?: motion.spatial.quick.spec(),
         label = "pressEffect"
     )
 
@@ -143,6 +140,7 @@ fun Modifier.magneticPull(pullStrength: Float = 20f): Modifier = composed {
     val offsetX = remember { Animatable(0f) }
     val offsetY = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
+    val motion = KoreTheme.motion
 
     this
         .graphicsLayer {
@@ -153,15 +151,15 @@ fun Modifier.magneticPull(pullStrength: Float = 20f): Modifier = composed {
             detectDragGestures(
                 onDragEnd = {
                     scope.launch {
-                        offsetX.animateTo(0f, spring(dampingRatio = 0.5f, stiffness = 500f))
+                        offsetX.animateTo(0f, motion.spatial.quick.spec())
                     }
                     scope.launch {
-                        offsetY.animateTo(0f, spring(dampingRatio = 0.5f, stiffness = 500f))
+                        offsetY.animateTo(0f, motion.spatial.quick.spec())
                     }
                 },
                 onDragCancel = {
-                    scope.launch { offsetX.animateTo(0f) }
-                    scope.launch { offsetY.animateTo(0f) }
+                    scope.launch { offsetX.animateTo(0f, motion.spatial.quick.spec()) }
+                    scope.launch { offsetY.animateTo(0f, motion.spatial.quick.spec()) }
                 }
             ) { change, dragAmount ->
                 change.consume()
@@ -222,17 +220,20 @@ fun Modifier.shimmer(
         animationSpec = infiniteRepeatable(
             animation = tween(
                 durationMillis = 2000,
+                easing = KoreEasing.InOut,
             )
         )
     )
+
+    val effectiveOffsetX = if (KoreTheme.motion.ambientMotionEnabled) offsetX else 0f
 
     this
         .background(
             shape = resolvedShape,
             brush = Brush.linearGradient(
                 colors = resolvedColors,
-                start = Offset(x = offsetX, y = 0f),
-                end = Offset(x = offsetX + size.width.toFloat(), size.height.toFloat())
+                start = Offset(x = effectiveOffsetX, y = 0f),
+                end = Offset(x = effectiveOffsetX + size.width.toFloat(), size.height.toFloat())
             )
         )
         .onGloballyPositioned {

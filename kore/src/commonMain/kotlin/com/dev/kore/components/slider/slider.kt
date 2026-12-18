@@ -2,6 +2,7 @@ package com.dev.kore.components.slider
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -75,9 +76,10 @@ class SliderState(
         }
     val sliderValueAnimatable = Animatable(fraction)
 
-    suspend fun animate(fraction: Float){
+    suspend fun animate(fraction: Float, animationSpec: FiniteAnimationSpec<Float>){
         sliderValueAnimatable.animateTo(
-            fraction
+            fraction,
+            animationSpec = animationSpec
         )
     }
 
@@ -178,24 +180,28 @@ fun SliderImpl(
 ) {
 
     val scope = rememberCoroutineScope()
+    val motion = KoreTheme.motion
 
     val trackColor by animateColorAsState(
         targetValue = colors.trackColor(
         enabled =     enabled
-        )
+        ),
+        animationSpec = motion.effects.quick.spec()
     )
 
     val progressColor by animateColorAsState(
         targetValue = colors.progressColor(
             enabled = enabled
-        )
+        ),
+        animationSpec = motion.effects.quick.spec()
     )
 
 
     val thumbColor by animateColorAsState(
         targetValue = colors.thumbColor(
             enabled = enabled
-        )
+        ),
+        animationSpec = motion.effects.quick.spec()
     )
 
     val scale = remember { Animatable(1f) }
@@ -246,7 +252,7 @@ fun SliderImpl(
                                     offsetX = it.x
                                 )
                                 scope.launch {
-                                        sliderState.animate(fraction = new)
+                                        sliderState.animate(fraction = new, animationSpec = motion.spatial.standard.spec())
                                     }
 
                                 },
@@ -259,7 +265,7 @@ fun SliderImpl(
                                 onDragStart = { offset ->
                                     val newValue = sliderState.updateNewValue(offsetX = offset.x)
                                     scope.launch {
-                                        scale.animateTo(1.2f)
+                                        scale.animateTo(1.2f, animationSpec = motion.spatial.quick.spec())
                                     }
                                     scope.launch {
                                         sliderState.snapTo(newValue)
@@ -268,7 +274,7 @@ fun SliderImpl(
                                 },
                                 onDragEnd = {
                                     scope.launch {
-                                        scale.animateTo(1f)
+                                        scale.animateTo(1f, animationSpec = motion.spatial.quick.spec())
                                     }
                                 },
                                 onHorizontalDrag = { change, dragAmount ->
@@ -379,7 +385,7 @@ fun SliderImpl(
                             onDragStart = { offset ->
                                 val newValue = sliderState.updateNewValue(offsetX = offset.x)
                                 scope.launch {
-                                    scale.animateTo(1.2f)
+                                    scale.animateTo(1.2f, animationSpec = motion.spatial.quick.spec())
                                 }
                                 scope.launch {
                                     sliderState.snapTo(newValue)
@@ -388,7 +394,7 @@ fun SliderImpl(
                             },
                             onDragEnd = {
                                 scope.launch {
-                                    scale.animateTo(1f)
+                                    scale.animateTo(1f, animationSpec = motion.spatial.quick.spec())
                                 }
                             },
                             onHorizontalDrag = { change, dragAmount ->

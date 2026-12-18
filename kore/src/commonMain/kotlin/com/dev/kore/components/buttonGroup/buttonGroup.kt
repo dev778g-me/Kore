@@ -109,9 +109,15 @@ fun ButtonGroupRowScope.ClickableButtonItem(
 ) {
     val resolvedInteractionSource = interactionSource ?: remember { MutableInteractionSource() }
 
-    val containerColor by animateColorAsState(targetValue = colors.containerColor(enabled = enabled))
+    val containerColor by animateColorAsState(
+        targetValue = colors.containerColor(enabled = enabled),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
+    )
 
-    val contentColor by animateColorAsState(targetValue = colors.contentColor(enabled = enabled))
+    val contentColor by animateColorAsState(
+        targetValue = colors.contentColor(enabled = enabled),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
+    )
     Row(
         modifier = modifier
             .defaultMinSize(minHeight = ButtonGroupDefaults.defaultButtonGroupMinHeight)
@@ -187,11 +193,13 @@ fun ButtonGroupRowScope.ToggleButtonItem(
     )
 
     val containerColor by animateColorAsState(
-        targetValue = colors.containerColor(selected = selected, enabled = enabled)
+        targetValue = colors.containerColor(selected = selected, enabled = enabled),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
     )
 
     val contentColor by animateColorAsState(
-        targetValue = colors.contentColor(selected = selected, enabled = enabled)
+        targetValue = colors.contentColor(selected = selected, enabled = enabled),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
     )
 
     Row(

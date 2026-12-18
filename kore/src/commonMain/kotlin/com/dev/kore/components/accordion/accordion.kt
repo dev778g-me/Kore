@@ -167,14 +167,14 @@ object AccordionDefaults{
 
     val defaultExpandedContentEnterTransition : EnterTransition
         @Composable get() = fadeIn(
-            animationSpec = KoreTheme.motion.effects.default()
+            animationSpec = KoreTheme.motion.effects.standard.spec()
         ) + expandVertically(
-            animationSpec = KoreTheme.motion.spatial.gentle()
+            animationSpec = KoreTheme.motion.spatial.gentle.spec()
         )
 
 
 
-    val defaultExpandedContentExitTransition : ExitTransition  @Composable get() = fadeOut(animationSpec = KoreTheme.motion.effects.fast()) + shrinkVertically(animationSpec = KoreTheme.motion.spatial.snappy())
+    val defaultExpandedContentExitTransition : ExitTransition  @Composable get() = fadeOut(animationSpec = KoreTheme.motion.effects.quick.spec()) + shrinkVertically(animationSpec = KoreTheme.motion.spatial.quick.spec())
 
 
 }

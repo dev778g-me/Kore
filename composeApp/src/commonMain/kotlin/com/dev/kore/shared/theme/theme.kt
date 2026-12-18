@@ -6,7 +6,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.dp
 import com.dev.kore.themes.KoreColorScheme
-import com.dev.kore.themes.KoreDefaults
 import com.dev.kore.themes.KoreShapes
 import com.dev.kore.themes.shapes.AbsoluteSmoothCornerShape
 import com.dev.kore.themes.KoreSizes
@@ -14,7 +13,7 @@ import com.dev.kore.themes.KoreTheme
 import com.dev.kore.themes.colors.TailwindColors
 import com.dev.kore.themes.colors.RadixColors
 import androidx.compose.ui.graphics.Color
-import com.dev.kore.motions.KoreMotion
+import com.dev.kore.motions.MotionConfig
 import com.dev.kore.themes.IndicationType
 
 val lightColorScheme = KoreColorScheme(
@@ -91,9 +90,8 @@ fun AppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     shape: KoreShapes = shapes,
     size: KoreSizes = sizes,
-    motion: KoreMotion = KoreMotion.Expressive,
+    motion: MotionConfig = MotionConfig.Expressive,
     indicationType: IndicationType = IndicationType.Scale,
-    pressScale: Float = KoreDefaults.defaultPressScale,
     content: @Composable () -> Unit
 ) {
     val colorScheme = if(darkTheme) darkColorScheme else lightColorScheme
@@ -104,7 +102,6 @@ fun AppTheme(
         colorScheme = colorScheme,
         motion = motion,
         indicationType = indicationType,
-        pressScale = pressScale
     ) {
         content()
     }
@@ -122,11 +119,11 @@ class AppSettings(
     val isDark: Boolean,
     val indicationType: IndicationType,
     val pressScale: Float,
-    val motion: KoreMotion,
+    val motion: MotionConfig,
     val onToggleDark: () -> Unit,
     val onIndicationChange: (IndicationType) -> Unit,
     val onPressScaleChange: (Float) -> Unit,
-    val onMotionChange: (KoreMotion) -> Unit,
+    val onMotionChange: (MotionConfig) -> Unit,
 )
 
 val LocalAppSettings = staticCompositionLocalOf<AppSettings> {

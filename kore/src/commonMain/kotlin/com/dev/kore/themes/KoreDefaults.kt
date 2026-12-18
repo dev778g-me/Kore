@@ -34,11 +34,6 @@ object KoreDefaults{
 
 
 
-
-    val defaultPressScale : Float = 0.97f
-
-
-
     val defaultLightColorScheme = KoreColorScheme(
         //[neutrals]
         background = RadixColors.Gray.light.step3,

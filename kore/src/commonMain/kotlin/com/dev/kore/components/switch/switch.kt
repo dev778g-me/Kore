@@ -4,9 +4,8 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -90,24 +89,30 @@ fun Switch(
     val targetOffset = with(density) {
         if (checked) maxOffset else thumbPadding.toPx()
     }
-    val thumbOffset by animateFloatAsState(targetOffset, spring(stiffness = Spring.StiffnessMedium))
+    val thumbOffset by animateFloatAsState(
+        targetValue = targetOffset,
+        animationSpec = KoreTheme.motion.spatial.quick.spec()
+    )
     val trackColor by animateColorAsState(
         targetValue = switchColors.trackColor(
             enabled = enabled,
             checked = checked
-        )
+        ),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
     )
 
     val thumbColor by animateColorAsState(
         targetValue = switchColors.thumbColor(
             enabled = enabled,
             checked = checked
-        )
+        ),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
     )
 
 
     val thumbScale by animateFloatAsState(
-        targetValue = if (checked)1.1f else 0.9f
+        targetValue = if (checked)1.1f else 0.9f,
+        animationSpec = KoreTheme.motion.spatial.quick.spec()
     )
 
 
@@ -158,7 +163,8 @@ fun Switch(
         ) {
             checkThumbContent?.let {
                 val contentColor by animateColorAsState(
-                    targetValue = switchColors.contentColor(checked = checked, enabled = enabled)
+                    targetValue = switchColors.contentColor(checked = checked, enabled = enabled),
+                    animationSpec = KoreTheme.motion.effects.quick.spec()
                 )
                 CompositionLocalProvider(
                     LocalContentColor provides contentColor
@@ -199,9 +205,18 @@ object SwitchDefaults{
     val  defaultSwitchHeight = 32.dp
     val thumbPadding = 4.dp
 
-    val defaultTransitionSpec: AnimatedContentTransitionScope<Boolean>.() -> ContentTransform = {
-        (scaleIn() + fadeIn()) togetherWith (scaleOut() + fadeOut())
-    }
+    val defaultTransitionSpec: AnimatedContentTransitionScope<Boolean>.() -> ContentTransform
+        @Composable get() {
+            val motion = KoreTheme.motion
+            val enterScaleSpec: FiniteAnimationSpec<Float> = motion.spatial.quick.spec()
+            val enterFadeSpec: FiniteAnimationSpec<Float> = motion.effects.quick.spec()
+            val exitScaleSpec: FiniteAnimationSpec<Float> = motion.spatial.quick.scaled(motion.exitSpeedMultiplier).spec()
+            val exitFadeSpec: FiniteAnimationSpec<Float> = motion.effects.quick.scaled(motion.exitSpeedMultiplier).spec()
+            return {
+                (scaleIn(animationSpec = enterScaleSpec) + fadeIn(animationSpec = enterFadeSpec)) togetherWith
+                    (scaleOut(animationSpec = exitScaleSpec) + fadeOut(animationSpec = exitFadeSpec))
+            }
+        }
 
     val defaultTrackShape : Shape = CircleShape
 

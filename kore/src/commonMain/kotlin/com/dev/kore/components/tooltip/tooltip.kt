@@ -1,14 +1,8 @@
 package com.dev.kore.components.tooltip
 
-import androidx.compose.animation.core.FastOutLinearInEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.rememberTransition
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.MutatorMutex
@@ -101,38 +95,26 @@ fun Tooltip(
     mutableTransitionState.targetState = toolTipState.isVisible
     val transition = rememberTransition(mutableTransitionState)
 
+    val motion = KoreTheme.motion
+
     val scale by transition.animateFloat(
         transitionSpec = {
             if (initialState isTransitioningTo targetState) {
-                spring(
-                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                    stiffness = Spring.StiffnessMedium
-                )
+                motion.spatial.quick.spec()
             } else {
-                spring(
-                    dampingRatio = Spring.DampingRatioNoBouncy,
-                    stiffness = Spring.StiffnessLow
-                )
+                motion.spatial.quick.scaled(motion.exitSpeedMultiplier).spec()
             }
         },
-
-
-        ) {
+    ) {
         if (it) 1f else 0.85f
     }
 
     val toolTipAlpha by transition.animateFloat(
         transitionSpec = {
             if (initialState isTransitioningTo targetState) {
-                spring(
-                    dampingRatio = Spring.DampingRatioNoBouncy,
-                    stiffness = Spring.StiffnessLow
-                )
+                motion.effects.quick.spec()
             } else {
-                spring(
-                    dampingRatio = Spring.DampingRatioNoBouncy,
-                    stiffness = Spring.StiffnessVeryLow
-                )
+                motion.effects.quick.scaled(motion.exitSpeedMultiplier).spec()
             }
         },
     ) { isVisible ->

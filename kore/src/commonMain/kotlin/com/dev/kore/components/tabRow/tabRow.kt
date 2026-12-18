@@ -360,12 +360,12 @@ internal fun ScrollableTabRowImpl(
     val motionConfig = KoreTheme.motion
     val offset by animateDpAsState(
         targetValue = tabPosition.left,
-        animationSpec = motionConfig.spatial.default(),
+        animationSpec = motionConfig.spatial.standard.spec(),
         label = "indicator_offset"
     )
     val width by animateDpAsState(
         targetValue = tabPosition.width,
-        animationSpec = motionConfig.spatial.gentle(),
+        animationSpec = motionConfig.spatial.gentle.spec(),
         label = "indicator_width"
     )
 
@@ -417,7 +417,8 @@ fun Tab(
     content: @Composable () -> Unit
 ) {
     val contentColor by animateColorAsState(
-        targetValue = if (isSelected) selectedContentColor else unselectedContentColor
+        targetValue = if (isSelected) selectedContentColor else unselectedContentColor,
+        animationSpec = KoreTheme.motion.effects.quick.spec()
     )
 
     Box(

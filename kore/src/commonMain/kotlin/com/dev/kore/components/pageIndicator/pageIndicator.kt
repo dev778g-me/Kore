@@ -97,7 +97,8 @@ private fun HorizontalDotPageIndicator(
         repeat(pageSize){ currentPage ->
             val selected = selectedPage == currentPage
             val indicatorColor by animateColorAsState(
-                targetValue = if (selected) selectedIndicatorColor else unSelectedIndicatorColor
+                targetValue = if (selected) selectedIndicatorColor else unSelectedIndicatorColor,
+                animationSpec = KoreTheme.motion.effects.quick.spec()
             )
 
             Box(
@@ -150,7 +151,8 @@ private fun VerticalDotPageIndicator(
             repeat(pageSize) { currentPage ->
                 val selected = selectedPage == currentPage
                 val indicatorColor by animateColorAsState(
-                    targetValue = if (selected) selectedIndicatorColor else unSelectedIndicatorColor
+                    targetValue = if (selected) selectedIndicatorColor else unSelectedIndicatorColor,
+                    animationSpec = KoreTheme.motion.effects.quick.spec()
                 )
 
                 Box(

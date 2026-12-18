@@ -22,6 +22,7 @@ import com.dev.kore.shared.components.DemoPage
 import com.dev.kore.shared.theme.LocalAppSettings
 import com.dev.kore.themes.IndicationType
 import com.dev.kore.themes.KoreTheme
+import com.dev.kore.themes.indication.koreScaleIndication
 
 /**
  * The acceptance test of the press indication: ripple and scale, live.
@@ -109,14 +110,25 @@ private fun ScopedIndication(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
+    val motion = KoreTheme.motion
     KoreTheme(
         typography = KoreTheme.typography,
         sizes = KoreTheme.sizes,
         shapes = KoreTheme.shapes,
         colorScheme = KoreTheme.colorScheme,
-        motion = KoreTheme.motion,
+        motion = motion,
         indicationType = type,
-        pressScale = pressScale,
+        indication = if (type == IndicationType.Scale) {
+            koreScaleIndication(
+                pressedScale = pressScale,
+                pressAnimationSpec = motion.spatial.quick.spec<Float>(),
+                releaseAnimationSpec = motion.spatial.quick
+                    .scaled(motion.exitSpeedMultiplier)
+                    .spec<Float>(),
+            )
+        } else {
+            null
+        },
     ) {
         Box(modifier = modifier) { content() }
     }

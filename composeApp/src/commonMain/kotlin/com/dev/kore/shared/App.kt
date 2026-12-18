@@ -11,14 +11,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.dev.kore.motions.KoreMotion
+import com.dev.kore.motions.MotionConfig
 import com.dev.kore.shared.StatusBarAppearance
 import com.dev.kore.shared.navigation.KoreNavHost
 import com.dev.kore.shared.theme.AppSettings
 import com.dev.kore.shared.theme.AppTheme
 import com.dev.kore.shared.theme.LocalAppSettings
 import com.dev.kore.themes.IndicationType
-import com.dev.kore.themes.KoreDefaults
 import com.dev.kore.themes.KoreTheme
 
 /**
@@ -32,8 +31,8 @@ fun App() {
     val systemIsDark = isSystemInDarkTheme()
     var isDark by remember { mutableStateOf(systemIsDark) }
     var indicationType by remember { mutableStateOf(IndicationType.Scale) }
-    var pressScale by remember { mutableStateOf(KoreDefaults.defaultPressScale) }
-    var motion by remember { mutableStateOf(KoreMotion.Expressive) }
+    var pressScale by remember { mutableStateOf(0.97f) }
+    var motion by remember { mutableStateOf(MotionConfig.Expressive) }
 
     val settings = remember(isDark, indicationType, pressScale, motion) {
         AppSettings(
@@ -54,7 +53,6 @@ fun App() {
         AppTheme(
             darkTheme = isDark,
             indicationType = indicationType,
-            pressScale = pressScale,
             motion = motion,
         ) {
             // The window background fills the whole screen, including the area

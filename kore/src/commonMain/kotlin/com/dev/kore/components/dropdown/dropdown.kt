@@ -3,12 +3,9 @@ package com.dev.kore.components.dropdown
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.FastOutLinearInEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.rememberTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -179,13 +176,25 @@ fun DropDownScope.ClickableItem(
     val resolvedInteractionSource = interactionSource ?: remember { MutableInteractionSource() }
 
 
-    val containerColor by animateColorAsState(targetValue = colors.containerColor(enabled = enabled))
+    val containerColor by animateColorAsState(
+        targetValue = colors.containerColor(enabled = enabled),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
+    )
 
-    val contentColor by animateColorAsState(targetValue = colors.contentColor(enabled = enabled))
+    val contentColor by animateColorAsState(
+        targetValue = colors.contentColor(enabled = enabled),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
+    )
 
-    val leadingContentColor by animateColorAsState(targetValue = colors.leadingContentColor(enabled = enabled))
+    val leadingContentColor by animateColorAsState(
+        targetValue = colors.leadingContentColor(enabled = enabled),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
+    )
 
-    val trailingContentColor by animateColorAsState(targetValue = colors.trailingContentColor(enabled = enabled))
+    val trailingContentColor by animateColorAsState(
+        targetValue = colors.trailingContentColor(enabled = enabled),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
+    )
     Row(
         modifier = modifier.fillMaxWidth()
             .clip(shape)
@@ -266,9 +275,15 @@ fun DropDownScope.SelectableItem(
 
     val selectableModifier = Modifier.selectable(selected = selected, onClick = onSelected, role = Role.Checkbox, interactionSource = resolvedInteractionSource)
 
-    val contentColor by animateColorAsState(targetValue = colors.contentColor(enabled = enabled, selected = selected))
+    val contentColor by animateColorAsState(
+        targetValue = colors.contentColor(enabled = enabled, selected = selected),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
+    )
 
-    val containerColor by animateColorAsState(targetValue = colors.containerColor(enabled = enabled, selected = selected))
+    val containerColor by animateColorAsState(
+        targetValue = colors.containerColor(enabled = enabled, selected = selected),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
+    )
     val motion = KoreTheme.motion
     Row(
         modifier = modifier.fillMaxWidth()
@@ -298,8 +313,8 @@ fun DropDownScope.SelectableItem(
             targetState = selected && showCheckIcon,
             modifier = Modifier.padding(start = 8.dp),
             transitionSpec = {
-                scaleIn(animationSpec = motion.spatial.snappy()) + fadeIn(animationSpec = motion.effects.fast()) togetherWith
-                    scaleOut(animationSpec = motion.spatial.snappy()) + fadeOut(animationSpec = motion.effects.fast())
+                scaleIn(animationSpec = motion.spatial.quick.spec()) + fadeIn(animationSpec = motion.effects.quick.spec()) togetherWith
+                    scaleOut(animationSpec = motion.spatial.quick.spec()) + fadeOut(animationSpec = motion.effects.quick.spec())
             }
         )    {
             if (it){
@@ -330,14 +345,15 @@ internal fun DropDownContent(
     animationSpec: DropDownAnimationSpec,
     content: @Composable DropDownScope.() -> Unit
 ){
+    val motion = KoreTheme.motion
     val transition = rememberTransition(expandedState)
 
     val scale by transition.animateFloat(
         transitionSpec = {
-            if (false isTransitioningTo true) {
-                tween(durationMillis = animationSpec.inTransitionDuration, easing = LinearOutSlowInEasing)
+            if (initialState isTransitioningTo targetState) {
+                motion.spatial.quick.spec()
             } else {
-                tween(durationMillis = animationSpec.outTransitionDuration, easing = FastOutLinearInEasing)
+                motion.spatial.quick.scaled(motion.exitSpeedMultiplier).spec()
             }
         },
     ) { expanded ->
@@ -346,10 +362,10 @@ internal fun DropDownContent(
 
     val alpha by transition.animateFloat(
         transitionSpec = {
-            if (false isTransitioningTo true) {
-                tween(durationMillis = animationSpec.inTransitionDuration)
+            if (initialState isTransitioningTo targetState) {
+                motion.effects.quick.spec()
             } else {
-                tween(durationMillis = animationSpec.outTransitionDuration)
+                motion.effects.quick.scaled(motion.exitSpeedMultiplier).spec()
             }
         }
     ) {

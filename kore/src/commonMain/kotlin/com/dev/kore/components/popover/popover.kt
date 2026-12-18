@@ -1,14 +1,8 @@
 package com.dev.kore.components.popover
 
-import androidx.compose.animation.core.FastOutLinearInEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.rememberTransition
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -89,12 +83,14 @@ fun PopOver(
     mutableTransitionState.targetState = visible
     val transition = rememberTransition(mutableTransitionState)
 
+    val motion = KoreTheme.motion
+
     val scale by transition.animateFloat(
         transitionSpec = {
             if (initialState isTransitioningTo targetState) {
-                spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium)
+                motion.spatial.standard.spec()
             } else {
-                spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessLow)
+                motion.spatial.standard.scaled(motion.exitSpeedMultiplier).spec()
             }
         },
     ) { if (it) 1f else 0.85f }
@@ -102,9 +98,9 @@ fun PopOver(
     val popoverAlpha by transition.animateFloat(
         transitionSpec = {
             if (initialState isTransitioningTo targetState) {
-                spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessLow)
+                motion.effects.standard.spec()
             } else {
-                spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessVeryLow)
+                motion.effects.standard.scaled(motion.exitSpeedMultiplier).spec()
             }
         },
     ) { isVisible -> if (isVisible) 1f else 0f }

@@ -107,11 +107,13 @@ fun SingleChoiceSegmentedButtonScope.SegmentedButtonItem(
 
 
     val containerColor by animateColorAsState(
-        targetValue = colors.containerColor(selected= selected, enabled = enabled)
+        targetValue = colors.containerColor(selected= selected, enabled = enabled),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
     )
 
     val contentColor by animateColorAsState(
-        targetValue = colors.contentColor(selected = selected , enabled = enabled)
+        targetValue = colors.contentColor(selected = selected , enabled = enabled),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
     )
 
 
@@ -202,11 +204,13 @@ fun MultiChoiceSegmentedButtonScope.SegmentedButtonItem(
 
 
     val containerColor by animateColorAsState(
-        targetValue = colors.containerColor(selected= selected, enabled = enabled)
+        targetValue = colors.containerColor(selected= selected, enabled = enabled),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
     )
 
     val contentColor by animateColorAsState(
-        targetValue = colors.contentColor(selected = selected , enabled = enabled)
+        targetValue = colors.contentColor(selected = selected , enabled = enabled),
+        animationSpec = KoreTheme.motion.effects.quick.spec()
     )
 
 
