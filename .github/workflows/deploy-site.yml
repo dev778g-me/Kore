@@ -1,11 +1,11 @@
 name: Deploy Site to Cloudflare Pages
 
 on:
-  workflow_dispatch:
-  push:
+  push :
+    tags:
+      - "v*.*.*"
     branches:
       - main
-      - beta
     paths:
       - "site/**"
       - "codesamples/**"
