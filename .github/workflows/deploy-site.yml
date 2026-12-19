@@ -1,22 +1,9 @@
 name: Deploy Site to Cloudflare Pages
 
 on:
-  push :
+  push:
     tags:
       - "v*.*.*"
-    branches:
-      - main
-    paths:
-      - "site/**"
-      - "codesamples/**"
-      - "themebuilder/**"
-      - "kore/**"
-      - "gradle/**"
-      - "gradlew"
-      - "gradlew.bat"
-      - "settings.gradle.kts"
-      - "build.gradle.kts"
-      - ".github/workflows/deploy-site.yml"
 
 permissions:
   contents: read
@@ -36,6 +23,13 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify tag is on main
+        run: |
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
 
       - name: Setup Java
         uses: actions/setup-java@v4
