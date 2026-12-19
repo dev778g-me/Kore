@@ -8,6 +8,7 @@ on:
 jobs:
   build-and-release:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     permissions:
       contents: write
@@ -37,7 +38,7 @@ jobs:
           ORG_GRADLE_PROJECT_KORE_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           ORG_GRADLE_PROJECT_KORE_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           ORG_GRADLE_PROJECT_KORE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew :androidApp:assembleRelease :androidApp:bundleRelease
+        run: ./gradlew :androidApp:assembleRelease :androidApp:bundleRelease -Pkotlin.compiler.execution.strategy=in-process --console=plain
 
       - name: Rename artifacts
         run: |
