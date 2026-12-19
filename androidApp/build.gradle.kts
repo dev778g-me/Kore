@@ -17,6 +17,18 @@ dependencies {
 
 }
 
+val releaseKeystore = file("keyStore.jks")
+val releaseStorePassword = providers.gradleProperty("KORE_KEYSTORE_PASSWORD").orNull
+val releaseKeyAlias = providers.gradleProperty("KORE_KEY_ALIAS").orNull
+val releaseKeyPassword = providers.gradleProperty("KORE_KEY_PASSWORD").orNull
+val hasAsciiReleaseSigning = listOf(
+    releaseStorePassword,
+    releaseKeyAlias,
+    releaseKeyPassword,
+).all { value ->
+    value != null && value.isNotEmpty() && value.all { char -> char.code in 32..126 }
+}
+val useReleaseSigning = releaseKeystore.exists() && hasAsciiReleaseSigning
 
 android {
     namespace = "com.dev.kore.app"
@@ -36,16 +48,23 @@ android {
     }
     signingConfigs {
         create("release") {
-            storeFile = file("keyStore.jks")
-            storePassword = providers.gradleProperty("KORE_KEYSTORE_PASSWORD").orNull
-            keyAlias = providers.gradleProperty("KORE_KEY_ALIAS").orNull
-            keyPassword = providers.gradleProperty("KORE_KEY_PASSWORD").orNull
+            storeFile = releaseKeystore
+            storePassword = releaseStorePassword
+            keyAlias = releaseKeyAlias
+            keyPassword = releaseKeyPassword
         }
     }
     buildTypes {
         getByName("release") {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = if (useReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                logger.warn(
+                    "Release signing credentials are missing or not ASCII; using debug signing for the release APK.",
+                )
+                signingConfigs.getByName("debug")
+            }
         }
     }
     compileOptions {
