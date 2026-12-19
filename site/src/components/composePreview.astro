@@ -15,10 +15,14 @@ const src = sample
     style={`position: relative; width: 100%; height: ${height}; border-radius: 12px; overflow: hidden;`}
 >
     <div
+        class="preview-loading"
         data-spinner
-        style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;"
+        role="status"
+        aria-live="polite"
+        hidden
     >
-        <p color="Blue">Loading live preview…</p>
+        <span class="preview-spinner" aria-hidden="true"></span>
+        <span>Loading live preview…</span>
     </div>
     <iframe
         data-preview-frame
@@ -45,6 +49,16 @@ const src = sample
                 );
                 if (url.searchParams.get("theme") !== theme) {
                     url.searchParams.set("theme", theme);
+                    const root = frame.closest(
+                        "[data-component-demo], [data-compose-preview]",
+                    );
+                    const spinner = root?.querySelector<HTMLElement>(
+                        "[data-spinner]",
+                    );
+                    if (spinner) spinner.hidden = true;
+                    frame.dataset.loadToken = String(
+                        Number(frame.dataset.loadToken ?? 0) + 1,
+                    );
                     frame.src = url.toString();
                 }
             });
@@ -56,13 +70,93 @@ const src = sample
             );
             if (frame && !frame.dataset.koreBound) {
                 frame.dataset.koreBound = "true";
-                frame.addEventListener(
-                    "load",
-                    () => root.querySelector("[data-spinner]")?.remove(),
-                    { once: true },
-                );
-                if (frame.contentDocument?.readyState === "complete")
-                    root.querySelector("[data-spinner]")?.remove();
+                const spinner =
+                    root.querySelector<HTMLElement>("[data-spinner]");
+                let pollTimer: number | undefined;
+                let showTimer: number | undefined;
+
+                const waitForPreview = () => {
+                    try {
+                        if (
+                            frame.contentWindow?.location.href !== frame.src
+                        )
+                            return;
+                    } catch {
+                        return;
+                    }
+                    const token = String(
+                        Number(frame.dataset.loadToken ?? 0) + 1,
+                    );
+                    frame.dataset.loadToken = token;
+                    window.clearTimeout(showTimer);
+                    if (spinner) spinner.hidden = true;
+                    showTimer = window.setTimeout(() => {
+                        if (frame.dataset.loadToken === token && spinner) {
+                            spinner.hidden = false;
+                        }
+                    }, 250);
+
+                    let attempts = 0;
+                    const check = () => {
+                        if (frame.dataset.loadToken !== token) return;
+                        let canvas: HTMLCanvasElement | null = null;
+                        try {
+                            const doc = frame.contentDocument;
+                            canvas =
+                                doc?.querySelector<HTMLCanvasElement>(
+                                    "canvas",
+                                ) ??
+                                doc?.body?.shadowRoot?.querySelector<HTMLCanvasElement>(
+                                    "canvas",
+                                ) ??
+                                null;
+                        } catch {
+                            // The preview document is not accessible yet.
+                        }
+                        if (
+                            canvas &&
+                            canvas.width > 0 &&
+                            canvas.height > 0
+                        ) {
+                            window.clearTimeout(showTimer);
+                            requestAnimationFrame(() => {
+                                requestAnimationFrame(() => {
+                                    if (
+                                        frame.dataset.loadToken === token &&
+                                        spinner
+                                    ) {
+                                        spinner.hidden = true;
+                                    }
+                                });
+                            });
+                            return;
+                        }
+                        if (++attempts > 400) {
+                            window.clearTimeout(showTimer);
+                            if (spinner) spinner.hidden = true;
+                            return;
+                        }
+                        pollTimer = window.setTimeout(check, 50);
+                    };
+
+                    window.clearTimeout(pollTimer);
+                    check();
+                };
+
+                frame.addEventListener("load", waitForPreview);
+                try {
+                    const doc = frame.contentDocument;
+                    if (
+                        doc?.readyState === "complete" &&
+                        doc.location?.href !== "about:blank"
+                    ) {
+                        waitForPreview();
+                    } else if (spinner) {
+                        spinner.hidden = true;
+                    }
+                } catch {
+                    if (spinner) spinner.hidden = true;
+                }
             }
         });
         applyTheme();
@@ -74,3 +168,44 @@ const src = sample
         attributeFilter: ["data-theme"],
     });
 </script>
+
+<style>
+    .preview-loading {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border-radius: 8px;
+        background: var(--kore-surface-bright);
+        color: var(--kore-on-surface);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        pointer-events: none;
+    }
+    .preview-loading[hidden] {
+        display: none;
+    }
+    .preview-spinner {
+        width: 1.25rem;
+        height: 1.25rem;
+        border: 2px solid var(--kore-background-variant);
+        border-top-color: var(--kore-primary);
+        border-radius: 50%;
+        animation: preview-spin 0.75s linear infinite;
+    }
+    @keyframes preview-spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .preview-spinner {
+            animation: none;
+            border-right-color: var(--kore-primary);
+        }
+    }
+</style>

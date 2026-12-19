@@ -37,10 +37,14 @@ const src = sample
     </div>
     <div class="demo-preview" data-pane="preview" style={`height: ${height};`}>
         <div
+            class="demo-loading"
             data-spinner
-            style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;"
+            role="status"
+            aria-live="polite"
+            hidden
         >
-            <p>Loading live preview…</p>
+            <span class="demo-spinner" aria-hidden="true"></span>
+            <span>Loading live preview…</span>
         </div>
         <iframe
             data-preview-frame
@@ -73,6 +77,16 @@ const src = sample
                     const url = new URL(frame.src, location.origin);
                     if (url.searchParams.get("theme") !== theme) {
                         url.searchParams.set("theme", theme);
+                        const root = frame.closest(
+                            "[data-component-demo], [data-compose-preview]",
+                        );
+                        const spinner = root?.querySelector<HTMLElement>(
+                            "[data-spinner]",
+                        );
+                        if (spinner) spinner.hidden = true;
+                        frame.dataset.loadToken = String(
+                            Number(frame.dataset.loadToken ?? 0) + 1,
+                        );
                         frame.src = url.toString();
                     }
                 } catch {
@@ -127,16 +141,87 @@ const src = sample
             setTimeout(() => (copyBtn.textContent = original), 1200);
         });
 
+        const spinner = root.querySelector<HTMLElement>("[data-spinner]");
         const frame = root.querySelector<HTMLIFrameElement>(
             "[data-preview-frame]",
         );
-        frame?.addEventListener(
-            "load",
-            () => root.querySelector("[data-spinner]")?.remove(),
-            { once: true },
-        );
-        if (frame?.contentDocument?.readyState === "complete")
-            root.querySelector("[data-spinner]")?.remove();
+        let pollTimer: number | undefined;
+        let showTimer: number | undefined;
+
+        const waitForPreview = () => {
+            if (!frame) return;
+            try {
+                if (frame.contentWindow?.location.href !== frame.src) return;
+            } catch {
+                return;
+            }
+            const token = String(Number(frame.dataset.loadToken ?? 0) + 1);
+            frame.dataset.loadToken = token;
+            window.clearTimeout(showTimer);
+            if (spinner) spinner.hidden = true;
+            showTimer = window.setTimeout(() => {
+                if (frame.dataset.loadToken === token && spinner) {
+                    spinner.hidden = false;
+                }
+            }, 250);
+
+            let attempts = 0;
+            const check = () => {
+                if (frame.dataset.loadToken !== token) return;
+                let canvas: HTMLCanvasElement | null = null;
+                try {
+                    const doc = frame.contentDocument;
+                    canvas =
+                        doc?.querySelector<HTMLCanvasElement>("canvas") ??
+                        doc?.body?.shadowRoot?.querySelector<HTMLCanvasElement>(
+                            "canvas",
+                        ) ??
+                        null;
+                } catch {
+                    // The preview document is not accessible yet.
+                }
+                if (canvas && canvas.width > 0 && canvas.height > 0) {
+                    window.clearTimeout(showTimer);
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            if (
+                                frame.dataset.loadToken === token &&
+                                spinner
+                            ) {
+                                spinner.hidden = true;
+                            }
+                        });
+                    });
+                    return;
+                }
+                if (++attempts > 400) {
+                    window.clearTimeout(showTimer);
+                    if (spinner) spinner.hidden = true;
+                    return;
+                }
+                pollTimer = window.setTimeout(check, 50);
+            };
+
+            window.clearTimeout(pollTimer);
+            check();
+        };
+
+        frame?.addEventListener("load", waitForPreview);
+        if (frame) {
+            try {
+                const doc = frame.contentDocument;
+                if (
+                    doc?.readyState === "complete" &&
+                    doc.location?.href !== "about:blank"
+                ) {
+                    waitForPreview();
+                } else if (spinner) {
+                    spinner.hidden = true;
+                }
+            } catch {
+                if (spinner) spinner.hidden = true;
+            }
+        }
         });
         syncTheme();
     };
@@ -251,6 +336,43 @@ const src = sample
         position: relative;
         overflow: hidden;
     }
+    .demo-loading {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        background: var(--kore-surface-bright);
+        color: var(--kore-on-surface);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        pointer-events: none;
+    }
+    .demo-loading[hidden] {
+        display: none;
+    }
+    .demo-spinner {
+        width: 1.25rem;
+        height: 1.25rem;
+        border: 2px solid var(--kore-background-variant);
+        border-top-color: var(--kore-primary);
+        border-radius: 50%;
+        animation: demo-spin 0.75s linear infinite;
+    }
+    @keyframes demo-spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .demo-spinner {
+            animation: none;
+            border-right-color: var(--kore-primary);
+        }
+    }
     .demo-preview iframe {
         position: absolute;
         inset: 0;
@@ -259,7 +381,7 @@ const src = sample
         border: 0;
         background: transparent;
     }
-    . .demo-code :global(.expressive-code) {
+    .demo-code :global(.expressive-code) {
         margin: 0;
     }
     .demo-code :global(pre) {
