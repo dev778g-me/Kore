@@ -4,7 +4,10 @@ import starlight from '@astrojs/starlight';
 
 
 // https://astro.build/config
+const site = 'https://kore-3j8.pages.dev';
+
 export default defineConfig({
+	site,
 	integrations: [
 		starlight({
       title: 'Kore',
@@ -25,13 +28,14 @@ export default defineConfig({
           },
         },
         { tag: 'meta', attrs: { property: 'og:type', content: 'website' } },
-        { tag: 'meta', attrs: { property: 'og:image', content: '/og-image.png' } },
+        { tag: 'meta', attrs: { property: 'og:image', content: `${site}/og-image.png` } },
+        { tag: 'meta', attrs: { property: 'og:image:type', content: 'image/png' } },
         { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
         { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
-        { tag: 'meta', attrs: { property: 'og:image:alt', content: 'Kore: A Compose Multiplatform design foundation' } },
+        { tag: 'meta', attrs: { property: 'og:image:alt', content: 'Kore: Build your own Compose Multiplatform design system.' } },
         { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
-        { tag: 'meta', attrs: { name: 'twitter:image', content: '/og-image.png' } },
-        { tag: 'meta', attrs: { name: 'twitter:image:alt', content: 'Kore: A Compose Multiplatform design foundation' } },
+        { tag: 'meta', attrs: { name: 'twitter:image', content: `${site}/og-image.png` } },
+        { tag: 'meta', attrs: { name: 'twitter:image:alt', content: 'Kore: Build your own Compose Multiplatform design system.' } },
       ],
       components: {
         Head: './src/components/Head.astro',
