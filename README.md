@@ -2,11 +2,7 @@
 
 *Kore* is a Compose Multiplatform design foundation that provides beautifully pre-styled components to help you build scalable and consistent design systems.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/og_images/og-image-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="images/og_images/og-image.png">
-  <img alt="Kore" src="images/og_images/og-image.png">
-</picture>
+<img src="images/og_images/og-image-dark.png" alt="hero image">
 
 > ⚠️ **Alpha Notice**
 > Kore is currently in **alpha**. APIs may change and are not yet stable.
